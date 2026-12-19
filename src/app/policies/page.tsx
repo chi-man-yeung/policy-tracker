@@ -94,7 +94,8 @@ export default async function Index({
   return (
     <main id="content" className="wrap directory">
       <nav aria-label="Publication">
-        <Link href="/">Home</Link> / Policy index
+        <Link href="/">Home</Link> /{" "}
+        <Link href="/jurisdictions">Jurisdictions</Link> / Policy index
       </nav>
       <h1>Policy index</h1>
       <p>

@@ -48,6 +48,9 @@ export default async function Home() {
         <Link href="/policies" className="inline-block mt-6">
           Browse all policies
         </Link>
+        <Link className="inline-block ml-6 mt-6" href="/jurisdictions">
+          Jurisdictions
+        </Link>
       </section>
     </main>
   );
