@@ -44,7 +44,7 @@ test("map links, markers and keyboard list", async ({ page }) => {
   await expect(page.locator(".atlas a")).toHaveCount(5);
   await expect(page.locator(".atlas a[href$='/HK'] g")).toHaveAttribute(
     "transform",
-    /852\.5/,
+    /^translate\(882\.51 203\.04/,
   );
   await capture(page, "map");
   const link = page.locator(".atlas a[href$='/US']");

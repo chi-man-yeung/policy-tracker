@@ -27,8 +27,8 @@ export default async function Jurisdictions({
   return (
     <main className="wrap directory" id="content">
       <nav aria-label="Publication">
-        <Link href="/">Home</Link> / <Link href="/policies">Policy index</Link>/{" "}
-        <Link href="/documents">Documents</Link>/{" "}
+        <Link href="/">Home</Link> <Link href="/policies">Policy index</Link>
+        <Link href="/documents">Documents</Link>
         <Link href="/map">World map</Link>
       </nav>
       <h1>Jurisdictions</h1>

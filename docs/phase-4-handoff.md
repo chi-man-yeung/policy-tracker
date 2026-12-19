@@ -25,3 +25,7 @@ Resume with git switch feature/phase-4 && git pull --ff-only. Next cover anonymo
 Added isolated profile RLS tests and desktop/mobile navigation, map, document filtering, deduplication, withdrawal and privacy assertions. Profile tests use disposable PostgREST and synthetic profile text. Policy examples are synthetic.
 
 Resume with git switch feature/phase-4 && git pull --ff-only && npm ci. Run the checkpoint 1 commands using Node 24, Docker, Python 3 and Chromium. Review test-results/*.png for all four routes and confirm both runs on the latest SHA with gh run list --branch feature/phase-4.
+
+## Checkpoint 5
+
+Nine SQL tests passed. Initial browser pass found a wrong expected longitude in the marker test. The fixture uses 114.17° E, so the projected x is 882.51. Corrected the assertion and adjusted mobile navigation wrapping. Resume with checkpoint 4 verification and inspect map focus and links.

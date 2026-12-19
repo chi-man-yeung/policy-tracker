@@ -74,8 +74,11 @@ export default async function WorldMap() {
                     tabIndex={0}
                   >
                     <title>
-                      {p.name} · {label(p.stance)} ·{" "}
-                      {countLabel(p.policy_count)}
+                      {[
+                        p.name,
+                        label(p.stance),
+                        countLabel(p.policy_count),
+                      ].join(" · ")}
                     </title>
                     {path && <path d={path} />}
                     {point && (
