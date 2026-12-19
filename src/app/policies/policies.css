@@ -1,0 +1,111 @@
+.directory {
+  padding-block: 1rem 5rem;
+}
+.directory nav,
+.directory .result-line {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--slate);
+  padding-block: 1rem;
+  font-size: 1rem;
+}
+.directory h1 {
+  font-size: clamp(2.5rem, 5vw, 4.4rem);
+  margin: 0.6rem 0 1rem;
+}
+.directory h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  margin: 0.4rem 0 0.65rem;
+}
+.directory form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+  padding: 1.4rem;
+  background: #f1f6f7;
+  margin: 2rem 0 1rem;
+}
+.directory label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.directory input,
+.directory select {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #71878d;
+  width: 100%;
+  height: 3rem;
+  padding: 0.5rem;
+  font-weight: 400;
+  margin-top: 0.3rem;
+}
+.directory select {
+  appearance: auto;
+}
+.directory .search-field {
+  grid-column: span 2;
+}
+.directory button,
+.directory .action {
+  background: var(--accent);
+  padding: 0.65rem 1rem;
+  color: white;
+  min-height: 3rem;
+  cursor: pointer;
+  text-align: center;
+  font-weight: 600;
+}
+.directory button:hover,
+.directory .action:hover {
+  background: var(--ink);
+}
+.directory form a {
+  align-self: center;
+  justify-self: start;
+}
+.directory .result-line {
+  border-bottom: 2px solid var(--ink);
+  justify-content: space-between;
+}
+.directory li {
+  justify-content: space-between;
+  padding-block: 1.6rem;
+}
+.directory li p {
+  font-size: 1rem;
+}
+.directory .where {
+  color: var(--ink);
+  font-weight: 600;
+}
+.directory .status {
+  flex: none;
+}
+.directory [role="alert"] {
+  margin: 2rem 0;
+}
+@media (max-width: 800px) {
+  .directory form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+  }
+  .directory li {
+    flex-direction: column;
+  }
+}
+@media (max-width: 520px) {
+  .directory form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .directory form a {
+    align-self: start;
+  }
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { publishedPolicies } from "@/lib/queries";
 import { Separator } from "@/components/ui/separator";
 
@@ -38,6 +39,9 @@ export default async function Home() {
             ))}
           </ul>
         )}
+        <Link href="/policies" className="inline-block mt-6">
+          Browse all policies
+        </Link>
       </section>
     </main>
   );
