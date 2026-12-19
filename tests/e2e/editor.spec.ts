@@ -118,7 +118,9 @@ test.describe("disposable editorial database", () => {
     expect(listing).toContain(title);
     const path = listing.match(/href="(\/policies\/[0-9a-f-]+)"/)?.[1];
     expect(path).toBeTruthy();
-    expect(await (await request.get(path!)).text()).toContain(title);
+    const detailHtml = await (await request.get(path!)).text();
+    expect(detailHtml).toContain(title);
+    expect(detailHtml).toContain('href="https://example.invalid/' + key + '"');
     const matrix = "/compare?a=sample-0&b=" + path!.split("/").pop();
     expect(await (await request.get(matrix)).text()).toContain(title);
     await assertWarm(true);

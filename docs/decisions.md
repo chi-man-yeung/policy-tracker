@@ -32,4 +32,4 @@ Use the caller's Supabase JWT through PostgREST and one guarded security-definer
 ## Phase 3 review
 
 - Stack feature/phase-3 on feature/phase-2. Use anonymous published policy_overview metadata for the directory, detail lookup and up to three policy columns. Keep user search terms and selections out of shared cache keys. Tag bounded reads with public-policies.
-- Keep detail text, development bodies and primary citations behind separate approval. The local proposal in supabase/proposals is excluded from automatic migration runs. See [verification, screenshots and resume steps](phase-3-handoff.md).
+- Approved 0008 exposes summary, provisions, published event text and inherited primary links through an anonymous slug lookup. Edits to linked primary citations are public while their parent is published. See [verification and resume steps](phase-3-handoff.md).

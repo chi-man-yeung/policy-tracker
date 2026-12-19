@@ -66,11 +66,31 @@ createServer(async (req, res) => {
   ) {
     let body = "";
     for await (const chunk of req) body += chunk;
-    return res.end(
-      JSON.stringify(
-        JSON.parse(body).policy_slug === "sample-0" ? sampleDetail : null,
-      ),
-    );
+    const slug = JSON.parse(body).policy_slug;
+    res.setHeader("Content-Type", "application/json");
+    if (policies.some((p) => p.slug === slug))
+      return res.end(
+        JSON.stringify(
+          slug === "sample-0"
+            ? sampleDetail
+            : {
+                summary: null,
+                key_provisions: null,
+                developments: [],
+                sources: [],
+              },
+        ),
+      );
+    if (process.env.PT_LOCAL === "1") {
+      const response = await fetch(api + "/rpc/policy_detail", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      });
+      res.statusCode = response.status;
+      return res.end(await response.text());
+    }
+    return res.end("null");
   }
   const params = url.searchParams;
   const directory =

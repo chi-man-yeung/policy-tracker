@@ -196,3 +196,15 @@ await probe(
   edit(withdrawn, { name: "[SAMPLE] Revised" }),
   200,
 );
+for (const token of [null, sign(1), sign(2), sign(3)]) {
+  const res = await fetch(api + "/rpc/policy_detail", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: "Bearer " + token } : {}),
+    },
+    body: JSON.stringify({ policy_slug: "missing" }),
+  });
+  assert.equal(res.status, token ? 403 : 200);
+}
+console.log("PASS only anonymous readers may call policy_detail");

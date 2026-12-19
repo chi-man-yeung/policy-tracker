@@ -1,6 +1,6 @@
 # Phase 3 handoff
 
-Base is feature/phase-2 at c270733. Keep this PR stacked on that branch. Hosted history through 0007 was verified, with no replay. No further hosted changes are approved.
+Base is feature/phase-2 at c270733. Keep this PR stacked on that branch. Hosted history through 0007 matched by name, version and SQL. All ten catalog fingerprints matched. No replay.
 
 ## Checkpoint 1
 
@@ -9,10 +9,9 @@ Server-rendered /policies uses the anonymous invoker view, 200-row keyset reads,
 
 ## Checkpoint 2
 
-Detail pages resolve slugs against the same published catalog. Typecheck passed. The anonymous grants cover metadata and the latest development date only. Additional detail sections have empty states and an isolated loopback contract fixture. No hosted request for gated fields.
+Detail pages resolve slugs against the same published catalog. Typecheck passed. The anonymous grants cover metadata and the latest development date only. The approved migration supabase/migrations/0008_policy_detail.sql was promoted unchanged and recorded on aepuljaucjizxtsqkuyn as 20261219153409. SHA-256 58cf8b4c051db5e90c5cd279d49ab628b35c584ecba1f81e41b650dbadfb3b12 matches hosted SQL. The initial review comment is retained to preserve the bytes.
 
-Review-only supabase/proposals/0008_policy_detail.sql SHA-256 58cf8b4c051db5e90c5cd279d49ab628b35c584ecba1f81e41b650dbadfb3b12. Outside migrations, never executed. Proposed single-slug anonymous RPC grants no table access. Decide whether primary links may inherit parent publication. Sources lack an independent publication flag and edits would become visible immediately. Excludes jurisdiction-level links and mismatched parents. Before enabling, review URLs for sensitive content, test SQL locally for all draft references and grants, obtain separate hosted approval and regenerate types. Replace loopback adapter with typed anonymous reads under public-policies.
-
+Hosted checks confirmed owner postgres, pg_catalog search path, anonymous execution, missing slug NULL, denial to authenticated and service_role and no visible hidden policies. Local rollback tests cover drafts, hidden references, primary sources, mixed parents and published developments. Primary citations inherit parent publication, so edits can become visible immediately. No table grants changed. Generated types gained just the RPC. The server uses the anonymous client and public-policies cache tag.
 
 ## Checkpoint 3
 
@@ -21,7 +20,7 @@ Review-only supabase/proposals/0008_policy_detail.sql SHA-256 58cf8b4c051db5e90c
 
 ## Checkpoint 4
 
-Playwright now exercises filters, pagination, details, safe citations, comparison and anonymous cache visibility across publication and withdrawal. Synthetic directory metadata is combined with disposable PostgREST responses in the fixture only. The mock detail response tests rendering, not the proposed SQL.
+Playwright now exercises filters, pagination, details, safe citations, comparison and anonymous cache visibility across publication and withdrawal. Synthetic directory metadata is combined with disposable PostgREST responses in the fixture only. The editor browser test also checks a real disposable PostgREST citation.
 
 
 ## Checkpoint 5
@@ -30,7 +29,7 @@ Review found narrow mobile row labels and an ambiguous link locator matching sel
 
 ## Verification and resume
 
-Local verification at cda3740 passed lint, typecheck, production build, all seven SQL tests, signed PostgREST probes and all 18 production Playwright tests. The first anonymous reads following publish and withdrawal reflect the change across home, directory, detail and comparison. Screenshots use synthetic data. The detail text, events and citation are a proposed response fixture only.
+Local verification at cda3740 passed lint, typecheck, production build, all seven SQL tests, signed PostgREST probes and all 18 production Playwright tests. The first anonymous reads following publish and withdrawal reflect the change across home, directory, detail and comparison. Screenshots use synthetic data. The detail text, events and citation are a synthetic response fixture only.
 
 | View | Desktop | Mobile |
 | --- | --- | --- |
@@ -43,7 +42,7 @@ Resume PR #3 on Node 24 with Docker, Python 3 and Chromium available. Check the 
 ```sh
 git switch feature/phase-3
 git pull --ff-only
-sha256sum supabase/proposals/0008_policy_detail.sql
+sha256sum supabase/migrations/0008_policy_detail.sql
 npm ci
 npm run lint && npm run typecheck && npm run build
 npx playwright install chromium
@@ -51,5 +50,3 @@ bash supabase/tests/local/run.sh
 bash supabase/tests/local/editor.sh
 gh pr checks 3
 ```
-
-Next work requires review of the proposed disclosure boundary in checkpoint 2. Keep the proposal out of the migration runner until approval. If approved for local work, add denial and publication fixtures for every linked parent, exercise grants through PostgREST, verify ownership and fixed search path, and replace the loopback adapter. Repeat both suites and inspect the diff before any separate request for hosted application. Phase 2 authenticated hosted verification and Auth setup remain pending.

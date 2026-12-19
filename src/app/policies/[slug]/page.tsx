@@ -23,6 +23,7 @@ export default async function PolicyPage({
   const p = rows.find((row) => row.slug === slug);
   if (!p) notFound();
   const data = await detail(slug);
+  if (data === null) notFound();
   const sources = data?.sources.flatMap((s) => {
     const href = citation(s.url);
     return href ? [{ ...s, href }] : [];
@@ -46,6 +47,9 @@ export default async function PolicyPage({
         <Link href="/">Home</Link> / <Link href="/policies">Policy index</Link>
       </nav>
       <article>
+        {data === undefined && (
+          <p role="alert">Full details are temporarily unavailable.</p>
+        )}
         <Link
           href={{ pathname: "/compare", query: { a: slug } }}
           className="inline-block mb-5"

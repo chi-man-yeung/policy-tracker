@@ -2074,6 +2074,7 @@ export type Database = {
     }
     Functions: {
       editor_desk: { Args: { op: string; payload: Json }; Returns: Json }
+      policy_detail: { Args: { policy_slug: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "editor"

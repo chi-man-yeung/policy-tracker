@@ -1,4 +1,6 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
+import { publicDatabase } from "./supabase/public";
 import { publicSettings } from "./env";
 
 type Detail = {
@@ -12,23 +14,27 @@ type Detail = {
   sources: { title: string | null; url: string; published_on: string | null }[];
 };
 
-// Until 0008 is reviewed, exercise the proposed contract only with the loopback fixture.
-export async function detail(slug: string): Promise<Detail | null> {
-  const { url, key } = publicSettings();
-  if (url !== "http://127.0.0.1:4120" || key !== "sb_publishable_local_test")
-    return null;
+async function readDetail(slug: string) {
+  const { data, error } = await publicDatabase().rpc("policy_detail", {
+    policy_slug: slug,
+  });
+  if (error) throw Error("Policy details unavailable");
+  if (data === null) return null;
+  const item = data as Detail;
+  if (!Array.isArray(item.developments) || !Array.isArray(item.sources))
+    throw Error("Invalid detail response");
+  return item;
+}
+// Call only with slugs resolved through the published catalog. Do not cache errors.
+export async function detail(slug: string) {
   try {
-    const res = await fetch(url + "/rest/v1/rpc/policy_detail", {
-      method: "POST",
-      headers: { apikey: key, "Content-Type": "application/json" },
-      body: JSON.stringify({ policy_slug: slug }),
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(5000),
-    });
-    return res.ok ? await res.json() : null;
+    return await unstable_cache(
+      readDetail,
+      ["policy-detail", publicSettings().url],
+      { revalidate: 60, tags: ["public-policies"] },
+    )(slug);
   } catch {
-    return null;
+    return undefined;
   }
 }
 export function citation(value: string) {
