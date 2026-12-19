@@ -1,5 +1,5 @@
 import { access, identity } from "./auth";
-import { tables, fields, type Table } from "./model";
+import { tables, type Table } from "./model";
 import { Login, Change, Imports, RecordForm } from "./controls";
 import Link from "next/link";
 import "./style.css";
@@ -24,63 +24,29 @@ export default async function Admin({
   const content =
     u?.verified &&
     member &&
-    (await access(async (db, admin) => {
-      const queue = t
-        ? []
-        : (
-            await db.query(
-              `select 'policies' as kind,id,title from policies where not is_published union all select 'developments',id,title from developments where review_status!='published' union all select 'jurisdiction_profiles',jp.jurisdiction_id,coalesce(jp.headline,j.name) from jurisdiction_profiles jp join jurisdictions j on jp.jurisdiction_id=j.id where not jp.is_published union all select 'jurisdictions',id,name from jurisdictions where not is_published union all select 'topics',id,name from topics where not is_published union all select 'authorities',id,name from authorities where not is_published order by id desc limit 50`,
-            )
-          ).rows;
-      const batches = t
-        ? []
-        : (
-            await db.query(
-              "select id,changed_at,changed_by,row_id,new_data->>'filename' as filename,new_data->>'count' as count from audit_log where table_name='document_import' and action='IMPORT' order by id desc limit 50",
-            )
-          ).rows;
-      const history =
-        !t && batch && /^\d{1,18}$/.test(batch)
-          ? (
-              await db.query(
-                "select new_data->'imported' as records from audit_log where id=$1 and table_name='document_import' and action='IMPORT'",
-                [batch],
-              )
-            ).rows[0]?.records
-          : [];
-      const audit =
-        !t && admin
-          ? (
-              await db.query(
-                "select changed_at,changed_by,table_name,row_id,action from audit_log order by id desc limit 100",
-              )
-            ).rows
-          : [];
-      const pk = t === "jurisdiction_profiles" ? "jurisdiction_id" : "id";
-      const live =
-        t === "developments"
-          ? "review_status='published'"
-          : t !== "sources"
-            ? "is_published"
-            : "false";
-      const options = t
-        ? Object.fromEntries(
-            (
-              await db.query(
-                "select a.attname,array_agg(e.enumlabel::text order by e.enumsortorder) as choices from pg_attribute a join pg_enum e on e.enumtypid=a.atttypid where a.attrelid=$1::regclass group by a.attname",
-                [t],
-              )
-            ).rows.map((r) => [r.attname, r.choices]),
-          )
-        : {};
-      const rows = t
-        ? (
-            await db.query(
-              `select xmin::text as revision,${pk} as record_id,${live} as live,${fields[t].split(" ").map((k) => (k.endsWith("_on") ? k + "::text" : k))} from ${t} where ($2::bigint is null or ${pk}=$2) order by ${pk} desc limit 51 offset $1`,
-              [selected ? 0 : offset, selected],
-            )
-          ).rows
-        : [];
+    (await access(async (desk, admin) => {
+      type Row = Record<string, string>;
+      type Dashboard = {
+        queue: Row[];
+        batches: Row[];
+        audit: Row[];
+        history: { id: string; line: number; title: string; raw: Row }[];
+      };
+      const { queue, batches, audit, history } = t
+        ? { queue: [], batches: [], audit: [], history: [] }
+        : await desk<Dashboard>("dashboard", {
+            batch: batch && /^\d{1,18}$/.test(batch) ? batch : null,
+          });
+      const { rows, options } = t
+        ? await desk<{
+            rows: (Row & {
+              record_id: string;
+              revision: string;
+              live: boolean;
+            })[];
+            options: Record<string, string[]>;
+          }>("list", { table: t, offset: selected ? 0 : offset, id: selected })
+        : { rows: [], options: {} };
       return (
         <>
           <nav>
@@ -153,7 +119,10 @@ export default async function Admin({
                 <details key={b.id} open={batch === b.id}>
                   <summary>
                     {b.filename} · {b.count} drafts ·{" "}
-                    {b.changed_at.toISOString().slice(0, 16).replace("T", " ")}{" "}
+                    {new Date(b.changed_at)
+                      .toISOString()
+                      .slice(0, 16)
+                      .replace("T", " ")}{" "}
                     UTC
                   </summary>
                   <p>
@@ -191,8 +160,8 @@ export default async function Admin({
                   <h2>Recent activity</h2>
                   {audit.map((a, i) => (
                     <p key={i}>
-                      {a.changed_at.toISOString()} · {a.action} {a.table_name} #
-                      {a.row_id} · {a.changed_by}
+                      {new Date(a.changed_at).toISOString()} · {a.action}{" "}
+                      {a.table_name} #{a.row_id} · {a.changed_by}
                     </p>
                   ))}
                 </>

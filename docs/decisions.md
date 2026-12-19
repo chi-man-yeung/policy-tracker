@@ -20,7 +20,11 @@ The supplied SQL defines the data model. Migrations 0001–0005 have run. Use a 
 ## Phase 2 local proposal
 
 - Branch from main at a5c6edc. Only reversible local work is approved. Preserve the public layout, signup setting and direct-access grants. The repository contains no standalone v3 specification. Use the supplied scope and database vocabulary.
-- Use server-side Supabase Auth validation, a short-lived HTTP-only access cookie and a transaction-scoped role check. Require verified TOTP and AAL2 for content operations. Restrict editor invitations and recent activity to admins. A protected PostgreSQL connection supports atomic operations without adding public RPCs.
+- Use server-side Supabase Auth validation, a short-lived HTTP-only access cookie and a transaction-scoped role check. Require verified TOTP and AAL2 for content operations. Restrict editor invitations and recent activity to admins. The original shared SQL connection design was superseded by the JWT-bound RPC below.
 - Reuse the existing audit log for immutable batch provenance, original cells, normalized outcomes and undo evidence. Protect independently changed rows through audit triggers, row locks and foreign-key checks. Retain the history after undo. An absent research access date stays null.
 - Existing jurisdictions, authorities and topics keep their visibility. New entries start as drafts. Publication checks linked references. Hidden jurisdictions or lead authorities suppress policies through RLS. Hidden topics disappear from public associations. Changes invalidate public-policies after commit.
 - Document publication dates belong on sources. English titles take precedence over originals when supplied. Missing language uses the undetermined code und. Preserve instructions, relationships and review annotations as research metadata. No automated updates, approval or fetching of links.
+
+## Phase 2 authentication revision
+
+Use the caller's Supabase JWT through PostgREST and one guarded security-definer RPC for reads and transactional mutations. Retire the dedicated SQL credential and its proposed grants. The database validates the gateway context, subject, live membership, AAL2 and TOTP. Membership alone can be tested during enrollment. Keep the service key confined to the Auth invitation call. See the Phase 2 handoff for the exact grant, trust assumptions and tests. Both 0006 and 0007 remain local proposals pending separate hosted approval.

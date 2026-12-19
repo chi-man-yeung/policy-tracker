@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { updateTag, revalidatePath } from "next/cache";
 import { env } from "node:process";
 import { auth, access, identity } from "./auth";
-import { inspect, read, undo, linked } from "./importer";
+import { inspect, read } from "./importer";
 import { fields, tables, urlKey, date, type Table } from "./model";
 export async function session(_: string, f: FormData) {
   const jar = await cookies();
@@ -94,7 +94,7 @@ export async function change(_: string, f: FormData) {
     t = String(f.get("table")) as Table,
     id = String(f.get("id") || "");
   try {
-    const message = await access(async (db, admin) => {
+    const message = await access(async (desk, admin) => {
       if (op === "invite") {
         const email = String(f.get("email")).trim();
         if (
@@ -109,82 +109,18 @@ export async function change(_: string, f: FormData) {
           { email },
           env.SUPABASE_SERVICE_ROLE_KEY,
         );
-        await db.query(
-          "insert into user_roles(user_id,role) values($1,'editor')",
-          [invited.id],
-        );
-        return "Invitation sent.";
+        return desk<string>("invite", { invited: invited.id });
       }
-      if (op === "undo") {
-        const result = await undo(db, id);
-        return `Removed ${result.removed.length}. Preserved ${result.kept.length}.`;
-      }
-      if (!tables.includes(t) || (id && !/^\d+$/.test(id))) throw Error();
-      await db.query("select pg_advisory_xact_lock(612008)");
+      if (op === "undo") return desk<string>("undo", { id });
+      if (
+        !tables.includes(t) ||
+        !["save", "delete", "publish", "withdraw", "review"].includes(op) ||
+        (id && !/^\d+$/.test(id))
+      )
+        throw Error();
+      const payload = { table: t, id, revision: f.get("revision") };
+      if (op !== "save") return desk<string>(op, payload);
       const pk = t === "jurisdiction_profiles" ? "jurisdiction_id" : "id";
-      const state =
-        t === "developments"
-          ? "review_status='published'"
-          : t !== "sources"
-            ? "is_published"
-            : "false";
-      if (id) {
-        const row = (
-          await db.query(
-            `select xmin::text as revision,${state} as live from ${t} where ${pk}=$1 for update`,
-            [id],
-          )
-        ).rows[0];
-        if (
-          !row ||
-          row.revision !== f.get("revision") ||
-          row.live !== (op === "withdraw")
-        )
-          throw Error();
-        if (op === "delete") {
-          if (await linked(db, t, id)) throw Error();
-          await db.query(`delete from ${t} where ${pk}=$1`, [id]);
-          return "Deleted.";
-        }
-        if (
-          state !== "false" &&
-          ["publish", "withdraw", "review"].includes(op)
-        ) {
-          if (t === "policies" && op === "publish") {
-            const blocked = await db.query(
-              `select 1 from policies p where p.id=$1 and (
-not exists(select 1 from jurisdictions where id=p.jurisdiction_id and is_published)
-or exists(select 1 from authorities a join jurisdictions j on j.id=a.jurisdiction_id
-where (a.id=p.lead_authority_id or a.id in (select authority_id from policy_authorities where policy_id=p.id))
-and not (a.is_published and j.is_published))
-or exists(select 1 from policy_topics pt join topics t on t.id=pt.topic_id where pt.policy_id=p.id and not t.is_published))`,
-              [id],
-            );
-            if (blocked.rowCount)
-              return "Publish the linked jurisdiction, authorities and topics first.";
-          }
-          if (t === "developments")
-            await db.query(
-              "update developments set review_status=$1,reviewed_by=auth.uid(),reviewed_at=now() where id=$2",
-              [
-                op === "publish"
-                  ? "published"
-                  : op === "review"
-                    ? "in_review"
-                    : "draft",
-                id,
-              ],
-            );
-          else if (op !== "review")
-            await db.query(`update ${t} set is_published=$1 where ${pk}=$2`, [
-              op === "publish",
-              id,
-            ]);
-          else throw Error();
-          return "Review state updated.";
-        }
-      }
-      if (op !== "save") throw Error();
       const data = JSON.parse(String(f.get("data")));
       const keys = fields[t]
         .split(" ")
@@ -216,17 +152,10 @@ or exists(select 1 from policy_topics pt join topics t on t.id=pt.topic_id where
           throw Error();
         return v;
       });
-      if (id)
-        await db.query(
-          `update ${t} set ${keys.map((k, i) => k + "=$" + (i + 1))} where ${pk}=$${keys.length + 1}`,
-          [...vals, id],
-        );
-      else
-        await db.query(
-          `insert into ${t} (${keys}) values (${keys.map((_, i) => "$" + (i + 1))})`,
-          vals,
-        );
-      return "Saved.";
+      return desk<string>("save", {
+        ...payload,
+        data: Object.fromEntries(keys.map((k, i) => [k, vals[i]])),
+      });
     });
     updateTag("public-policies");
     revalidatePath("/admin");
@@ -243,11 +172,11 @@ export async function upload(f: FormData): Promise<{
   outcomes?: Awaited<ReturnType<typeof inspect>>["outcomes"];
 }> {
   try {
-    return await access(async (db) => {
+    return await access(async (desk) => {
       const file = await read(f.get("file") as File);
       if (!f.has("map")) return { headers: file.headers };
       const result = await inspect(
-        db,
+        desk,
         file,
         JSON.parse(String(f.get("map"))),
         JSON.parse(String(f.get("aliases"))),

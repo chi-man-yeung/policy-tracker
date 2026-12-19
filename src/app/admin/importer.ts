@@ -1,8 +1,8 @@
 import { parse } from "csv-parse/sync";
 import { Open } from "unzipper";
 import { XMLParser } from "fast-xml-parser";
-import { createHash, randomUUID } from "node:crypto";
-import type { PoolClient } from "pg";
+import { createHash } from "node:crypto";
+import type { Desk } from "./auth";
 import { columns, date, urlKey } from "./model";
 const hash = (b: Buffer | string) =>
   createHash("sha256").update(b).digest("hex");
@@ -117,14 +117,14 @@ export async function read(file: File) {
 }
 type Data = Record<string, string>;
 export async function inspect(
-  db: PoolClient,
+  desk: Desk,
   file: Awaited<ReturnType<typeof read>>,
   map: Data,
   aliases: Data,
   confirm: string,
 ) {
   const { headers, rows, digest, filename } = file;
-  await db.query("select pg_advisory_xact_lock(612008)");
+
   check(
     map && aliases && typeof map === "object" && typeof aliases === "object",
   );
@@ -133,36 +133,30 @@ export async function inspect(
     mapped.every((x) => headers.includes(x)) &&
       new Set(mapped).size === mapped.length,
   );
-  const prior = await db.query(
-    `select 1 from audit_log b where table_name='document_import' and action='IMPORT' and row_id=$1 and exists(select 1 from jsonb_array_elements(b.new_data->'imported') x join policies p on p.id=(x->>'id')::bigint) limit 1`,
-    [digest],
-  );
-  const list = async (q: string) => (await db.query(q)).rows;
-  const jurisdictions = await list("select id,name,code from jurisdictions");
-  const authorities = await list(
-    "select id,name,short_name,jurisdiction_id from authorities",
-  );
-  const topics = await list("select id,name,slug from topics");
-  const types = await list(
-    "select unnest(enum_range(null::instrument_type)) as name",
-  );
-  const statuses = await list(
-    "select unnest(enum_range(null::policy_status)) as name",
-  );
+  const catalog = await desk<{
+    snapshot: string;
+    prior: boolean;
+    jurisdictions: Data[];
+    authorities: Data[];
+    topics: Data[];
+    types: string[];
+    statuses: string[];
+    policies: Data[];
+    sources: Data[];
+  }>("catalog", { digest });
+  const { jurisdictions, authorities, topics } = catalog;
+  const types = catalog.types.map((name) => ({ name })),
+    statuses = catalog.statuses.map((name) => ({ name }));
   const seen = new Set<string>();
   const key = (j: string, t: string, d: string) =>
     JSON.stringify([j, norm(t), d || ""]);
-  for (const p of await list(
-    "select jurisdiction_id,title,announced_on::text,official_url from policies",
-  )) {
+  for (const p of catalog.policies ?? []) {
     seen.add(key(p.jurisdiction_id, p.title, p.announced_on));
+    if (p.published_on)
+      seen.add(key(p.jurisdiction_id, p.title, p.published_on));
     if (p.official_url) seen.add(urlKey(p.official_url));
   }
-  for (const doc of await list(
-    "select p.jurisdiction_id,p.title,s.published_on::text from policies p join sources s on p.id=s.policy_id where s.published_on is not null",
-  ))
-    seen.add(key(doc.jurisdiction_id, doc.title, doc.published_on));
-  for (const s of await list("select url,archive_url from sources"))
+  for (const s of catalog.sources ?? [])
     for (const u of [s.url, s.archive_url]) if (u) seen.add(urlKey(u));
   const outcomes = rows.map((row, i) => {
     const raw = Object.fromEntries(headers.map((h, j) => [h, row[j] ?? ""]));
@@ -216,7 +210,7 @@ export async function inspect(
     const keys = [r.source_url, r.document_url].filter(Boolean).map(urlKey);
     if (keys.includes("")) errors.push("Invalid URL");
     keys.push(key(j.id, title, r.publication_date));
-    if (prior.rowCount || keys.some((k) => seen.has(k)))
+    if (catalog.prior || keys.some((k) => seen.has(k)))
       errors.push("Duplicate in file or database");
     keys.forEach((k) => seen.add(k));
     if (!r.publication_date) warnings.push("No publication date");
@@ -240,138 +234,11 @@ export async function inspect(
   const proof = hash(JSON.stringify([digest, filename, outcomes]));
   if (!confirm || confirm !== proof || outcomes.some((x) => x.errors.length))
     return { proof, outcomes };
-  const imported = [];
-  for (const x of outcomes) {
-    const { r } = x;
-    const id = (
-      await db.query(
-        "insert into policies(slug,title,jurisdiction_id,lead_authority_id,instrument_type,status,summary,key_provisions,effective_on,official_url,created_by) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,auth.uid()) returning id",
-        [
-          randomUUID(),
-          x.title,
-          x.jurisdiction,
-          x.authority,
-          x.type,
-          x.status,
-          r.summary_2_to_3_sentences || null,
-          r.key_requirements_or_findings || null,
-          r.effective_date || null,
-          r.source_url,
-        ],
-      )
-    ).rows[0].id;
-    for (const t of x.tags)
-      await db.query(
-        "insert into policy_topics(policy_id,topic_id) values($1,$2)",
-        [id, t],
-      );
-    const sources = [];
-    for (const url of new Set([r.source_url, r.document_url].filter(Boolean))) {
-      sources.push(
-        (
-          await db.query(
-            "insert into sources(policy_id,url,title,language,published_on,accessed_on) values($1,$2,$3,$4,$5,$6::date) returning id",
-            [
-              id,
-              url,
-              x.title,
-              r.language || "und",
-              r.publication_date || null,
-              r.accessed_date || null,
-            ],
-          )
-        ).rows[0].id,
-      );
-    }
-    imported.push({ ...x, id, sources });
-  }
-  await db.query(
-    "insert into audit_log(table_name,action,row_id,changed_by,new_data) values('document_import','IMPORT',$1,auth.uid(),$2)",
-    [digest, { filename, digest, count: imported.length, imported }],
-  );
-  return { proof: "", outcomes: [], count: imported.length };
-}
-
-// Refuse implicit cascades, including future foreign keys.
-export async function linked(
-  db: PoolClient,
-  table: string,
-  id: string,
-  imported = false,
-) {
-  const refs = await db.query(
-    `select c.relname as relation,a.attname as column_name
-from pg_constraint k join pg_class c on c.oid=k.conrelid
-join pg_attribute a on a.attrelid=c.oid and a.attnum=any(k.conkey)
-where k.contype='f' and k.confrelid=$1::regclass`,
-    [table],
-  );
-  for (const { relation, column_name } of refs.rows) {
-    if (imported && ["sources", "policy_topics"].includes(relation)) continue;
-    if (!/^[a-z_]+$/.test(relation) || !/^[a-z_]+$/.test(column_name))
-      return true;
-    if (
-      (
-        await db.query(
-          `select 1 from public.${relation} where ${column_name}=$1 limit 1`,
-          [id],
-        )
-      ).rowCount
-    )
-      return true;
-  }
-  return false;
-}
-export async function undo(db: PoolClient, batch: string) {
-  await db.query("select pg_advisory_xact_lock(612008)");
-  const log = (
-    await db.query(
-      "select new_data from audit_log where id=$1 and table_name='document_import' and action='IMPORT'",
-      [batch],
-    )
-  ).rows[0];
-  check(log);
-  const removed = [],
-    kept = [];
-  for (const { id, sources } of log.new_data.imported) {
-    const exists = await db.query(
-      "select id from policies where id=$1 and not is_published for update",
-      [id],
-    );
-    if (!exists.rowCount) {
-      kept.push(id);
-      continue;
-    }
-    await db.query("select id from sources where policy_id=$1 for update", [
-      id,
-    ]);
-    await db.query(
-      "select topic_id from policy_topics where policy_id=$1 for update",
-      [id],
-    );
-    const changes = await db.query(
-      `select 1 from audit_log where id>$1 and (
-(table_name='policies' and row_id=$2) or
-(table_name='sources' and row_id=any($3::text[])) or
-(table_name in ('sources','policy_topics') and ($2=new_data->>'policy_id' or $2=old_data->>'policy_id'))) limit 1`,
-      [batch, id, sources],
-    );
-    if (
-      changes.rowCount ||
-      (await linked(db, "policies", id, true)) ||
-      (
-        await Promise.all(sources.map((s: string) => linked(db, "sources", s)))
-      ).some(Boolean)
-    ) {
-      kept.push(id);
-      continue;
-    }
-    await db.query("delete from policies where id=$1", [id]);
-    removed.push(id);
-  }
-  await db.query(
-    "insert into audit_log(table_name,action,row_id,changed_by,new_data) values('document_import','UNDO',$1,auth.uid(),$2)",
-    [batch, { removed, kept }],
-  );
-  return { removed, kept };
+  const count = await desk<number>("import", {
+    snapshot: catalog.snapshot,
+    rows: outcomes,
+    digest,
+    filename,
+  });
+  return { proof: "", outcomes: [], count };
 }

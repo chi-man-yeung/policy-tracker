@@ -13,6 +13,8 @@ The public index uses no browser cookies or authenticated session. It selects fo
 
 ## Editorial workspace
 
+The editorial server forwards the signed-in user’s JWT to a guarded PostgREST RPC. No editor database login is needed. Only the Auth invitation call uses a server-only service key. Both 0006 and 0007 remain pending hosted approval.
+
 Open /admin directly. Public pages contain no sign-in link. Editors need a provisioned role, password login and an authenticator code. Admins can also invite editors and inspect recent activity. Use the review queue and named sections to preview, save drafts, publish or withdraw. Withdraw before editing published records. Sources remain private. Numeric foreign keys correspond to the IDs shown in each section.
 
 The import form accepts a UTF-8 CSV or an XLSX Documents sheet, up to 750,000 bytes, 500 rows and 64 columns. Use ISO dates, plain values and comma, semicolon or pipe separated topics. Map headers and resolve unfamiliar values with the JSON mapping box, for example `{"topic:Alternate spelling":"existing-slug"}`. Create new reference drafts separately. Resolve every error and review warnings before confirming the entire batch. Import history allows selective undo.
