@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@source inline("flex items-center gap-3");
+:root {
+  --ink: #142b3d;
+  --accent: #006b68;
+  --slate: #485d6b;
+  --line: #d6e0e4;
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  color: var(--ink);
+  font:
+    1.125rem/1.5 var(--sans),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.wrap {
+  width: min(86%, 69rem);
+  margin-inline: auto;
+}
+header {
+  padding-block: 1.5rem;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+}
+header svg,
+a {
+  color: var(--accent);
+}
+main {
+  flex: 1;
+}
+.intro {
+  background: #f1f6f7;
+  padding-block: clamp(3rem, 7vw, 6.75rem);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif), serif;
+  text-wrap: balance;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(2.625rem, 6.1vw, 5.35rem);
+  font-weight: 520;
+}
+p,
+footer {
+  color: var(--slate);
+}
+.intro p {
+  margin-top: 1.2rem;
+  font-size: clamp(1.18rem, 1.8vw, 1.55rem);
+  text-wrap: pretty;
+}
+section {
+  padding-block: clamp(3rem, 5vw, 5rem) 6rem;
+}
+h2 {
+  font-weight: 560;
+  font-size: clamp(1.875rem, 3vw, 2.5rem);
+}
+.rule {
+  margin-top: 1.4rem;
+  height: 1px;
+  background: var(--line);
+  position: relative;
+}
+.rule:before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  background: var(--accent);
+  width: 4rem;
+  height: 3px;
+}
+section p {
+  padding-block: 1.8rem;
+}
+li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-block: 1.3rem;
+}
+h3 {
+  flex: 1;
+  font-size: 1.5rem;
+}
+.status {
+  color: var(--accent);
+  font-weight: 600;
+}
+.status:first-letter {
+  text-transform: uppercase;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 1.75rem;
+  font-size: 1rem;
+}
+a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  touch-action: manipulation;
+}
+a:hover {
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.skip {
+  position: absolute;
+  top: -10rem;
+  left: 7%;
+  background: white;
+  padding: 0.5rem;
+}
+.skip:focus {
+  top: 1rem;
+}
+@media (max-width: 650px) {
+  li {
+    flex-wrap: wrap;
+  }
+  h3 {
+    flex-basis: 100%;
+  }
+  header {
+    padding-block: 1.15rem;
+  }
+}

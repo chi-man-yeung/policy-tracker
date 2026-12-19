@@ -1,2 +1,11 @@
 .playwright-cli/
 auth.json
+.env*
+!.env.example
+.next/
+node_modules/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.vercel/
+next-env.d.ts
