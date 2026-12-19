@@ -21,3 +21,9 @@ Resume with git switch feature/phase-3 && git pull --ff-only. Next implement /co
 /compare supports two or three distinct published policies, links from the directory and detail page, shareable GET selections and a keyboard-scrollable table with sticky row headings. No additional grants.
 
 Resume with git switch feature/phase-3 && git pull --ff-only. Next add Playwright fixtures, verify withdrawal across routes, inspect mobile and desktop screenshots and run both local suites as above.
+
+## Checkpoint 4
+
+Playwright now exercises filters, pagination, details, safe citations, comparison and anonymous cache visibility across publication and withdrawal. Synthetic directory metadata is combined with disposable PostgREST responses in the fixture only. The mock detail response tests rendering, not the proposed SQL.
+
+Resume with git switch feature/phase-3 && git pull --ff-only && npm ci. Run npm run lint && npm run typecheck && npm run build, bash supabase/tests/local/run.sh and bash supabase/tests/local/editor.sh with Chromium installed. Inspect test-results/*.png and confirm PR checks.
