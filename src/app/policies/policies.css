@@ -109,3 +109,37 @@
     align-self: start;
   }
 }
+.directory dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #f1f6f7;
+}
+.directory dt {
+  font-size: 1rem;
+  color: var(--slate);
+}
+.directory dd {
+  font-weight: 600;
+}
+.directory section {
+  border-top: 1px solid var(--line);
+  padding: 1.5rem 0;
+}
+.directory section p {
+  padding: 0.45rem 0;
+  max-width: 70ch;
+  white-space: pre-line;
+}
+.directory time {
+  min-width: 9rem;
+  color: var(--slate);
+}
+.directory ol li {
+  justify-content: flex-start;
+}
+.directory section li:last-child {
+  border: 0;
+}

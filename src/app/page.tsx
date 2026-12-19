@@ -30,7 +30,13 @@ export default async function Home() {
           <ul>
             {rows.map((row) => (
               <li key={row.slug}>
-                <h3>{row.title}</h3>
+                <h3>
+                  <Link
+                    href={"/policies/" + encodeURIComponent(row.slug ?? "")}
+                  >
+                    {row.title}
+                  </Link>
+                </h3>
                 <span>{row.jurisdiction_name}</span>
                 <span className="status">
                   {row.status?.replaceAll("_", " ")}

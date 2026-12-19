@@ -164,7 +164,13 @@ export default async function Index({
                   <p className="where">
                     {p.jurisdiction_name} · {label(p.instrument_type)}
                   </p>
-                  <h2>{p.title}</h2>
+                  <h2>
+                    <Link
+                      href={"/policies/" + encodeURIComponent(p.slug ?? "")}
+                    >
+                      {p.title}
+                    </Link>
+                  </h2>
                   <p>
                     {(p.topics ?? []).map(label).join(" / ")}
                     {p.last_development_on &&
