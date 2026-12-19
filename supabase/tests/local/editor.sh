@@ -13,6 +13,9 @@ export PT_LOCAL=1
   echo 'create schema extensions;'
   cat supabase/migrations/*.sql
   cat <<'SQL'
+update jurisdiction_profiles set is_published=true,headline='[SAMPLE] Regulatory profile',last_reviewed_on='2025-03-01'
+ where jurisdiction_id in (select id from jurisdictions where code in ('EU','HK','JP','SG','US'));
+update jurisdiction_profiles set headline='[SAMPLE] Hidden profile' where not is_published;
 insert into topics(slug,name) values ('fixture-hidden','[SAMPLE] Draft topic');
 insert into auth.users values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),('00000000-0000-0000-0000-000000000003');
 insert into auth.users values ('00000000-0000-0000-0000-000000000004'),('00000000-0000-0000-0000-000000000005');

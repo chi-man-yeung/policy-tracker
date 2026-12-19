@@ -123,6 +123,9 @@ test.describe("disposable editorial database", () => {
     expect(detailHtml).toContain('href="https://example.invalid/' + key + '"');
     const matrix = "/compare?a=sample-0&b=" + path!.split("/").pop();
     expect(await (await request.get(matrix)).text()).toContain(title);
+    const documents = async () =>
+      await (await request.get("/documents")).text();
+    expect(await documents()).toContain("https://example.invalid/" + key);
     await assertWarm(true);
     await item.getByText("Withdraw").click();
     await expect(item.locator("summary").first()).not.toContainText(
@@ -132,6 +135,7 @@ test.describe("disposable editorial database", () => {
     expect(await directory()).not.toContain(title);
     expect((await request.get(path!)).status()).toBe(404);
     expect(await (await request.get(matrix)).text()).not.toContain(title);
+    expect(await documents()).not.toContain("https://example.invalid/" + key);
     const edited = page
       .locator("section > details")
       .filter({ hasText: key + "c" })

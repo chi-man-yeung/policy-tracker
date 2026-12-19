@@ -19,3 +19,9 @@ Resume with git switch feature/phase-4 && git pull --ff-only. Next implement /ma
 /map renders published ISO N3 coverage and show_marker coordinates, plus the same links as a keyboard-accessible list. Unmapped profiles stay in the list. Land paths are derived from public-domain [Natural Earth 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson), grouped by ISO_N3_EH. Coordinates are equirectangular with x = 3 × (180 + longitude), y = 3 × (90 − latitude), rounded to one decimal. Generalised shapes can omit small territories. No remote tiles or public attribution metadata.
 
 Resume with git switch feature/phase-4 && git pull --ff-only. Next cover anonymous publication boundaries, navigation and filters with isolated tests, run both suites and inspect desktop/mobile captures.
+
+## Checkpoint 4
+
+Added isolated profile RLS tests and desktop/mobile navigation, map, document filtering, deduplication, withdrawal and privacy assertions. Profile tests use disposable PostgREST and synthetic profile text. Policy examples are synthetic.
+
+Resume with git switch feature/phase-4 && git pull --ff-only && npm ci. Run the checkpoint 1 commands using Node 24, Docker, Python 3 and Chromium. Review test-results/*.png for all four routes and confirm both runs on the latest SHA with gh run list --branch feature/phase-4.

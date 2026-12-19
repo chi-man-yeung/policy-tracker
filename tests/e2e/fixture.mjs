@@ -77,7 +77,18 @@ createServer(async (req, res) => {
                 summary: null,
                 key_provisions: null,
                 developments: [],
-                sources: [],
+                sources:
+                  slug === "sample-2" || slug === "sample-3"
+                    ? [sampleDetail.sources[0]]
+                    : slug === "sample-5"
+                      ? [
+                          {
+                            title: "[SAMPLE] Reporting appendix",
+                            url: "https://example.invalid/appendix",
+                            published_on: "2025-01-02",
+                          },
+                        ]
+                      : [],
               },
         ),
       );
@@ -93,6 +104,31 @@ createServer(async (req, res) => {
     return res.end("null");
   }
   const params = url.searchParams;
+  if (
+    url.pathname === "/rest/v1/jurisdiction_map" &&
+    params.get("select") ===
+      "code,name,region,subregion,headline,stance,last_reviewed_on,policy_count,policy_slug,policy_title,map_ids,lng,lat,show_marker" &&
+    params.get("order") === "code.asc" &&
+    params.get("limit") === "200" &&
+    req.headers.apikey === "sb_publishable_local_test" &&
+    !req.headers.cookie
+  ) {
+    res.setHeader("Content-Type", "application/json");
+    if (process.argv.includes("--error")) {
+      res.writeHead(403);
+      return res.end("{}");
+    }
+    if (process.env.PT_LOCAL !== "1") return res.end("[]");
+    const result = await fetch(api + "/jurisdiction_map" + url.search);
+    res.statusCode = result.status;
+    if (!result.ok) return res.end("{}");
+    const rows = await result.json();
+    for (const row of rows)
+      row.policy_count += policies.filter(
+        (p) => p.jurisdiction_code === row.code,
+      ).length;
+    return res.end(JSON.stringify(rows));
+  }
   const directory =
     params.get("select") ===
     "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on";
