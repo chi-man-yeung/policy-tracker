@@ -1,4 +1,4 @@
-name: Phase 1 checks
+name: Local checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: bash supabase/tests/local/editor.sh
       - uses: actions/upload-artifact@v4
         with:
           name: homepage-screenshots

@@ -28,6 +28,12 @@ export default defineConfig({
       command: "npm start -- -H 127.0.0.1 -p " + (3120 + i),
       port: 3120 + i,
       env: {
+        SUPABASE_SERVICE_ROLE_KEY:
+          process.env.PT_LOCAL === "1" ? "fixture-only" : "",
+        EDITOR_DATABASE_URL:
+          process.env.PT_LOCAL === "1"
+            ? `postgres://postgres:${encodeURIComponent(process.env.PT_PASSWORD ?? "")}@127.0.0.1:${Number(process.env.PT_PORT)}/postgres`
+            : "",
         NEXT_PUBLIC_SUPABASE_URL: base + (4120 + i),
         NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_publishable_local_test",
       },

@@ -1,0 +1,78 @@
+.desk {
+  padding-block: 2rem;
+  max-width: 54rem;
+}
+.desk h1 {
+  font-size: 2.6rem;
+}
+.desk h2 {
+  margin-block: 1.6rem 0.5rem;
+  font-size: 1.65rem;
+}
+.desk nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.desk label {
+  display: block;
+  margin-block: 0.8rem;
+  font-weight: 600;
+}
+.desk :is(input, select, textarea) {
+  display: block;
+  border: 1px solid var(--slate);
+  padding: 0.5rem;
+  width: 100%;
+  max-width: 32rem;
+  font-weight: 400;
+}
+.desk textarea,
+.desk pre {
+  white-space: pre-wrap;
+  font: 1rem/1.5 monospace;
+  overflow-wrap: anywhere;
+}
+.desk button {
+  background: var(--accent);
+  color: white;
+  padding: 0.65rem 1.1rem;
+  margin: 0.4rem 0.6rem 0.4rem 0;
+  cursor: pointer;
+}
+.desk button:disabled {
+  opacity: 0.65;
+}
+.desk details {
+  border-top: 1px solid var(--line);
+  padding-block: 0.8rem;
+}
+.desk summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.desk :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.desk nav {
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+  margin-top: 1rem;
+}
+.desk :is(nav a, summary, h2)::first-letter {
+  text-transform: uppercase;
+}
+.desk section {
+  padding-block: 1rem;
+}
+.desk section h2 {
+  margin-bottom: 1rem;
+}
+.desk :is(summary, nav a) {
+  min-height: 2rem;
+}
+.desk nav a {
+  display: inline-block;
+}

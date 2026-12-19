@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  serverExternalPackages: ["unzipper"],
   poweredByHeader: false,
   devIndicators: false,
   async headers() {
