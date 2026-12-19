@@ -94,6 +94,7 @@ export type Database = {
       authorities: {
         Row: {
           id: number
+          is_published: boolean
           jurisdiction_id: number
           kind: Database["public"]["Enums"]["authority_kind"]
           name: string
@@ -103,6 +104,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: never
+          is_published?: boolean
           jurisdiction_id: number
           kind?: Database["public"]["Enums"]["authority_kind"]
           name: string
@@ -111,6 +113,7 @@ export type Database = {
         }
         Update: {
           id?: never
+          is_published?: boolean
           jurisdiction_id?: number
           kind?: Database["public"]["Enums"]["authority_kind"]
           name?: string
@@ -802,6 +805,7 @@ export type Database = {
           code: string
           created_at: string
           id: number
+          is_published: boolean
           kind: Database["public"]["Enums"]["jurisdiction_kind"]
           lat: number | null
           lng: number | null
@@ -816,6 +820,7 @@ export type Database = {
           code: string
           created_at?: string
           id?: never
+          is_published?: boolean
           kind?: Database["public"]["Enums"]["jurisdiction_kind"]
           lat?: number | null
           lng?: number | null
@@ -829,6 +834,7 @@ export type Database = {
           code?: string
           created_at?: string
           id?: never
+          is_published?: boolean
           kind?: Database["public"]["Enums"]["jurisdiction_kind"]
           lat?: number | null
           lng?: number | null
@@ -1358,7 +1364,7 @@ export type Database = {
       }
       sources: {
         Row: {
-          accessed_on: string
+          accessed_on: string | null
           archive_url: string | null
           development_id: number | null
           document_type: string | null
@@ -1375,7 +1381,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          accessed_on?: string
+          accessed_on?: string | null
           archive_url?: string | null
           development_id?: number | null
           document_type?: string | null
@@ -1391,7 +1397,7 @@ export type Database = {
           url: string
         }
         Update: {
-          accessed_on?: string
+          accessed_on?: string | null
           archive_url?: string | null
           development_id?: number | null
           document_type?: string | null
@@ -1930,6 +1936,7 @@ export type Database = {
         Row: {
           description: string | null
           id: number
+          is_published: boolean
           name: string
           parent_id: number | null
           slug: string
@@ -1940,6 +1947,7 @@ export type Database = {
         Insert: {
           description?: string | null
           id?: never
+          is_published?: boolean
           name: string
           parent_id?: number | null
           slug: string
@@ -1949,6 +1957,7 @@ export type Database = {
         Update: {
           description?: string | null
           id?: never
+          is_published?: boolean
           name?: string
           parent_id?: number | null
           slug?: string
@@ -2064,7 +2073,7 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      editor_desk: { Args: { op: string; payload: Json }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "editor"
