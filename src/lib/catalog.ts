@@ -42,6 +42,7 @@ export async function catalog() {
 }
 export function label(value: string | null) {
   if (!value) return "Not stated";
+  if (value.toLowerCase() === "defi") return "DeFi";
   const text = value.replaceAll("_", " ").replaceAll("-", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

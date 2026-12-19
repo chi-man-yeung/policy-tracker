@@ -160,7 +160,7 @@
 .matrix th:first-child {
   position: sticky;
   left: 0;
-  min-width: 7rem;
+  min-width: 8rem;
   width: 20%;
   background: #f1f6f7;
 }
@@ -185,7 +185,11 @@
     font-size: 1rem;
     min-width: 12rem;
   }
-  .matrix th:first-child {
-    min-width: 6.5rem;
-  }
+}
+.matrix {
+  scroll-padding-left: max(20%, 8rem);
+}
+
+.matrix thead a:focus-visible {
+  outline-offset: 1px;
 }

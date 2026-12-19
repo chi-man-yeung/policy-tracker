@@ -68,7 +68,7 @@ test("details, citations, keyboard comparison and missing records", async ({
     await expect
       .poll(() => region.evaluate((e) => e.scrollLeft))
       .toBeGreaterThan(0);
-  await page.getByText("[SAMPLE] Backing review").click();
+  await page.getByRole("link", { name: "[SAMPLE] Backing review" }).click();
   await expect(page.getByText("No published developments.")).toBeVisible();
   await expect(
     page.getByText("No public source links available."),

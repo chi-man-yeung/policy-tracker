@@ -151,11 +151,13 @@ export default async function Index({
           <div className="result-line">
             <Link href="/compare">Compare policies</Link>
             <p role="status">
-              {total
-                ? `Showing ${start + 1}–${Math.min(start + size, total)} of ${total} policies`
-                : all.length
-                  ? "No policies match these filters."
-                  : "No policies have been published yet."}
+              {total === 1
+                ? "1 policy"
+                : total
+                  ? `Showing ${start + 1}–${Math.min(start + size, total)} of ${total} policies`
+                  : all.length
+                    ? "No policies match these filters."
+                    : "No policies have been published yet."}
             </p>
           </div>
           <ul>
@@ -173,9 +175,13 @@ export default async function Index({
                     </Link>
                   </h2>
                   <p>
-                    {(p.topics ?? []).map(label).join(" / ")}
-                    {p.last_development_on &&
-                      ` · Latest development ${dateLabel(p.last_development_on)}`}
+                    {[
+                      (p.topics ?? []).map(label).join(" / "),
+                      p.last_development_on &&
+                        `Latest development ${dateLabel(p.last_development_on)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 </div>
                 <span className="status">{label(p.status)}</span>

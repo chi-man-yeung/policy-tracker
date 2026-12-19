@@ -27,3 +27,7 @@ Resume with git switch feature/phase-3 && git pull --ff-only. Next add Playwrigh
 Playwright now exercises filters, pagination, details, safe citations, comparison and anonymous cache visibility across publication and withdrawal. Synthetic directory metadata is combined with disposable PostgREST responses in the fixture only. The mock detail response tests rendering, not the proposed SQL.
 
 Resume with git switch feature/phase-3 && git pull --ff-only && npm ci. Run npm run lint && npm run typecheck && npm run build, bash supabase/tests/local/run.sh and bash supabase/tests/local/editor.sh with Chromium installed. Inspect test-results/*.png and confirm PR checks.
+
+## Checkpoint 5
+
+Review found narrow mobile row labels and an ambiguous link locator matching select options. Widened sticky headings, adjusted focus scrolling, targeted the link by role and corrected empty topic and singular result labels. Repeat checkpoint 4 verification and record final screenshots.
