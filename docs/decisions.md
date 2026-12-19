@@ -28,3 +28,8 @@ The supplied SQL defines the data model. Migrations 0001–0005 have run. Use a 
 ## Phase 2 authentication revision
 
 Use the caller's Supabase JWT through PostgREST and one guarded security-definer RPC for reads and transactional mutations. Retire the dedicated SQL credential and its proposed grants. The database validates the gateway context, subject, live membership, AAL2 and TOTP. Membership alone can be tested during enrollment. Keep the service key confined to the Auth invitation call. See the Phase 2 handoff for the exact grant, trust assumptions and tests. Approval at 714fb38 covered hosted migrations 0006 and 0007, public type regeneration and verification only. Both committed separately with read-only precommit checks. The handoff records both versions and checksums. Account provisioning, Auth settings, secrets, invitations, merge and deployment remain pending.
+
+## Phase 3 review
+
+- Stack feature/phase-3 on feature/phase-2. Use anonymous published policy_overview metadata for the directory, detail lookup and up to three policy columns. Keep user search terms and selections out of shared cache keys. Tag bounded reads with public-policies.
+- Keep detail text, development bodies and primary citations behind separate approval. The local proposal in supabase/proposals is excluded from automatic migration runs. See [verification, screenshots and resume steps](phase-3-handoff.md).
