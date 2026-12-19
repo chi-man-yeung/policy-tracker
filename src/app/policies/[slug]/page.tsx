@@ -46,6 +46,12 @@ export default async function PolicyPage({
         <Link href="/">Home</Link> / <Link href="/policies">Policy index</Link>
       </nav>
       <article>
+        <Link
+          href={{ pathname: "/compare", query: { a: slug } }}
+          className="inline-block mb-5"
+        >
+          Compare this policy
+        </Link>
         <p className="where">
           {label(p.instrument_type)} ·{" "}
           <span className="status">{label(p.status)}</span>

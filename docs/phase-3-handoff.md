@@ -15,3 +15,9 @@ Detail pages resolve slugs against the same published catalog. Typecheck passed.
 Review-only supabase/proposals/0008_policy_detail.sql SHA-256 58cf8b4c051db5e90c5cd279d49ab628b35c584ecba1f81e41b650dbadfb3b12. Outside migrations, never executed. Proposed single-slug anonymous RPC grants no table access. Decide whether primary links may inherit parent publication. Sources lack an independent publication flag and edits would become visible immediately. Excludes jurisdiction-level links and mismatched parents. Before enabling, review URLs for sensitive content, test SQL locally for all draft references and grants, obtain separate hosted approval and regenerate types. Replace loopback adapter with typed anonymous reads under public-policies.
 
 Resume with git switch feature/phase-3 && git pull --ff-only. Next implement /compare, then test all three routes and capture screenshots. Leave the SQL slice paused.
+
+## Checkpoint 3
+
+/compare supports two or three distinct published policies, links from the directory and detail page, shareable GET selections and a keyboard-scrollable table with sticky row headings. No additional grants.
+
+Resume with git switch feature/phase-3 && git pull --ff-only. Next add Playwright fixtures, verify withdrawal across routes, inspect mobile and desktop screenshots and run both local suites as above.

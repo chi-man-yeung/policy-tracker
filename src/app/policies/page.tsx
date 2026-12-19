@@ -149,6 +149,7 @@ export default async function Index({
             <Link href="/policies">Reset</Link>
           </form>
           <div className="result-line">
+            <Link href="/compare">Compare policies</Link>
             <p role="status">
               {total
                 ? `Showing ${start + 1}–${Math.min(start + size, total)} of ${total} policies`
