@@ -1,6 +1,11 @@
 # Phase 1 handoff
 
-Work belongs on phase-1-foundations for review against main. Scope covers the homepage, public client, generated types, database boundaries, CI and isolated regression tests. No editor interface, authenticated client, ingestion workflow or deployment. Wait for “next” before starting another phase.
+PR #1 brings phase-1-foundations into main. Scope covers the homepage, public client, generated types, database boundaries, CI and isolated regression tests. No editor interface, authenticated client, ingestion workflow or deployment. Wait for “next” before starting another phase.
+
+## Phase 2 acceptance items
+
+- [ ] **Authenticated hosted HTTP verification.** Use legitimate non-editor and editor sessions with signup disabled. Verify allowed public reads, denial of unpublished rows and all 15 sensitive columns, and rejection of private helpers, private schemas and both trigram RPC formats listed below. Record status codes for each role without tokens or personal data.
+- [ ] **Immediate cache invalidation.** Invalidate the `public-policies` cache tag on successful publication and withdrawal. With a warm cache and isolated fixtures, prove that the first anonymous request after each change reflects it immediately, without waiting for the 60-second revalidation interval.
 
 ## Hosted state
 
