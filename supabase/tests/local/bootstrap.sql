@@ -1,0 +1,13 @@
+create extension pgcrypto;
+create role anon;
+create role authenticated;
+create role gateway login noinherit;
+grant anon,authenticated to gateway;
+create schema auth;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),current_setting('request.jwt.claims',true)::jsonb->>'sub')::uuid $$;
+create schema storage;
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(bucket_id text);
+alter default privileges in schema public grant all on tables to anon,authenticated;
+alter default privileges in schema public grant all on sequences to anon,authenticated;

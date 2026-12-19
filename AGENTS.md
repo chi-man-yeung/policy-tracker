@@ -39,3 +39,11 @@ Follow these rules in every session.
 - List all decisions the user needs to make.
 
 Then stop and wait for the user to say “next”.
+
+## Project memory and approvals
+
+- At the start of each session read docs/decisions.md and docs/phase-1-handoff.md. Check the current branch, working tree and actual migration history before relying on the handoff. Keep the decision log and handoff current at phase boundaries. Never store credentials in either file.
+- Proceed with reversible local work within the approved phase. Report phase, security and design results. Stop on a security failure and document the exposure and proposed correction.
+- Obtain explicit approval before hosted changes, handling new secrets, paid services, deployment, publication, or major schema or product changes. Use protected settings for credentials. Migration approval is limited to the named target and reviewed SQL. Never replay timestamped migrations based on filename differences.
+- Keep signup disabled and expose only public and graphql_public through the Data API. Keep tracker_private and extensions outside it. Run fixtures locally. Any approved hosted fixture must roll back and leave no records.
+- Use a feature branch and a pull request against main. Verify neutral Git identity and GitHub no-reply email before committing. Do not merge or deploy without approval. Previews require access protection and noindex. Use local screenshots if free protection is unavailable.
