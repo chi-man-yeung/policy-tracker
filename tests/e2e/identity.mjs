@@ -112,3 +112,87 @@ const auditAfter = await probe(
 );
 assert.deepEqual(auditAfter.audit, audit);
 console.log("PASS all-or-nothing rollback");
+
+// Exercise the raw RPC so the server action cannot mask empty string behavior.
+const topic = async () => {
+  const { rows } = await probe(
+    "read draft",
+    sign(2),
+    "list",
+    { table: "topics" },
+    200,
+  );
+  return rows.find((r) => r.slug === "denied");
+};
+const edit = (r, data) => ({
+  table: "topics",
+  id: r.record_id,
+  revision: r.revision,
+  data,
+});
+const initial = await topic();
+await probe(
+  "set description",
+  sign(2),
+  "save",
+  edit(initial, { description: "[SAMPLE] Optional" }),
+  200,
+);
+const populated = await topic();
+assert.equal(populated.description, "[SAMPLE] Optional");
+await probe(
+  "clear optional field",
+  sign(2),
+  "save",
+  edit(populated, { description: "" }),
+  200,
+);
+const cleared = await topic();
+assert.equal(cleared.description, null);
+await probe(
+  "empty required name",
+  sign(2),
+  "save",
+  edit(cleared, { name: "" }),
+  400,
+);
+await probe(
+  "stale revision",
+  sign(2),
+  "save",
+  edit(populated, { name: "[SAMPLE] Stale" }),
+  400,
+);
+await probe(
+  "publish local reference",
+  sign(2),
+  "publish",
+  edit(cleared, {}),
+  200,
+);
+const live = await topic();
+assert.equal(live.live, true);
+await probe(
+  "save blocked while published",
+  sign(2),
+  "save",
+  edit(live, { name: "[SAMPLE] Invalid" }),
+  400,
+);
+await probe(
+  "withdraw local reference",
+  sign(2),
+  "withdraw",
+  edit(live, {}),
+  200,
+);
+const withdrawn = await topic();
+assert.equal(withdrawn.live, false);
+assert.equal(withdrawn.name, initial.name);
+await probe(
+  "save after withdrawal",
+  sign(2),
+  "save",
+  edit(withdrawn, { name: "[SAMPLE] Revised" }),
+  200,
+);

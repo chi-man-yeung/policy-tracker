@@ -4,14 +4,29 @@ Branch `feature/phase-2` starts at `a5c6edc` on main. Read-only hosted history m
 
 ## Approval boundary
 
-Review the exact [0006_editorial_audit.sql](../supabase/migrations/0006_editorial_audit.sql) for Singapore project `aepuljaucjizxtsqkuyn` separately. SHA-256 is `07f6889b9f54705ab752dd1da324d99a92130b69675471c5490a038e97de3780`. Verify with `sha256sum supabase/migrations/0006_editorial_audit.sql`. It adds five audit triggers, publication flags and narrower policies, and permits unknown source access dates. No new grants. Apply only this reviewed SQL in one transaction after approval and a fresh history check. Regenerate types after hosted application. Never replay 0001–0005.
+Both proposed migrations are local only. Verify the reviewed checkout with `sha256sum supabase/migrations/000{6,7}_*.sql`.
 
-The following are separate future setup gates. Use protected server settings only. Keep credentials out of messages, files tracked by Git, previews and browser bundles.
+| Migration | SHA-256 |
+| --- | --- |
+| [0006_editorial_audit.sql](../supabase/migrations/0006_editorial_audit.sql) | `07f6889b9f54705ab752dd1da324d99a92130b69675471c5490a038e97de3780` |
+| [0007_identity_bound_desk.sql](../supabase/migrations/0007_identity_bound_desk.sql) | `f752b272c87f92d7d4ad4fba6b10604a3a323d9a25b45b1915c213c426c9ca0f` |
 
-1. In Supabase Authentication keep email/password enabled, new-user signup and anonymous sign-ins disabled. Enable authenticator TOTP enrollment and verification. Keep only public and graphql_public exposed. Configure the invite template with the code `{{ .Token }}` and the approved protected /admin address. No redirect link is needed for code entry.
-2. Provision the first admin through the Supabase dashboard under Users with a confirmed email. After independent identity verification, have a database administrator insert the corresponding user UUID into public.user_roles with role admin. Sign in and enroll the authenticator. All subsequent editor invites require an admin with a verified TOTP session.
-3. For invites only, store the project's legacy service_role JWT from API Keys as `SUPABASE_SERVICE_ROLE_KEY`. The protected server calls the Auth invite API. If role insertion fails after mail delivery, manually reconcile the unprivileged account before retrying.
-4. Separately review [0007_identity_bound_desk.sql](../supabase/migrations/0007_identity_bound_desk.sql) after 0006. SHA-256 is `9bf20a277af7105fe1add3ec81bf47b0a483bffc694aaf0711d79196c584fbcb`. It must run atomically so new functions never retain default public execution during rollout. The previous editor login and grant proposal is superseded. Do not provision that login.
+## Proposed hosted sequence after separate approval
+
+1. Confirm the approved commit, hashes and Singapore project `aepuljaucjizxtsqkuyn`. Immediately before application, list hosted migrations and compare versions, names and SQL with the Phase 1 handoff and local 0001–0005. Check for concurrent changes or manually applied objects, especially the definitions, owners and ACLs of log_change and apply_development_status. Stop on drift. Confirm recovery options, gateway login authenticator, JWT format, signup disabled, anonymous sign-ins disabled and only public and graphql_public exposed. Never replay the five existing migrations or run a blind push.
+2. Use a migration runner that records each version atomically with its SQL. In transaction one apply only 0006. Verify the backfill, draft defaults, trigger bindings, source nullability, policies and unchanged direct grants before commit. Confirm the history entry. On failure roll back and stop.
+3. In a second transaction apply only 0007, including trigger replacements, function creation, revokes and the authenticated grant. Verify the seven function paths, owners and effective ACLs before committing. Never commit between creation and revocation. On failure roll back this transaction, leave 0006 recorded and stop. Confirm both history entries and refresh the PostgREST schema cache if necessary. Do not run the disposable bootstrap or local tests on hosted infrastructure.
+4. From a protected authenticated terminal run `supabase gen types typescript --project-id aepuljaucjizxtsqkuyn --schema public > /tmp/phase2-database.ts`. Inspect the diff against src/types/database.ts for the three flags, nullable accessed_on, editor_desk and unexpected exposure. Replace the tracked file only after successful generation and review. Rerun lint, typecheck, build and both isolated suites on the feature branch.
+5. With separate Auth and account approval, enable email/password and authenticator TOTP enrollment and verification while keeping both signup modes disabled. Verify the intended first admin independently, provision a confirmed Auth user and have a database administrator grant only that UUID the admin role in a reviewed transaction. No editor SQL login is needed. Use the protected local app against the approved project to sign in, confirm pre-MFA denial, enroll TOTP and verify an AAL2 session with a totp method. Keep tokens and enrollment data private. Only enable invitations after separate approval for the protected service key and code-based invite template.
+6. Recheck RLS, invoker views, private schemas, trigger ACLs, anonymous reads and authenticated HTTP probes below. Use real sessions with known roles. POST `{"op":"access","payload":{}}` to `/rest/v1/rpc/editor_desk` with the publishable key and each user's bearer token. Expect anonymous 401, non-editor and AAL1 403, TOTP editor 200 with admin false and TOTP admin 200 with admin true. Confirm editor dashboard omits general audit data. Record only statuses and role outcomes. Defer unavailable sessions or draft assertions. No sample writes, invitations, publication, merge or deployment are part of this sequence.
+
+## Edit and name-resolution protections
+
+Published rows intentionally reject save, delete and review. Withdrawal is the only allowed direct editorial transition for a live record. Withdraw using the current revision, reload, edit the draft, review and explicitly republish. The row is absent from public results between withdrawal and republication. Every existing-row action locks the row and compares its xmin revision. Private sources have no publication state. Publishing a development can still change the linked policy status through the existing history trigger.
+
+Empty strings on save become SQL NULL before field casts. Required columns retain NOT NULL enforcement and whitespace-only values are rejected. Unspecified fields remain unchanged on update.
+
+All seven functions defined or replaced by 0007 use pg_catalog alone. PostgreSQL implicitly searches the temporary namespace for relations and types even when omitted from search_path. Static relation and type references are qualified, dynamic targets use explicit schemas and quoted identifiers, and both inherited trigger bodies now resolve permanent objects explicitly. The disposable shadow test creates conflicting temporary names and checks the real audit and status history.
 
 ## Identity and grants
 
