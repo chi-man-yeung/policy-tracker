@@ -147,7 +147,19 @@ export default async function Documents({
                   <p className="where">{new URL(item.href).hostname}</p>
                   <h2>
                     <a href={item.href} rel="noreferrer">
-                      {item.title} <span aria-hidden>↗</span>
+                      {item.title}{" "}
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        width="0.7em"
+                        height="0.7em"
+                        className="inline-block align-baseline"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        fill="none"
+                      >
+                        <path d="M2 14 14 2M3 2h11v11" />
+                      </svg>
                     </a>
                   </h2>
                   {item.parents.map((p) => (

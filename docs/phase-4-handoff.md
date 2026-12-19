@@ -29,3 +29,7 @@ Resume with git switch feature/phase-4 && git pull --ff-only && npm ci. Run the 
 ## Checkpoint 5
 
 Nine SQL tests passed. Initial browser pass found a wrong expected longitude in the marker test. The fixture uses 114.17° E, so the projected x is 882.51. Corrected the assertion and adjusted mobile navigation wrapping. Resume with checkpoint 4 verification and inspect map focus and links.
+
+## Checkpoint 6
+
+All 24 browser tests passed. Visual review found the self-hosted font lacked an external link arrow. Switched to an inline SVG. Resume with the final verification commands above and save the resulting screenshots.
