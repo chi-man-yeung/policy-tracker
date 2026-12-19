@@ -13,3 +13,9 @@ Resume with git switch feature/phase-4 && git pull --ff-only && npm ci. Next bui
 /documents lists published primary citations, grouped by safe URL with policy backlinks, jurisdiction and text filters. Excludes standalone jurisdiction sources, secondary sources and storage paths. No document is fetched. At most six simultaneous 0008 reads per request. Cold loads scale with policy count, so reassess batching as coverage grows.
 
 Resume with git switch feature/phase-4 && git pull --ff-only. Next implement /map using published map_ids and marker positions. Then add database and browser coverage, capture screenshots and run the checkpoint 1 commands.
+
+## Checkpoint 3
+
+/map renders published ISO N3 coverage and show_marker coordinates, plus the same links as a keyboard-accessible list. Unmapped profiles stay in the list. Land paths are derived from public-domain [Natural Earth 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson), grouped by ISO_N3_EH. Coordinates are equirectangular with x = 3 × (180 + longitude), y = 3 × (90 − latitude), rounded to one decimal. Generalised shapes can omit small territories. No remote tiles or public attribution metadata.
+
+Resume with git switch feature/phase-4 && git pull --ff-only. Next cover anonymous publication boundaries, navigation and filters with isolated tests, run both suites and inspect desktop/mobile captures.
