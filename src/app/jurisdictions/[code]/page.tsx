@@ -59,6 +59,11 @@ export default async function ProfilePage({
           </dl>
           <section>
             <h2>Published policies</h2>
+            <Link
+              href={{ pathname: "/documents", query: { jurisdiction: p.code } }}
+            >
+              Browse primary documents
+            </Link>
             {!policies ? (
               <p role="alert">Policies are temporarily unavailable.</p>
             ) : policies.length ? (
