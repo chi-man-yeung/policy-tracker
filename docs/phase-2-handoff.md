@@ -32,7 +32,7 @@ Each recorded SQL entry consists of the exact reviewed file followed by a read-o
 
 ## Edit and name-resolution protections
 
-Published rows intentionally reject save, delete and review. Withdrawal is the only allowed direct editorial transition for a live record. Withdraw using the current revision, reload, edit the draft, review and explicitly republish. The row is absent from public results between withdrawal and republication. Every existing-row action locks the row and compares its xmin revision. Private sources have no publication state. Publishing a development can still change the linked policy status through the existing history trigger.
+Published rows intentionally reject save, delete and review. Withdrawal is the only allowed direct editorial transition for a live record. Withdraw using the current revision, reload, edit the draft, review and explicitly republish. The row is absent from public results between withdrawal and republication. Every existing-row action locks the row and compares its xmin revision. Sources have no independent publication state. Since 0008, primary citations inherit parent publication. Publishing a development can still change the linked policy status through the existing history trigger.
 
 Empty strings on save become SQL NULL before field casts. Required columns retain NOT NULL enforcement and whitespace-only values are rejected. Unspecified fields remain unchanged on update.
 

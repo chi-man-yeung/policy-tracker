@@ -33,3 +33,8 @@ Use the caller's Supabase JWT through PostgREST and one guarded security-definer
 
 - Stack feature/phase-3 on feature/phase-2. Use anonymous published policy_overview metadata for the directory, detail lookup and up to three policy columns. Keep user search terms and selections out of shared cache keys. Tag bounded reads with public-policies.
 - Approved 0008 exposes summary, provisions, published event text and inherited primary links through an anonymous slug lookup. Edits to linked primary citations are public while their parent is published. See [verification and resume steps](phase-3-handoff.md).
+
+## Phase 4
+
+- List only jurisdictions with published profiles. The map uses the same data, with ISO region IDs, existing marker coordinates and an equivalent text list.
+- The document library groups primary citations by URL and links to published policies. Keep standalone jurisdiction material and secondary sources out of this projection. Source editors see a warning about inherited publication. See [test evidence and screenshots](phase-4-handoff.md).

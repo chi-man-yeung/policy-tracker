@@ -32,6 +32,10 @@ test.describe("disposable editorial database", () => {
       .fill((info.project.name === "desktop" ? 4 : 5) + "@example.invalid");
     await page.getByText("Send invitation").click();
     await expect(page.getByText("Invitation sent.")).toBeVisible();
+    await page.goto("/admin?table=sources");
+    await expect(
+      page.getByText(/Primary source links inherit publication/),
+    ).toBeVisible();
   });
   test("draft import, warm cache, withdrawal and safe undo", async ({
     page,

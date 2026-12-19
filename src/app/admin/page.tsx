@@ -60,6 +60,14 @@ export default async function Admin({
           {t ? (
             <section key={t + offset}>
               <h2>{t.replaceAll("_", " ")}</h2>
+              {t === "sources" && (
+                <p>
+                  Primary source links inherit publication from their policy or
+                  development. Saving or deleting a source can change public
+                  pages immediately. Check the title, URL and publication date
+                  before saving.
+                </p>
+              )}
               {!selected && <RecordForm table={t} options={options} />}
               {rows
                 .slice(0, 50)

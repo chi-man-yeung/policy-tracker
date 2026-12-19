@@ -9,13 +9,15 @@ The public site is a server-rendered index of published stablecoin and DeFi poli
 3. Run `npm run dev -- -H 127.0.0.1` and visit http://127.0.0.1:3000.
 4. For production-mode testing run `npm run build` and `npm start -- -H 127.0.0.1`.
 
-The public index uses no browser cookies or authenticated session. It selects four fields from policy_overview, sorted by unique slug, limited to eight. Successful reads use a 60-second revalidation interval. Editorial actions invalidate the public-policies cache tag after commit. Fonts ship locally through next/font.
+The homepage uses no browser cookies or authenticated session. It selects four fields from policy_overview, sorted by unique slug, limited to eight. Successful reads use a 60-second revalidation interval. Editorial actions invalidate the public-policies cache tag after commit. Fonts ship locally through next/font.
+
+Browse published policies at /policies and compare them at /compare. The anonymous policy_detail lookup supplies summaries, provisions, developments and primary citations. /documents groups these citations by URL. /jurisdictions and /map show published profiles through the jurisdiction_map invoker view.
 
 ## Editorial workspace
 
-The editorial server forwards the signed-in user’s JWT to a guarded PostgREST RPC. No editor database login is needed. Only the Auth invitation call uses a server-only service key. Hosted migrations through 0007 are complete. Auth provisioning remains pending.
+The editorial server forwards the signed-in user’s JWT to a guarded PostgREST RPC. No editor database login is needed. Only the Auth invitation call uses a server-only service key. Hosted migrations through 0008 are complete. Auth provisioning remains pending.
 
-Open /admin directly. Public pages contain no sign-in link. Editors need a provisioned role, password login and an authenticator code. Admins can also invite editors and inspect recent activity. Use the review queue and named sections to preview, save drafts, publish or withdraw. Withdraw before editing published records. Sources remain private. Numeric foreign keys correspond to the IDs shown in each section.
+Open /admin directly. Public pages contain no sign-in link. Editors need a provisioned role, password login and an authenticator code. Admins can also invite editors and inspect recent activity. Use the review queue and named sections to preview, save drafts, publish or withdraw. Withdraw before editing published records. Primary citations inherit publication from linked policies or developments. Saving or deleting one can change public pages immediately. Numeric foreign keys correspond to the IDs shown in each section.
 
 The import form accepts a UTF-8 CSV or an XLSX Documents sheet, up to 750,000 bytes, 500 rows and 64 columns. Use ISO dates, plain values and comma, semicolon or pipe separated topics. Map headers and resolve unfamiliar values with the JSON mapping box, for example `{"topic:Alternate spelling":"existing-slug"}`. Create new reference drafts separately. Resolve every error and review warnings before confirming the entire batch. Import history allows selective undo.
 
@@ -29,9 +31,9 @@ Run `bash supabase/tests/local/run.sh` with Docker, Bash, OpenSSL and Python 3 f
 
 ## Database change control
 
-Use a fresh dedicated Singapore project with public signup disabled. Review permissions and API exposure before migration. The approved hosted sequence is 0001_init, 0002_world_map, 0003_stablecoin_admin_ai, 0004_public_access_hardening, 0005_relocate_pg_trgm, 0006_editorial_audit and 0007_identity_bound_desk. Never replay these against an existing installation. Match the hosted migration history by name and SQL before using the CLI. The management connector may assign timestamp versions. Do not run a blind database push.
+Use a fresh dedicated Singapore project with public signup disabled. Review permissions and API exposure before migration. The approved hosted sequence is 0001_init, 0002_world_map, 0003_stablecoin_admin_ai, 0004_public_access_hardening, 0005_relocate_pg_trgm, 0006_editorial_audit, 0007_identity_bound_desk and 0008_policy_detail. Never replay these against an existing installation. Match the hosted migration history by name and SQL before using the CLI. The management connector may assign timestamp versions. Do not run a blind database push.
 
-0005 moved pg_trgm to extensions. Qualify search functions and operators when using restricted search paths. Keep extensions and tracker_private outside the Data API. After an approved change, verify grants, policies and REST access and regenerate types from the correct project with `supabase gen types typescript --project-id "$SUPABASE_PROJECT_ID" --schema public > src/types/database.ts` in an authenticated terminal. Review the diff. The current generated types reflect the hosted schema through 0007.
+0005 moved pg_trgm to extensions. Qualify search functions and operators when using restricted search paths. Keep extensions and tracker_private outside the Data API. After an approved change, verify grants, policies and REST access and regenerate types from the correct project with `supabase gen types typescript --project-id "$SUPABASE_PROJECT_ID" --schema public > src/types/database.ts` in an authenticated terminal. Review the diff. The current generated types reflect the hosted schema through 0008.
 
 ## Privacy and release
 
