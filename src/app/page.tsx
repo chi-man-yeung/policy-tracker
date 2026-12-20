@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { publishedPolicies } from "@/lib/queries";
 import { Separator } from "@/components/ui/separator";
 
@@ -29,7 +30,13 @@ export default async function Home() {
           <ul>
             {rows.map((row) => (
               <li key={row.slug}>
-                <h3>{row.title}</h3>
+                <h3>
+                  <Link
+                    href={"/policies/" + encodeURIComponent(row.slug ?? "")}
+                  >
+                    {row.title}
+                  </Link>
+                </h3>
                 <span>{row.jurisdiction_name}</span>
                 <span className="status">
                   {row.status?.replaceAll("_", " ")}
@@ -38,6 +45,9 @@ export default async function Home() {
             ))}
           </ul>
         )}
+        <Link href="/policies" className="inline-block mt-6">
+          Browse all policies
+        </Link>
       </section>
     </main>
   );

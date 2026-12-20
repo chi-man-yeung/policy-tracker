@@ -1,3 +1,4 @@
+import { policies, sampleDetail } from "./catalog.mjs";
 import { createServer } from "node:http";
 import { sign, api } from "./jwt.mjs";
 let reads = 0;
@@ -58,12 +59,49 @@ createServer(async (req, res) => {
       return res.end();
     }
   }
+  if (
+    url.pathname === "/rest/v1/rpc/policy_detail" &&
+    req.headers.apikey === "sb_publishable_local_test" &&
+    !req.headers.cookie
+  ) {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const slug = JSON.parse(body).policy_slug;
+    res.setHeader("Content-Type", "application/json");
+    if (policies.some((p) => p.slug === slug))
+      return res.end(
+        JSON.stringify(
+          slug === "sample-0"
+            ? sampleDetail
+            : {
+                summary: null,
+                key_provisions: null,
+                developments: [],
+                sources: [],
+              },
+        ),
+      );
+    if (process.env.PT_LOCAL === "1") {
+      const response = await fetch(api + "/rpc/policy_detail", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      });
+      res.statusCode = response.status;
+      return res.end(await response.text());
+    }
+    return res.end("null");
+  }
   const params = url.searchParams;
+  const directory =
+    params.get("select") ===
+    "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on";
   if (
     url.pathname !== "/rest/v1/policy_overview" ||
-    params.get("select") !== "slug,title,jurisdiction_name,status" ||
+    (!directory &&
+      params.get("select") !== "slug,title,jurisdiction_name,status") ||
     params.get("order") !== "slug.asc" ||
-    params.get("limit") !== "8" ||
+    params.get("limit") !== (directory ? "200" : "8") ||
     req.headers.apikey !== "sb_publishable_local_test" ||
     req.headers.cookie
   ) {
@@ -76,10 +114,12 @@ createServer(async (req, res) => {
     return res.end(JSON.stringify({ message: "fixture-private-detail" }));
   }
   if (process.env.PT_LOCAL === "1") {
-    reads++;
+    if (!directory) reads++;
     const result = await fetch(api + "/policy_overview" + url.search);
+    if (directory && result.ok)
+      return res.end(JSON.stringify([...policies, ...(await result.json())]));
     res.statusCode = result.status;
     return res.end(await result.text());
   }
-  res.end("[]");
+  res.end(JSON.stringify(directory ? policies : []));
 }).listen(Number(process.argv[2]), "127.0.0.1");

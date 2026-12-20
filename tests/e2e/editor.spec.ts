@@ -96,6 +96,9 @@ test.describe("disposable editorial database", () => {
         )
         .toBe(true);
     };
+    const directory = async () =>
+      await (await request.get("/policies?q=" + key)).text();
+    expect(await directory()).not.toContain(title);
     await assertWarm(false);
     await page.goto("/admin?table=policies");
     const item = page
@@ -111,12 +114,24 @@ test.describe("disposable editorial database", () => {
     await expect(item.locator("summary").first()).toContainText("Published");
     expect(await home()).toContain(title);
     await item.locator("summary").first().click();
+    const listing = await directory();
+    expect(listing).toContain(title);
+    const path = listing.match(/href="(\/policies\/[0-9a-f-]+)"/)?.[1];
+    expect(path).toBeTruthy();
+    const detailHtml = await (await request.get(path!)).text();
+    expect(detailHtml).toContain(title);
+    expect(detailHtml).toContain('href="https://example.invalid/' + key + '"');
+    const matrix = "/compare?a=sample-0&b=" + path!.split("/").pop();
+    expect(await (await request.get(matrix)).text()).toContain(title);
     await assertWarm(true);
     await item.getByText("Withdraw").click();
     await expect(item.locator("summary").first()).not.toContainText(
       "Published",
     );
     expect(await home()).not.toContain(title);
+    expect(await directory()).not.toContain(title);
+    expect((await request.get(path!)).status()).toBe(404);
+    expect(await (await request.get(matrix)).text()).not.toContain(title);
     const edited = page
       .locator("section > details")
       .filter({ hasText: key + "c" })

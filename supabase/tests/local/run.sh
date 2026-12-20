@@ -18,6 +18,11 @@ for f in migrations/*.sql; do
    echo "PASS $f"
    continue
  fi
+ if [[ $f = migrations/0009_source_jurisdiction.sql ]]; then
+   # Run the 0008 -> 0009 regression in a savepoint and roll back all fixtures
+   # before applying the unchanged production migration below.
+   { cat tests/local/citations-before.sql "$f" tests/local/citations-after.sql; } | sql -1
+ fi
  sql -1 < "$f"; echo "PASS $f"
 done
 for f in tests/*.sql; do sql < "$f"; echo "PASS $f"; done
