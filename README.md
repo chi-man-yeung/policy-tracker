@@ -15,7 +15,7 @@ Browse published policies at /policies and compare them at /compare. The anonymo
 
 ## Editorial workspace
 
-The editorial server forwards the signed-in user’s JWT to a guarded PostgREST RPC. No editor database login is needed. Only the Auth invitation call uses a server-only service key. Hosted migrations through 0009 are complete. Auth provisioning remains pending.
+The editorial server forwards the signed-in user’s JWT to a guarded PostgREST RPC. No editor database login is needed. Only the Auth invitation call uses a server-only service key. Hosted migrations through 0010 are complete.
 
 Open /admin directly. Public pages contain no sign-in link. Editors need a provisioned role, password login and an authenticator code. Admins can also invite editors and inspect recent activity. Use the review queue and named sections to preview, save drafts, publish or withdraw. Withdraw before editing published records. Primary citations inherit publication from linked policies or developments. A supplied source jurisdiction must match every linked parent. Saving or deleting one can change public pages immediately. Numeric foreign keys correspond to the IDs shown in each section.
 
@@ -31,9 +31,9 @@ Run `bash supabase/tests/local/run.sh` with Docker, Bash, OpenSSL and Python 3 f
 
 ## Database change control
 
-Use a fresh dedicated Singapore project with public signup disabled. Review permissions and API exposure before migration. The approved hosted sequence is 0001_init, 0002_world_map, 0003_stablecoin_admin_ai, 0004_public_access_hardening, 0005_relocate_pg_trgm, 0006_editorial_audit, 0007_identity_bound_desk, 0008_policy_detail and 0009_source_jurisdiction. Never replay these against an existing installation. Match the hosted migration history by name and SQL before using the CLI. The management connector may assign timestamp versions. Do not run a blind database push.
+Use a fresh dedicated Singapore project with public signup disabled. Review permissions and API exposure before migration. The approved hosted sequence is 0001_init, 0002_world_map, 0003_stablecoin_admin_ai, 0004_public_access_hardening, 0005_relocate_pg_trgm, 0006_editorial_audit, 0007_identity_bound_desk, 0008_policy_detail, 0009_source_jurisdiction and 0010_research_only. Never replay these against an existing installation. Match the hosted migration history by name and SQL before using the CLI. The management connector may assign timestamp versions. Do not run a blind database push.
 
-0005 moved pg_trgm to extensions. Qualify search functions and operators when using restricted search paths. Keep extensions and tracker_private outside the Data API. After an approved change, verify grants, policies and REST access and regenerate types from the correct project with `supabase gen types typescript --project-id "$SUPABASE_PROJECT_ID" --schema public > src/types/database.ts` in an authenticated terminal. Review the diff. Hosted history ends at 0009. Local types also include the proposed 0010 enum value `research_only`. The importer and status menu pick it up from the database catalog once 0010 is committed. Hosted application requires separate approval.
+0005 moved pg_trgm to extensions. Qualify search functions and operators when using restricted search paths. Keep extensions and tracker_private outside the Data API. After an approved change, verify grants, policies and REST access and regenerate types from the correct project with `supabase gen types typescript --project-id "$SUPABASE_PROJECT_ID" --schema public > src/types/database.ts` in an authenticated terminal. Review the diff. The importer and status menu read the `research_only` status from the database catalog after 0010 commits.
 
 ## Privacy and release
 
