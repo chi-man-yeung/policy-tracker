@@ -1,6 +1,6 @@
 # Phase 3 handoff
 
-Originally stacked on feature/phase-2 at c270733. Retarget to main after PR #2 merges. Hosted history through 0007 matched by name, version and SQL. All ten catalog fingerprints matched. No replay.
+Originally stacked on feature/phase-2 at c270733. PR #3 was retargeted to main after PR #2 merged at 3979521. Hosted history through 0007 matched by name, version and SQL. All ten catalog fingerprints matched. No replay.
 
 ## Checkpoint 1
 
