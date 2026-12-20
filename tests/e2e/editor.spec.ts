@@ -185,5 +185,59 @@ test("Documents worksheet, formula rejection and explicit topic mapping", async 
   await expect(page.getByText(/Row 2 .*Map topic:Other/)).toBeVisible();
   await page.getByLabel(/Value mappings/).fill('{"topic:Other":"defi"}');
   await page.getByText("Validate and preview").click();
+  await expect(page.getByText(/Row 2 .*Status research_only/)).toBeVisible();
   await expect(page.getByText("Confirm draft import")).toBeVisible();
+});
+
+test("research_only imports as a private draft and round-trips in the policy editor", async ({
+  page,
+  request,
+}, info) => {
+  test.skip(process.env.PT_LOCAL !== "1");
+  await login(page, 2);
+  const key = "research-" + info.project.name;
+  const title = "[SAMPLE] " + key;
+  const file = async (status: string) => {
+    await page.getByLabel("Research file").setInputFiles({
+      name: key + ".csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        "jurisdiction,title_original,source_url,document_type,status,publication_date\n" +
+          `INTL,${title},https://example.invalid/${key},report,${status},2025-01-01`,
+      ),
+    });
+    await page.getByText("Read columns").click();
+    await page.getByText("Validate and preview").click();
+  };
+  await file("unknown_status");
+  await expect(
+    page.getByText(/Row 2 .*Map status:unknown_status/),
+  ).toBeVisible();
+  await expect(page.getByText("Confirm draft import")).toHaveCount(0);
+  await file("research_only");
+  await expect(
+    page.getByText(/Row 2 .*Status research_only .*Ready/),
+  ).toBeVisible();
+  await page.getByText("Confirm draft import").click();
+  await expect(page.getByText("Created 1 drafts.")).toBeVisible();
+  await page.goto("/admin?table=policies");
+  const row = page.locator("section > details").filter({ hasText: title });
+  const openDraft = async () => {
+    await expect(row.locator("summary").first()).not.toContainText("Published");
+    await row.locator("summary").first().click();
+  };
+  await openDraft();
+  const status = row.locator('select[name="status"]');
+  await expect(status).toHaveValue("research_only");
+  await status.selectOption("proposed");
+  await status.selectOption({ label: "Research only" });
+  await row.getByLabel("title", { exact: true }).fill(title + " edited");
+  await row.getByText("Save draft").click();
+  await expect(row.locator("summary").first()).toContainText(title + " edited");
+  await page.reload();
+  await openDraft();
+  await expect(status).toHaveValue("research_only");
+  expect(await (await request.get("/policies?q=" + key)).text()).not.toContain(
+    title,
+  );
 });

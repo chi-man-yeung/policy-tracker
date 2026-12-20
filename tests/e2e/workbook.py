@@ -6,7 +6,7 @@ out = BytesIO()
 with ZipFile(out, "w", ZIP_DEFLATED) as z:
     z.writestr("xl/workbook.xml", '<workbook><sheets><sheet name="Notes" r:id="r1"/><sheet name="Documents" r:id="r2"/></sheets></workbook>')
     z.writestr("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="r2" Target="worksheets/sheet2.xml"/></Relationships>')
-    data = [["jurisdiction","title_original","source_url","document_type","status","topics"],["INTL","[SAMPLE] Workbook","https://example.invalid/book","report","proposed","Other"]]
+    data = [["jurisdiction","title_original","source_url","document_type","status","topics"],["INTL","[SAMPLE] Workbook","https://example.invalid/book","report","research_only","Other"]]
     rows = ""
     for n,row in enumerate(data,1):
         rows += "<row>"
