@@ -38,3 +38,11 @@ Use the caller's Supabase JWT through PostgREST and one guarded security-definer
 
 - List only jurisdictions with published profiles. The map uses the same data, with ISO region IDs, existing marker coordinates and an equivalent text list.
 - The document library groups primary citations by URL and links to published policies. Keep standalone jurisdiction material and secondary sources out of this projection. Source editors see a warning about inherited publication. See [test evidence and screenshots](phase-4-handoff.md).
+
+## Proposed 0010 — research material
+
+Use `research_only` for material that provides research context without asserting an operative legal status. This classification is independent of review and publication. Both policy status and the optional new status on a development use the same enum. Imports still create drafts only. No existing record is reclassified.
+
+The importer validates against the enum labels returned by the database catalog. The editor also loads choices from PostgreSQL. Neither should offer a fallback value when a database is still on 0009. Use the existing explicit mapping control for alternative spellings after checking their meaning. No automatic alias for “Published research” is added.
+
+[0010_research_only.sql](../supabase/migrations/0010_research_only.sql) is local pending separate hosted approval. SHA-256 `8fb61d586150fa1e42c89a485b77122787f7e97659d0ba3a05ac53fe3e87f589`. Commit the enum change before using the new value. PostgreSQL has no direct DROP VALUE operation.

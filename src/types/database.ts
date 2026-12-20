@@ -2134,6 +2134,7 @@ export type Database = {
         | "suspended"
         | "withdrawn"
         | "superseded"
+        | "research_only"
       regulatory_stance:
         | "comprehensive_framework"
         | "framework_in_progress"
@@ -2348,6 +2349,7 @@ export const Constants = {
         "suspended",
         "withdrawn",
         "superseded",
+        "research_only",
       ],
       regulatory_stance: [
         "comprehensive_framework",

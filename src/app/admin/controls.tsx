@@ -192,7 +192,9 @@ export function RecordForm({
                     <select {...attrs}>
                       <option value="">Choose…</option>
                       {choices.map((v) => (
-                        <option key={v}>{v}</option>
+                        <option key={v} value={v}>
+                          {v === "research_only" ? "Research only" : v}
+                        </option>
                       ))}
                     </select>
                   ) : [
@@ -338,6 +340,7 @@ export function Imports() {
             <details key={x.line}>
               <summary>
                 Row {x.line} · {x.title} ·{" "}
+                {x.status && <>Status {x.status} · </>}
                 {[...x.errors, ...x.warnings].join(" · ") || "Ready"}
               </summary>
               <pre>{JSON.stringify(x, null, 2)}</pre>
