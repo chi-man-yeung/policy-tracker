@@ -45,9 +45,15 @@ export default async function Home() {
             ))}
           </ul>
         )}
-        <Link href="/policies" className="inline-block mt-6">
-          Browse all policies
-        </Link>
+        <nav
+          className="flex flex-wrap gap-x-6 gap-y-3 mt-6"
+          aria-label="Explore"
+        >
+          <Link href="/policies">Browse all policies</Link>
+          <Link href="/jurisdictions">Jurisdictions</Link>
+          <Link href="/documents">Documents</Link>
+          <Link href="/map">World map</Link>
+        </nav>
       </section>
     </main>
   );

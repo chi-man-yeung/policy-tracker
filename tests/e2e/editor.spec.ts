@@ -32,6 +32,10 @@ test.describe("disposable editorial database", () => {
       .fill((info.project.name === "desktop" ? 4 : 5) + "@example.invalid");
     await page.getByText("Send invitation").click();
     await expect(page.getByText("Invitation sent.")).toBeVisible();
+    await page.goto("/admin?table=sources");
+    await expect(
+      page.getByText(/Primary source links inherit publication/),
+    ).toBeVisible();
   });
   test("draft import, warm cache, withdrawal and safe undo", async ({
     page,
@@ -123,6 +127,9 @@ test.describe("disposable editorial database", () => {
     expect(detailHtml).toContain('href="https://example.invalid/' + key + '"');
     const matrix = "/compare?a=sample-0&b=" + path!.split("/").pop();
     expect(await (await request.get(matrix)).text()).toContain(title);
+    const documents = async () =>
+      await (await request.get("/documents")).text();
+    expect(await documents()).toContain("https://example.invalid/" + key);
     await assertWarm(true);
     await item.getByText("Withdraw").click();
     await expect(item.locator("summary").first()).not.toContainText(
@@ -132,6 +139,7 @@ test.describe("disposable editorial database", () => {
     expect(await directory()).not.toContain(title);
     expect((await request.get(path!)).status()).toBe(404);
     expect(await (await request.get(matrix)).text()).not.toContain(title);
+    expect(await documents()).not.toContain("https://example.invalid/" + key);
     const edited = page
       .locator("section > details")
       .filter({ hasText: key + "c" })

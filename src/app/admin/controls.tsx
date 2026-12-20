@@ -232,7 +232,7 @@ export function RecordForm({
           {...props}
           data={draft}
           op="save"
-          label={table === "sources" ? "Save private source" : "Save draft"}
+          label={table === "sources" ? "Save source" : "Save draft"}
         />
       )}
       {id && (
