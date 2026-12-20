@@ -1,6 +1,6 @@
 # Phase 3 handoff
 
-Base is feature/phase-2 at c270733. Keep this PR stacked on that branch. Hosted history through 0007 matched by name, version and SQL. All ten catalog fingerprints matched. No replay.
+Originally stacked on feature/phase-2 at c270733. Retarget to main after PR #2 merges. Hosted history through 0007 matched by name, version and SQL. All ten catalog fingerprints matched. No replay.
 
 ## Checkpoint 1
 
@@ -37,12 +37,13 @@ Local verification at cda3740 passed lint, typecheck, production build, all seve
 | Detail | [1440px](phase-3-screenshots/detail-desktop.png) | [390px](phase-3-screenshots/detail-mobile.png) |
 | Comparison | [1440px](phase-3-screenshots/compare-desktop.png) | [390px](phase-3-screenshots/compare-mobile.png) |
 
-Resume PR #3 on Node 24 with Docker, Python 3 and Chromium available. Check the PR base is feature/phase-2. Do not replay any hosted migration.
+Resume PR #3 on Node 24 with Docker, Python 3 and Chromium available. Do not replay any hosted migration.
 
 ```sh
 git switch feature/phase-3
 git pull --ff-only
 sha256sum supabase/migrations/0008_policy_detail.sql
+sha256sum supabase/migrations/0009_source_jurisdiction.sql
 npm ci
 npm run lint && npm run typecheck && npm run build
 npx playwright install chromium
@@ -50,3 +51,11 @@ bash supabase/tests/local/run.sh
 bash supabase/tests/local/editor.sh
 gh pr checks 3
 ```
+
+## 0009 citation visibility
+
+Hosted version `20261220034343` on `aepuljaucjizxtsqkuyn` matches [0009_source_jurisdiction.sql](../supabase/migrations/0009_source_jurisdiction.sql), SHA-256 `ec63a969b4252dab27009962956ea35a3a53742c08a69adde3bb28aac9c9aa9a`. Fresh history through 0008 matched the reviewed SQL and recorded verification statements. The RPC signature, grants, postgres owner and pg_catalog path are unchanged. Anonymous execution succeeded. Authenticated and service_role calls both failed with 42501.
+
+Imports leave source jurisdiction_id null. An editor may supply a jurisdiction. It must match every linked parent for a primary citation to appear. A development-only link follows the visible development's jurisdiction. Standalone jurisdiction sources remain excluded. No records were rewritten. There were no affected hosted rows.
+
+The local database runner exercises the real import and revision-checked save RPCs with simulated gateway claims. It reproduces the loss on 0008, verifies both citations on 0009, checks mismatches, draft parents, secondary and standalone sources, then rolls back the isolated fixture. The live function definition matched the local replay. No hosted fixtures were created.
