@@ -1,6 +1,6 @@
 # Phase 4 handoff
 
-Stack feature/phase-4 on feature/phase-3 at ca9a846. Hosted history is through 0008. No more hosted changes, publication, deployment or merge.
+Originally stacked on feature/phase-3 at ca9a846. Retargeted to main after PR #3 merged at b74c7ba. Hosted history is through 0009. Publication and deployment remain separate gates.
 
 ## Checkpoint 1
 
@@ -32,7 +32,7 @@ All 24 browser tests passed. Visual review found the self-hosted font lacked an 
 
 ## Checkpoint 7 and resume
 
-Source editing now warns about inherited publication. Keep this warning in the release containing 0008. No schema changes beyond 0008. No additional hosted setup was performed. Hosted authenticated HTTP probes, first administrator, Auth settings and release are separate gates.
+Source editing now warns about inherited publication. Keep this warning in the release containing 0008. Migration 0009 requires a supplied citation jurisdiction to match every linked parent. No additional hosted setup was performed. Hosted authenticated HTTP probes, first administrator, Auth settings and release are separate gates.
 
 The public route build at 315f3f0 passed lint, typecheck, production build, all nine SQL tests, signed PostgREST and 24 production Playwright tests. The captures below use synthetic editorial content with seed geography. Review covered labelled controls, keyboard map and list navigation, visible focus, status text, safe external links, draft exclusion and narrow screens.
 
@@ -43,7 +43,7 @@ The public route build at 315f3f0 passed lint, typecheck, production build, all 
 | Library | [1440px](phase-4-screenshots/documents-desktop.png) | [390px](phase-4-screenshots/documents-mobile.png) |
 | Map | [1440px](phase-4-screenshots/map-desktop.png) | [390px](phase-4-screenshots/map-mobile.png) |
 
-Resume PR #4 on Node 24 with Docker, Python 3, OpenSSL and Chromium. Confirm the base remains feature/phase-3. Run the following to reproduce the final checks. Keep fixtures local. Review CI for the current commit before any release decision.
+Resume PR #4 on Node 24 with Docker, Python 3, OpenSSL and Chromium. The final base is main. Run the following to reproduce the final checks. Keep fixtures local. Review CI for the current commit before any release decision.
 
 ```sh
 git switch feature/phase-4
