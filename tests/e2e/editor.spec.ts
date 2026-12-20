@@ -1,0 +1,166 @@
+import { test, expect, type Page } from "@playwright/test";
+async function login(page: Page, id: number) {
+  await page.goto("/admin");
+  await page.getByLabel("Email", { exact: true }).fill(id + "@example.invalid");
+  await page.getByLabel("Password", { exact: true }).fill("fixture");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Review queue")).toHaveCount(0);
+  if (id === 1) return;
+  await page.getByLabel("Six-digit code").fill("123456");
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByText("Review queue")).toBeVisible();
+}
+test("protected desk", async ({ page }, info) => {
+  await page.goto("/admin?table=policies");
+  await expect(page.getByText("Review queue")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await page.screenshot({
+    path: "test-results/login-" + info.project.name + ".png",
+    fullPage: true,
+  });
+});
+test.describe("disposable editorial database", () => {
+  test.skip(process.env.PT_LOCAL !== "1");
+  test("role and MFA gates", async ({ page }, info) => {
+    await login(page, 1);
+    await expect(page.getByText("Editorial access unavailable.")).toBeVisible();
+    await page.context().clearCookies();
+    await login(page, 3);
+    await expect(page.getByText("Recent activity")).toBeVisible();
+    await page
+      .getByLabel("Editor email")
+      .fill((info.project.name === "desktop" ? 4 : 5) + "@example.invalid");
+    await page.getByText("Send invitation").click();
+    await expect(page.getByText("Invitation sent.")).toBeVisible();
+  });
+  test("draft import, warm cache, withdrawal and safe undo", async ({
+    page,
+    request,
+  }, info) => {
+    test.setTimeout(25000);
+    await login(page, 2);
+    await expect(page.getByText("Recent activity")).toHaveCount(0);
+    await page.screenshot({
+      path: "test-results/desk-" + info.project.name + ".png",
+      fullPage: true,
+    });
+    const key = Date.now();
+    const title = "[SAMPLE] " + key;
+    const file = async (rows: string[]) => {
+      await page.getByLabel("Research file").setInputFiles({
+        name: key + ".csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          "jurisdiction,title_original,source_url,document_type,status,publication_date,topics\n" +
+            rows.join("\n"),
+        ),
+      });
+      await page.getByText("Read columns").click();
+      await page.getByText("Validate and preview").click();
+    };
+    const row = `INTL,${title},https://example.invalid/${key},report,proposed,2025-01-01,defi`;
+    await file([row, row, "unknown,,bad,invalid,bad,2024-02-30,unknown"]);
+    await expect(page.getByText(/Row 3 .*Duplicate/)).toBeVisible();
+    await expect(
+      page.getByText(/Row 4 .*Map jurisdiction.*Invalid publication_date/),
+    ).toBeVisible();
+    const original = [
+      row,
+      row.replaceAll(String(key), key + "b"),
+      row
+        .replaceAll(String(key), key + "c")
+        .replace(",defi", ",fixture-hidden"),
+    ];
+    await file(original);
+    await page.getByText("Confirm draft import").click();
+    await expect(page.getByText(/Created 3 drafts/)).toBeVisible();
+    await file(original);
+    await expect(page.getByText(/Row 2 .*Duplicate/)).toBeVisible();
+    const home = async () => await (await request.get("/")).text();
+    const count = async () =>
+      await (await request.get("http://127.0.0.1:4120/reads")).text();
+    expect(await home()).not.toContain(title);
+    // Next may still be persisting the cache entry. Only retry the warm-up,
+    // never the first anonymous read after either state change.
+    const assertWarm = async (visible: boolean) => {
+      await expect
+        .poll(
+          async () => {
+            const before = await count();
+            const html = await home();
+            return (
+              html.includes(title) === visible && (await count()) === before
+            );
+          },
+          { timeout: 3000 },
+        )
+        .toBe(true);
+    };
+    await assertWarm(false);
+    await page.goto("/admin?table=policies");
+    const item = page
+      .locator("details")
+      .filter({
+        has: page
+          .locator("summary")
+          .filter({ hasText: new RegExp(key + "([^bc0-9]|$)") }),
+      })
+      .first();
+    await item.locator("summary").first().click();
+    await item.getByText("Publish saved version").click();
+    await expect(item.locator("summary").first()).toContainText("Published");
+    expect(await home()).toContain(title);
+    await item.locator("summary").first().click();
+    await assertWarm(true);
+    await item.getByText("Withdraw").click();
+    await expect(item.locator("summary").first()).not.toContainText(
+      "Published",
+    );
+    expect(await home()).not.toContain(title);
+    const edited = page
+      .locator("section > details")
+      .filter({ hasText: key + "c" })
+      .first();
+    await edited.locator("summary").first().click();
+    await edited.getByText("Publish saved version").click();
+    await expect(
+      edited.getByText(/Publish the linked jurisdiction/),
+    ).toBeVisible();
+    await edited.getByLabel("title", { exact: true }).fill(title + " edited");
+    await edited.getByText("Save draft").click();
+    await expect(
+      page.locator("summary").filter({ hasText: title + " edited" }),
+    ).toBeVisible();
+    await page.goto("/admin");
+    await page.getByText(new RegExp(key + ".csv")).click();
+    await page
+      .getByText("Undo untouched drafts")
+      .filter({ visible: true })
+      .click();
+    await expect(page.getByText("Removed 1. Preserved 2.")).toBeVisible();
+  });
+});
+
+import { execFileSync } from "node:child_process";
+test("Documents worksheet, formula rejection and explicit topic mapping", async ({
+  page,
+}) => {
+  test.skip(process.env.PT_LOCAL !== "1");
+  await login(page, 2);
+  for (const args of [["formula"], []]) {
+    await page.getByLabel("Research file").setInputFiles({
+      name: "book.xlsx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: execFileSync("python3", ["tests/e2e/workbook.py", ...args]),
+    });
+    await page.getByText("Read columns").click();
+    if (args.length)
+      await expect(page.getByText(/remove formulas/)).toBeVisible();
+  }
+  await page.getByText("Validate and preview").click();
+  await expect(page.getByText(/Row 2 .*Map topic:Other/)).toBeVisible();
+  await page.getByLabel(/Value mappings/).fill('{"topic:Other":"defi"}');
+  await page.getByText("Validate and preview").click();
+  await expect(page.getByText("Confirm draft import")).toBeVisible();
+});

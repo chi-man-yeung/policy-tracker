@@ -1,4 +1,4 @@
-# Local permission checks through 0005
+# Local permission checks through 0007
 
 Run with Bash, Docker, Python 3 and OpenSSL from the repository root.
 

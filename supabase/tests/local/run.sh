@@ -31,6 +31,6 @@ grant select on public.test_identity to authenticated;
 grant usage on schema auth to authenticated;
 SQL
 export PGRST_JWT_SECRET=$(openssl rand -hex 32)
-api=$(docker run --network "$net" --network-alias api --rm -d -e PGRST_JWT_SECRET -e PGRST_DB_URI=postgres://gateway@db/postgres -e PGRST_DB_ANON_ROLE=anon postgrest/postgrest:v13.0.7)
+api=$(docker run --network "$net" --network-alias api --rm -d -e PGRST_JWT_SECRET -e PGRST_DB_URI=postgres://authenticator@db/postgres -e PGRST_DB_ANON_ROLE=anon postgrest/postgrest:v13.0.7)
 sleep 2
 python3 tests/local/rest.py "$db"
