@@ -29,14 +29,16 @@ test("consistent site and Open Graph titles across the site and desk", async ({
     ["/compare", "Compare policies"],
     ["/map", "World map"],
     ["/documents", "Documentation library"],
+    ["/market-data", "Market data oversight"],
+    ["/timeline", "Timeline"],
     ["/jurisdictions", "Jurisdictions"],
-    ["/jurisdictions/HK", "Jurisdiction profile"],
+    ["/jurisdictions/EU", "Jurisdiction profile"],
     ["/admin", "Editorial desk"],
   ]) {
     await page.goto(path);
     const title = section ? section + " | " + name : name;
     await expect(page).toHaveTitle(title);
-    await expect(page.getByRole("banner")).toHaveText(name);
+    await expect(page.getByRole("banner").locator(".brand")).toHaveText(name);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
       title,

@@ -1,0 +1,40 @@
+import type { Policy } from "./catalog";
+import { jurisdictionGroup } from "./document-index";
+export const regimeNames: Record<string, string> = {
+  AE: "Federal UAE",
+  "AE-ADGM": "Abu Dhabi Global Market (ADGM)",
+  "AE-DIFC": "Dubai International Financial Centre (DIFC)",
+  "AE-DUB": "Dubai excluding DIFC",
+};
+export function placeUrl(code: string) {
+  const group = jurisdictionGroup(code);
+  return (
+    "/jurisdictions/" +
+    encodeURIComponent(group) +
+    (group !== code ? "#" + code : "")
+  );
+}
+export function places(rows: Policy[]) {
+  const map = new Map<string, { code: string; name: string; count: number }>();
+  for (const r of rows) {
+    const code = jurisdictionGroup(r.jurisdiction_code!);
+    const place = map.get(code) ?? {
+      code,
+      name: code === "AE" ? "United Arab Emirates" : r.jurisdiction_name!,
+      count: 0,
+    };
+    place.count++;
+    map.set(code, place);
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "en"));
+}
+export function choices(rows: Policy[]) {
+  return [
+    ...new Map(
+      rows.map((r) => [
+        r.jurisdiction_code!,
+        regimeNames[r.jurisdiction_code!] ?? r.jurisdiction_name!,
+      ]),
+    ),
+  ].sort((a, b) => a[1].localeCompare(b[1], "en"));
+}

@@ -20,14 +20,14 @@ async function capture(page: Page, name: string) {
 test("published profiles, search and draft exclusion", async ({ page }) => {
   test.skip(process.env.PT_LOCAL !== "1");
   await page.goto("/jurisdictions");
-  await expect(page.getByRole("status")).toHaveText("5 profiles");
+  await expect(page.getByRole("status")).toHaveText("7 jurisdictions");
   await capture(page, "jurisdictions");
   await page.getByRole("searchbox").fill("EU");
   await page.getByRole("combobox").selectOption("Europe");
   await page.getByRole("button").click();
   await expect(page.locator("li")).toHaveCount(1);
   await page.getByRole("link", { name: "European Union" }).click();
-  await expect(page.locator("li")).toHaveCount(6);
+  await expect(page.locator(".results li")).toHaveCount(6);
   await capture(page, "profile");
   await page.getByText("Browse primary documents").click();
   await expect(page).toHaveURL(/jurisdiction=EU/);
@@ -63,14 +63,13 @@ test("documentation deduplicates URLs, rejects unsafe links and filters", async 
   await expect(
     page.locator('a[href="https://example.invalid/document"]'),
   ).toHaveCount(1);
-  await expect(page.locator('li a[href^="/policies/"]')).toHaveCount(4);
+  await expect(page.locator('li a[href^="/policies/"]')).toHaveCount(17);
   await expect(page.getByText(/Unsafe|Credentials/)).toHaveCount(0);
   await capture(page, "documents");
-  await page.getByRole("combobox").selectOption("EU");
+  await page.getByText("Filters", { exact: true }).click();
+  await page.locator("select[name=jurisdiction]").selectOption("EU");
   await page.getByRole("searchbox").fill("appendix");
-  await page.getByRole("button").click();
   await expect(page.locator("li")).toHaveCount(1);
-  await page.getByRole("combobox").selectOption("INTL");
-  await page.getByRole("button").click();
+  await page.locator("select[name=jurisdiction]").selectOption("INTL");
   await expect(page.getByRole("status")).toContainText("No matching");
 });

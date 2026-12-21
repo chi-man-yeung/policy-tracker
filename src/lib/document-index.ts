@@ -102,7 +102,7 @@ export function indexDocument(p: DocumentRecord) {
         data?.key_provisions,
         ...(data?.developments.map((d) => d.title + " " + (d.summary ?? "")) ??
           []),
-        ...(data?.sources.map((s) => s.title) ?? []),
+        ...(data?.sources.map((s) => [s.title, s.url].join(" ")) ?? []),
       ].join(" "),
     ),
   };

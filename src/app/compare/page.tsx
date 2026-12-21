@@ -1,3 +1,4 @@
+import { Crumbs } from "../brief";
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import {
@@ -40,9 +41,10 @@ export default async function Compare({
   );
   return (
     <main className="wrap directory" id="content">
-      <nav aria-label="Publication">
-        <Link href="/">Home</Link> / <Link href="/policies">Policy index</Link>
-      </nav>
+      <Crumbs
+        links={[["/documents", "Documents"]]}
+        current="Compare policies"
+      />
       <h1>Compare policies</h1>
       {rows === null ? (
         <p role="alert">Policies are temporarily unavailable.</p>

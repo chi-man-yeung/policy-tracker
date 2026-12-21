@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("published policies and empty state", async ({ page }, info) => {
+test("published policies and coverage", async ({ page }, info) => {
   const external: string[] = [];
   page.on("request", (req) => {
     if (new URL(req.url()).hostname !== "127.0.0.1") external.push(req.url());
@@ -7,11 +7,9 @@ test("published policies and empty state", async ({ page }, info) => {
   const res = await page.goto("/");
   expect(res?.headers()["x-robots-tag"]).toContain("noindex");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Policy and market developments",
+    "Policy oversight",
   );
-  await expect(
-    page.getByText("No policies have been published yet."),
-  ).toBeVisible();
+  await expect(page.getByText("Browse by jurisdiction")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(

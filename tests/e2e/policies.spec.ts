@@ -16,10 +16,10 @@ test("search, filter, order and page through published metadata", async ({
   page,
 }) => {
   await page.goto("/policies");
-  await expect(page.getByRole("status")).toContainText("1–10 of 12");
+  await expect(page.getByRole("status")).toContainText("1–10 of 17");
   await capture(page, "index");
   await page.getByText("Next", { exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("11–12");
+  await expect(page.getByRole("status")).toContainText("11–17");
   await page.locator("[name=sort]").selectOption("latest");
   await page.getByText("Apply filters").click();
   await expect(page.locator("li h2").first()).toContainText("Liquidity");
@@ -45,8 +45,8 @@ test("details, citations, keyboard comparison and missing records", async ({
     "1 Mar 2025",
     "1 Jan 2025",
   ]);
-  await expect(page.locator("section a")).toHaveCount(1);
-  await expect(page.locator("section a")).toHaveAttribute(
+  await expect(page.locator(".sources a")).toHaveCount(1);
+  await expect(page.locator(".sources a")).toHaveAttribute(
     "href",
     "https://example.invalid/document",
   );
