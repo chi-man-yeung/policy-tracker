@@ -1,3 +1,4 @@
+import type { Policy } from "./catalog";
 import type { DocumentRecord } from "./public-records";
 
 export type PolicyEvent = {
@@ -123,4 +124,44 @@ export function matchesDocument(row: IndexedDocument, filters: Filters) {
     .trim()
     .split(/\s+/)
     .every((token) => row.text.includes(token));
+}
+
+// Dates are calendar days. Exclude instruments that ceased to apply.
+export function comingIntoEffect(rows: DocumentRecord[], today: string) {
+  const cutoff = new Date(today + "T00:00:00Z");
+  cutoff.setUTCDate(cutoff.getUTCDate() + 90);
+  const end = cutoff.toISOString().slice(0, 10);
+  return rows
+    .filter(
+      (row) =>
+        row.effective_on &&
+        row.effective_on > today &&
+        row.effective_on <= end &&
+        !["withdrawn", "suspended", "superseded", "research_only"].includes(
+          row.status ?? "",
+        ),
+    )
+    .sort(
+      (a, b) =>
+        a.effective_on!.localeCompare(b.effective_on!) ||
+        a.title!.localeCompare(b.title!, "en"),
+    );
+}
+
+// Shared scope indicates editorial relevance, not a legal relationship.
+export function relatedDocuments(row: Policy, all: Policy[]) {
+  return all
+    .filter(
+      (other) =>
+        other.slug !== row.slug &&
+        other.jurisdiction_code === row.jurisdiction_code &&
+        other.topics?.some((topic) => row.topics?.includes(topic)),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.lead_authority === row.lead_authority) -
+          Number(a.lead_authority === row.lead_authority) ||
+        a.title!.localeCompare(b.title!, "en"),
+    )
+    .slice(0, 3);
 }

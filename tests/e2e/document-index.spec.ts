@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import {
+  comingIntoEffect,
+  relatedDocuments,
   indexDocument,
   matchesDocument,
   policyEvents,
@@ -65,4 +67,29 @@ test("events retain dates and order without double counting same-day announcemen
       (e) => e.kind,
     ),
   ).toEqual(["Effective date", "Announcement"]);
+});
+
+test("upcoming dates use a forward 90-day window and exclude superseded instruments", () => {
+  const future = { ...record, slug: "later", effective_on: "2026-03-31" };
+  const results = comingIntoEffect(
+    [
+      future,
+      record,
+      { ...record, effective_on: "2025-12-31" },
+      { ...future, effective_on: "2026-04-01" },
+      { ...record, status: "superseded" },
+    ],
+    "2025-12-31",
+  );
+  expect(results.map((x) => x.slug)).toEqual(["sample-test", "later"]);
+});
+test("related documents stay in the same regime and topic", () => {
+  const match = { ...record, slug: "same" };
+  const results = relatedDocuments(record, [
+    record,
+    match,
+    { ...match, slug: "federal", jurisdiction_code: "AE" },
+    { ...match, slug: "other", topics: ["defi"] },
+  ]);
+  expect(results).toEqual([match]);
 });
