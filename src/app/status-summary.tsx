@@ -28,8 +28,8 @@ export function ScopeNote({ code }: { code: string }) {
   return (
     <p className="quiet">
       {code === "EU"
-        ? "EU legislation such as MiCA applies across all 27 member states. ECB publications are listed separately under Euro area."
-        : "ECB and Eurosystem publications cover the 20 euro-area countries. EU-wide legislation is listed under European Union."}
+        ? "EU legislation such as MiCA applies across all EU member states. ECB publications are listed separately under Euro area."
+        : "ECB and Eurosystem publications cover the euro-area countries. EU-wide legislation is listed under European Union."}
     </p>
   );
 }
