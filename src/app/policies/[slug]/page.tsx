@@ -1,10 +1,11 @@
+import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { catalog, label, dateLabel } from "@/lib/catalog";
 import { detail, citation } from "@/lib/policy-detail";
 import "../policies.css";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Policy details | [SITE NAME]" };
+export const metadata = siteMetadata("Policy details");
 export default async function PolicyPage({
   params,
 }: {

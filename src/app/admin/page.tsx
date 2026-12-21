@@ -3,7 +3,11 @@ import { tables, type Table } from "./model";
 import { Release } from "./release";
 import { Login, Change, Imports, RecordForm } from "./controls";
 import Link from "next/link";
+import { siteMetadata } from "@/lib/site";
 import "./style.css";
+
+export const metadata = siteMetadata("Editorial desk");
+
 export default async function Admin({
   searchParams,
 }: {

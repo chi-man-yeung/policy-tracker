@@ -1,9 +1,10 @@
+import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { profiles, profileLink, countLabel } from "@/lib/profiles";
 import { label, param, type Params } from "@/lib/catalog";
 import "../policies/policies.css";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Jurisdictions | [SITE NAME]" };
+export const metadata = siteMetadata("Jurisdictions");
 export default async function Jurisdictions({
   searchParams,
 }: {

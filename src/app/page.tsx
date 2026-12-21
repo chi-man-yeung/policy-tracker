@@ -1,3 +1,4 @@
+import { subtitle } from "@/lib/site";
 import Link from "next/link";
 import { publishedPolicies } from "@/lib/queries";
 import { Separator } from "@/components/ui/separator";
@@ -9,7 +10,7 @@ export default async function Home() {
     <main id="content">
       <div className="intro">
         <div className="wrap">
-          <h1>Stablecoin and DeFi policy</h1>
+          <h1>{subtitle}</h1>
           <p>
             Tracking policy, regulation and legislation across jurisdictions.
           </p>

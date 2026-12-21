@@ -1,3 +1,4 @@
+import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import {
   catalog,
@@ -9,7 +10,7 @@ import {
 } from "@/lib/catalog";
 import "../policies/policies.css";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Compare policies | [SITE NAME]" };
+export const metadata = siteMetadata("Compare policies");
 const fields: [string, (p: Policy) => string | null | undefined][] = [
   ["Jurisdiction", (p) => p.jurisdiction_name],
   ["Status", (p) => label(p.status)],

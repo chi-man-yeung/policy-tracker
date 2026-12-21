@@ -5,7 +5,7 @@ Follow these rules in every session.
 ## Editorial standards
 
 - Keep the creator's name, username, email address and background out of the public website and all public-facing artefacts. This includes the UI, About page, footer, metadata, Open Graph data, JSON-LD, RSS, sitemap, README, package.json and any publicly served code or comments.
-- Never link the public website to this GitHub repository. Use a neutral editorial voice and the placeholder [SITE NAME].
+- Never link the public website to this GitHub repository. Use a neutral editorial voice and the approved site name Stablecoin & DeFi Oversight.
 - The creator's GitHub username may appear in this private repository and in the GitHub no-reply commit address. The public-facing restrictions above still apply to files stored here.
 - Never publish automated output without human approval. Treat all AI output as a draft.
 - Never invent laws, dates, regulators, licence statuses or numbers. Prefix sample records with [SAMPLE] and keep them unpublished.
