@@ -111,6 +111,29 @@ createServer(async (req, res) => {
   }
   const params = url.searchParams;
   if (
+    url.pathname === "/rest/v1/jurisdictions" &&
+    params.get("select") === "code,name" &&
+    req.headers.apikey === "sb_publishable_local_test" &&
+    !req.headers.cookie
+  ) {
+    res.setHeader("content-type", "application/json");
+    if (process.argv.includes("--error")) {
+      res.writeHead(403);
+      return res.end("{}");
+    }
+    const names = new Map(
+      policies.map((p) => [p.jurisdiction_code, p.jurisdiction_name]),
+    );
+    names.set("EA", "Euro area");
+    if (process.env.PT_LOCAL === "1") {
+      const response = await fetch(api + "/jurisdiction_map?select=code,name");
+      for (const p of await response.json()) names.set(p.code, p.name);
+    }
+    return res.end(
+      JSON.stringify([...names].map(([code, name]) => ({ code, name }))),
+    );
+  }
+  if (
     url.pathname === "/rest/v1/jurisdiction_map" &&
     params.get("select") ===
       "code,name,region,subregion,headline,stance,last_reviewed_on,policy_count,policy_slug,policy_title,map_ids,lng,lat,show_marker" &&

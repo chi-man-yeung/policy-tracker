@@ -1,9 +1,9 @@
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { profiles } from "@/lib/profiles";
-import { places } from "@/lib/places";
+import { places, placeOrder } from "@/lib/places";
 import { Crumbs } from "../brief";
-import { catalog, param, type Params } from "@/lib/catalog";
+import { jurisdictions, catalog, param, type Params } from "@/lib/catalog";
 import "../policies/policies.css";
 export const dynamic = "force-dynamic";
 export const metadata = siteMetadata("Jurisdictions");
@@ -12,15 +12,19 @@ export default async function Jurisdictions({
 }: {
   searchParams: Promise<Params>;
 }) {
-  const [published, policies] = await Promise.all([profiles(), catalog()]);
+  const [published, policies, refs] = await Promise.all([
+    profiles(),
+    catalog(),
+    jurisdictions(),
+  ]);
   const groups = places(policies ?? []);
-  for (const p of published ?? [])
+  for (const p of refs ?? [])
     if (!groups.some((g) => g.code === p.code) && !p.code!.startsWith("AE-"))
       groups.push({ code: p.code!, name: p.name!, count: 0 });
   const rows =
-    policies && published
+    policies && published && refs
       ? groups
-          .sort((a, b) => a.name.localeCompare(b.name, "en"))
+          .sort(placeOrder)
           .map((g) => ({ ...published.find((p) => p.code === g.code), ...g }))
       : null;
   const params = await searchParams;
@@ -36,6 +40,7 @@ export default async function Jurisdictions({
         p.name,
         p.code,
         p.subregion,
+        p.code === "EA" ? "European Union EU" : "",
         p.code === "AE" ? "UAE ADGM DIFC Dubai Federal Abu Dhabi" : "",
       ]
         .join(" ")
@@ -97,7 +102,7 @@ export default async function Jurisdictions({
           </div>
           <ul>
             {matches.map((p) => (
-              <li key={p.code}>
+              <li key={p.code} className={p.code === "EA" ? "nested" : ""}>
                 <div>
                   <p className="where">
                     {[p.region, p.subregion].filter(Boolean).join(" · ")}

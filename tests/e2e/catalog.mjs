@@ -110,7 +110,7 @@ for (const [i, [code, name, authority, title, summary]] of [
       i === 1
         ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
         : null,
-    status: i === 1 ? "proposed" : "in_force",
+    status: i === 1 ? "proposed" : i === 2 ? "in_consultation" : "in_force",
   });
   regimeDetails.set(slug, {
     summary: "[SAMPLE] " + summary,

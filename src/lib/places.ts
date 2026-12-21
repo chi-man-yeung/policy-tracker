@@ -38,3 +38,20 @@ export function choices(rows: Policy[]) {
     ),
   ].sort((a, b) => a[1].localeCompare(b[1], "en"));
 }
+
+// Keep the Euro area adjacent to the EU without combining their records.
+export function placeOrder(
+  a: { code: string; name: string },
+  b: { code: string; name: string },
+) {
+  const key = (p: typeof a) =>
+    p.code === "EA"
+      ? "European Union 2"
+      : p.code === "EU"
+        ? "European Union"
+        : regimeNames[p.code]
+          ? "United Arab Emirates " +
+            ["AE", "AE-ADGM", "AE-DIFC", "AE-DUB"].indexOf(p.code)
+          : p.name;
+  return key(a).localeCompare(key(b), "en");
+}

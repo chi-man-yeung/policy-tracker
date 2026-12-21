@@ -1,4 +1,6 @@
 import "server-only";
+import { exactDay } from "./format";
+import { indexDocument } from "./document-index";
 import { catalog, type Policy } from "./catalog";
 import { citation, detail } from "./policy-detail";
 
@@ -13,7 +15,7 @@ export type DocumentRecord = Policy & {
 export function publicationDate(data?: PublicDetail) {
   return (
     data?.sources
-      .filter((s) => citation(s.url) && s.published_on)
+      .filter((s) => citation(s.url) && exactDay(s.published_on))
       .map((s) => s.published_on!)
       .sort()[0] ?? null
   );
@@ -45,4 +47,13 @@ export async function documents(
       a.title!.localeCompare(b.title!, "en"),
   );
   return { records, incomplete };
+}
+
+export function libraryRow(row: DocumentRecord) {
+  const sources = row.data?.sources.filter((s) => citation(s.url)) ?? [];
+  return {
+    ...indexDocument({ ...row, data: row.data && { ...row.data, sources } }),
+    original:
+      sources.find((s) => /\.pdf\b/i.test(s.url))?.url ?? sources[0]?.url,
+  };
 }

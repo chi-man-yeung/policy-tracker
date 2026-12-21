@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import {
   comingIntoEffect,
+  attentionRows,
+  summarize,
   relatedDocuments,
   indexDocument,
   matchesDocument,
@@ -69,7 +71,7 @@ test("events retain dates and order without double counting same-day announcemen
   ).toEqual(["Effective date", "Announcement"]);
 });
 
-test("upcoming dates use a forward 90-day window and exclude superseded instruments", () => {
+test("upcoming dates include all recorded future dates without a 90-day cutoff", () => {
   const future = { ...record, slug: "later", effective_on: "2026-03-31" };
   const results = comingIntoEffect(
     [
@@ -77,11 +79,11 @@ test("upcoming dates use a forward 90-day window and exclude superseded instrume
       record,
       { ...record, effective_on: "2025-12-31" },
       { ...future, effective_on: "2026-04-01" },
-      { ...record, status: "superseded" },
+      { ...record, effective_on: "2026-03" },
     ],
     "2025-12-31",
   );
-  expect(results.map((x) => x.slug)).toEqual(["sample-test", "later"]);
+  expect(results.map((x) => x.slug)).toEqual(["sample-test", "later", "later"]);
 });
 test("related documents stay in the same regime and topic", () => {
   const match = { ...record, slug: "same" };
@@ -92,4 +94,45 @@ test("related documents stay in the same regime and topic", () => {
     { ...match, slug: "other", topics: ["defi"] },
   ]);
   expect(results).toEqual([match]);
+});
+
+test("attention uses only status and recorded days, never announcement or import order", () => {
+  const open = {
+    ...record,
+    status: "in_consultation" as const,
+    published: null,
+    effective_on: null,
+  };
+  const partial = { ...record, published: "2025-09", effective_on: "2026-01" };
+  const later = {
+    ...record,
+    published: "2025-09-30",
+    status: "research_only" as const,
+    effective_on: null,
+  };
+  const records = [open, partial, record, later];
+  expect(attentionRows(records, "consultation", "2025-12-31")).toEqual([open]);
+  expect(attentionRows(records, "recent", "2025-12-31")).toEqual([
+    later,
+    record,
+  ]);
+  expect(attentionRows(records, "effective", "2025-12-31")).toEqual([record]);
+  expect(summarize(records, "2025-12-31")).toMatchObject({
+    count: 4,
+    next: "2026-01-01",
+    latest: "2025-09-30",
+    authorities: ["FSRA"],
+    statuses: [
+      ["in_consultation", 1],
+      ["in_force", 2],
+      ["research_only", 1],
+    ],
+  });
+  expect(summarize([], "2025-12-31")).toMatchObject({
+    count: 0,
+    next: null,
+    latest: null,
+    statuses: [],
+  });
+  expect(summarize(records, "2026-01-01").next).toBeNull();
 });

@@ -63,7 +63,7 @@ test.describe("disposable editorial database", () => {
       await page.getByText("Read columns").click();
       await page.getByText("Validate and preview").click();
     };
-    const row = `INTL,${title},https://example.invalid/${key},report,proposed,${new Date().toISOString().slice(0,10)},defi`;
+    const row = `INTL,${title},https://example.invalid/${key},report,proposed,${new Date().toISOString().slice(0, 10)},defi`;
     await file([row, row, "unknown,,bad,invalid,bad,2024-02-30,unknown"]);
     await expect(page.getByText(/Row 3 .*Duplicate/)).toBeVisible();
     await expect(
@@ -83,7 +83,11 @@ test.describe("disposable editorial database", () => {
     await expect(page.getByText(/Row 2 .*Duplicate/)).toBeVisible();
     const home = async () => await (await request.get("/")).text();
     const count = async () =>
-      await (await request.get("http://127.0.0.1:4120/reads")).text();
+      await (
+        await request.get(
+          "http://127.0.0.1:" + process.env.PT_FIXTURE_PORT + "/reads",
+        )
+      ).text();
     expect(await home()).not.toContain(title);
     // Next may still be persisting the cache entry. Only retry the warm-up,
     // never the first anonymous read after either state change.
@@ -265,11 +269,9 @@ test("admin previews and reverses a verified batch without releasing exclusions"
   ).toBeVisible();
   await expect(page.getByText("research_only (293)")).toBeVisible();
   await expect(page.getByText("research_only (47)")).toBeVisible();
-  await page
-    .getByRole("region", { name: "Verified publication" })
-    .screenshot({
-      path: "test-results/release-" + test.info().project.name + ".png",
-    });
+  await page.getByRole("region", { name: "Verified publication" }).screenshot({
+    path: "test-results/release-" + test.info().project.name + ".png",
+  });
   expect(await detail(1)).toBe(404);
   await page.getByText("Confirm publication of 293 Verified documents").click();
   await expect(

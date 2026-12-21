@@ -6,6 +6,7 @@ import {
   matchesDocument,
   type IndexedDocument,
   type Filters,
+  type Attention,
 } from "@/lib/document-index";
 import { regimeNames } from "@/lib/places";
 import { label, dateLabel } from "@/lib/format";
@@ -15,41 +16,49 @@ type RecordRow = IndexedDocument & { original?: string };
 export default function Library({
   records,
   initial,
+  attention,
+  scope,
 }: {
   records: RecordRow[];
   initial: Filters;
+  attention?: Attention;
+  scope?: string;
 }) {
   const [filters, set] = useState(initial);
   const [limit, show] = useState(20);
   function update(next: Filters) {
     set(next);
     show(20);
+    if (scope) return;
     const query = new URLSearchParams(
       Object.entries(next).filter(([, value]) => value),
     );
+    if (attention) query.set("attention", attention);
     history.replaceState(
       null,
       "",
       query.size ? "/documents?" + query : "/documents",
     );
   }
-  const options = filterKeys.map((key) => {
-    const values = new Map<string, string>();
-    for (const row of records) {
-      if (key === "topic") {
-        for (const topic of row.topics) values.set(topic, label(topic));
-      } else if (key === "jurisdiction")
-        values.set(
-          row.jurisdiction,
-          regimeNames[row.jurisdiction] ?? row.place,
-        );
-      else {
-        const value = row[key];
-        if (value) values.set(value, key === "status" ? label(value) : value);
+  const options = filterKeys
+    .filter((k) => !scope || k !== "jurisdiction")
+    .map((key) => {
+      const values = new Map<string, string>();
+      for (const row of records) {
+        if (key === "topic") {
+          for (const topic of row.topics) values.set(topic, label(topic));
+        } else if (key === "jurisdiction")
+          values.set(
+            row.jurisdiction,
+            regimeNames[row.jurisdiction] ?? row.place,
+          );
+        else {
+          const value = row[key];
+          if (value) values.set(value, key === "status" ? label(value) : value);
+        }
       }
-    }
-    return { key, values };
-  });
+      return { key, values };
+    });
   const matches = records.filter((row) => matchesDocument(row, filters));
   const seen = new Set<string>();
   return (
@@ -58,8 +67,10 @@ export default function Library({
         <Glass />
         <input
           type="search"
-          id="search"
-          aria-label="Search documents"
+          id={scope ? "search-" + scope : "search"}
+          aria-label={
+            scope ? "Search documents in " + scope : "Search documents"
+          }
           placeholder="Search by title, authority or keyword…"
           maxLength={120}
           value={filters.q ?? ""}
@@ -121,7 +132,10 @@ export default function Library({
           ? matches.length +
             " of " +
             records.length +
-            " documents · Latest publication first"
+            " documents · " +
+            (attention === "effective"
+              ? "Soonest effective date first"
+              : "Latest publication first")
           : "No matching documents. Try fewer filters."}
       </p>
       <ul className="results">
@@ -131,7 +145,13 @@ export default function Library({
           if (original) seen.add(original);
           return (
             <li key={row.slug}>
-              <time>{dateLabel(row.published)}</time>
+              <time>
+                {attention === "effective"
+                  ? "Effective " + dateLabel(row.effective)
+                  : row.published
+                    ? "Published " + dateLabel(row.published)
+                    : "Publication date not stated"}
+              </time>
               <div>
                 <Link
                   prefetch={false}
@@ -141,7 +161,7 @@ export default function Library({
                 </Link>
                 <small>
                   {[
-                    regimeNames[row.jurisdiction] ?? row.place,
+                    scope ? null : (regimeNames[row.jurisdiction] ?? row.place),
                     row.authority,
                     label(row.type),
                   ]

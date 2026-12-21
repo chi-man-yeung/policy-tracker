@@ -1,3 +1,4 @@
+import { exactDay } from "./format";
 import type { Policy } from "./catalog";
 import type { DocumentRecord } from "./public-records";
 
@@ -19,7 +20,7 @@ export function policyEvents(records: DocumentRecord[]) {
       kind: PolicyEvent["kind"],
       title = p.title!,
     ) {
-      if (date)
+      if (exactDay(date))
         events.push({
           series: "policy",
           date,
@@ -85,6 +86,7 @@ export function indexDocument(p: DocumentRecord) {
     status,
     topics: topics ?? [],
     published,
+    effective: p.effective_on,
     year: published?.slice(0, 4),
     type: instrument_type,
     text: normalized(
@@ -126,28 +128,57 @@ export function matchesDocument(row: IndexedDocument, filters: Filters) {
     .every((token) => row.text.includes(token));
 }
 
-// Dates are calendar days. Exclude instruments that ceased to apply.
-export function comingIntoEffect(rows: DocumentRecord[], today: string) {
-  const cutoff = new Date(today + "T00:00:00Z");
-  cutoff.setUTCDate(cutoff.getUTCDate() + 90);
-  const end = cutoff.toISOString().slice(0, 10);
+export const attentionGroups = {
+  effective: "Coming into effect",
+  consultation: "Consultations open",
+  recent: "Recently published",
+};
+export type Attention = keyof typeof attentionGroups;
+export function attentionRows(
+  rows: DocumentRecord[],
+  group: Attention,
+  today: string,
+) {
+  if (group === "effective") return comingIntoEffect(rows, today);
   return rows
-    .filter(
-      (row) =>
-        row.effective_on &&
-        row.effective_on > today &&
-        row.effective_on <= end &&
-        !["withdrawn", "suspended", "superseded", "research_only"].includes(
-          row.status ?? "",
-        ),
+    .filter((r) =>
+      group === "consultation"
+        ? r.status === "in_consultation"
+        : exactDay(r.published) && r.published <= today,
     )
+    .sort(
+      (a, b) =>
+        (b.published ?? "").localeCompare(a.published ?? "") ||
+        a.title!.localeCompare(b.title!, "en"),
+    );
+}
+export function comingIntoEffect(rows: DocumentRecord[], today: string) {
+  return rows
+    .filter((r) => exactDay(r.effective_on) && r.effective_on > today)
     .sort(
       (a, b) =>
         a.effective_on!.localeCompare(b.effective_on!) ||
         a.title!.localeCompare(b.title!, "en"),
     );
 }
-
+export function summarize(rows: DocumentRecord[], today: string) {
+  const statuses = new Map<string, number>();
+  for (const r of rows) {
+    const status = r.status ?? "not_stated";
+    statuses.set(status, (statuses.get(status) ?? 0) + 1);
+  }
+  return {
+    count: rows.length,
+    statuses: [...statuses].sort(([a], [b]) => a.localeCompare(b, "en")),
+    latest: attentionRows(rows, "recent", today)[0]?.published ?? null,
+    next: comingIntoEffect(rows, today)[0]?.effective_on ?? null,
+    authorities: [
+      ...new Set(
+        rows.flatMap((r) => (r.lead_authority ? [r.lead_authority] : [])),
+      ),
+    ].sort(),
+  };
+}
 // Shared scope indicates editorial relevance, not a legal relationship.
 export function relatedDocuments(row: Policy, all: Policy[]) {
   return all
