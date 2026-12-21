@@ -41,7 +41,8 @@ test.describe("disposable editorial database", () => {
     page,
     request,
   }, info) => {
-    test.setTimeout(25000);
+    // The release fixture adds 340 rows to the disposable editorial database.
+    test.setTimeout(60000);
     await login(page, 2);
     await expect(page.getByText("Recent activity")).toHaveCount(0);
     await page.screenshot({
@@ -243,4 +244,41 @@ test("research_only imports as a private draft and round-trips in the policy edi
   expect(await (await request.get("/policies?q=" + key)).text()).not.toContain(
     title,
   );
+});
+
+test("admin previews and reverses a verified batch without releasing exclusions", async ({
+  page,
+  request,
+}) => {
+  test.skip(process.env.PT_LOCAL !== "1");
+  test.setTimeout(60000);
+  await login(page, 2);
+  await expect(page.getByText("Preview verified batch")).toHaveCount(0);
+  await page.context().clearCookies();
+  await login(page, 3);
+  const preview = page.getByText("Preview verified batch");
+  const detail = async (n: number) =>
+    (await request.get("/policies/release-" + n)).status();
+  await preview.click();
+  await expect(
+    page.getByText("293 Verified · 47 Needs review excluded"),
+  ).toBeVisible();
+  await expect(page.getByText("research_only (293)")).toBeVisible();
+  await expect(page.getByText("research_only (47)")).toBeVisible();
+  await page
+    .getByRole("region", { name: "Verified publication" })
+    .screenshot({
+      path: "test-results/release-" + test.info().project.name + ".png",
+    });
+  expect(await detail(1)).toBe(404);
+  await page.getByText("Confirm publication of 293 Verified documents").click();
+  await expect(
+    page.getByText("Published 293 Verified documents."),
+  ).toBeVisible();
+  expect(await detail(1)).toBe(200);
+  expect(await detail(294)).toBe(404);
+  await preview.click();
+  await page.getByText("Confirm withdrawal of 293 documents").click();
+  await expect(page.getByText(/Returned 293 documents/)).toBeVisible();
+  expect(await detail(1)).toBe(404);
 });

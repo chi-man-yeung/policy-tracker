@@ -12,6 +12,7 @@ export PT_LOCAL=1
   cat supabase/tests/local/bootstrap.sql
   echo 'create schema extensions;'
   cat supabase/migrations/*.sql
+  cat supabase/tests/local/release-fixture.sql
   cat <<'SQL'
 update jurisdiction_profiles set is_published=true,headline='[SAMPLE] Regulatory profile',last_reviewed_on='2025-03-01'
  where jurisdiction_id in (select id from jurisdictions where code in ('EU','HK','JP','SG','US'));

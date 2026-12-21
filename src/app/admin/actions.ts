@@ -192,3 +192,52 @@ export async function upload(f: FormData): Promise<{
     };
   }
 }
+
+type ReleasePreview = {
+  live: boolean;
+  proof?: string;
+  selected: number;
+  excluded: number;
+  missingDates: number;
+  blocked: string[];
+  breakdown: Record<string, Record<string, Record<string, number>>>;
+  references: Record<string, string[]>;
+};
+export async function release(
+  _: { preview?: ReleasePreview; message?: string },
+  form: FormData,
+): Promise<{ preview?: ReleasePreview; message?: string }> {
+  try {
+    return await access(async (desk, admin) => {
+      if (!admin) throw Error();
+      const op = form.get("op");
+      if (op === "preview")
+        return { preview: await desk<ReleasePreview>("release:preview") };
+      const proof = String(form.get("proof"));
+      if (
+        (op !== "publish" && op !== "withdraw") ||
+        !/^[0-9a-f]{64}$/.test(proof)
+      )
+        throw Error();
+      const result = await desk<{ changed?: number; unchanged?: boolean }>(
+        "release:" + op,
+        { proof, confirm: op },
+      );
+      if (!result.unchanged && result.changed !== 293) throw Error();
+      updateTag("public-policies");
+      revalidatePath("/admin");
+      return {
+        message: result.unchanged
+          ? "Already processed. No changes."
+          : op === "publish"
+            ? "Published 293 Verified documents."
+            : "Returned 293 documents and their newly published references to draft.",
+      };
+    });
+  } catch {
+    return {
+      message:
+        "Unable to confirm release state. Check access and run a fresh preview before retrying.",
+    };
+  }
+}

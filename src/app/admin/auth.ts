@@ -57,7 +57,9 @@ export async function access<T>(
   if (!u || (mfa && !u.verified)) throw Error("Denied");
   const { url, key } = publicSettings();
   const desk: Desk = async (op, payload = {}) => {
-    const response = await fetch(url + "/rest/v1/rpc/editor_desk", {
+    const release = op.startsWith("release:");
+    const endpoint = release ? "verified_release" : "editor_desk";
+    const response = await fetch(url + "/rest/v1/rpc/" + endpoint, {
       method: "POST",
       redirect: "error",
       cache: "no-store",
@@ -66,7 +68,7 @@ export async function access<T>(
         Authorization: "Bearer " + u.token,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ op, payload }),
+      body: JSON.stringify({ op: release ? op.slice(8) : op, payload }),
     });
     if (!response.ok) throw Error("Editorial request denied");
     return response.json();

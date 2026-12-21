@@ -208,3 +208,30 @@ for (const token of [null, sign(1), sign(2), sign(3)]) {
   assert.equal(res.status, token ? 403 : 200);
 }
 console.log("PASS only anonymous readers may call policy_detail");
+
+for (const [token, status] of [
+  [null, 401],
+  [sign(1), 403],
+  [sign(2), 403],
+  [sign(3, "aal1"), 403],
+  [sign(3, "aal2", "phone"), 403],
+  [sign(3), 200],
+]) {
+  for (const op of ["preview", "publish", "withdraw"]) {
+    const r = await fetch(api + "/rpc/verified_release", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(token ? { authorization: "Bearer " + token } : {}),
+      },
+      body: JSON.stringify({ op, payload: {} }),
+    });
+    assert.equal(
+      r.status,
+      status === 200 && op !== "preview" ? 400 : status,
+      op,
+    );
+    if (r.ok) assert.equal((await r.json()).selected, 293);
+  }
+}
+console.log("PASS release requires admin TOTP and explicit confirmation");
