@@ -2124,6 +2124,8 @@ export type Database = {
         | "supranational"
         | "subnational"
         | "international"
+        | "financial_free_zone"
+        | "emirate"
       policy_status:
         | "proposed"
         | "in_consultation"
@@ -2338,6 +2340,8 @@ export const Constants = {
         "supranational",
         "subnational",
         "international",
+        "financial_free_zone",
+        "emirate",
       ],
       policy_status: [
         "proposed",
