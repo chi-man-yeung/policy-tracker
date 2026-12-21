@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteName } from "@/lib/site";
@@ -30,15 +31,14 @@ export function Navigation() {
     <header className="mast">
       <div className="wrap">
         <Link href="/" className="brand" translate="no">
-          <svg
-            width="27"
-            height="27"
-            viewBox="0 0 34 34"
-            aria-hidden="true"
-            fill="currentColor"
-          >
-            <path d="M1 9 17 1l16 8-16 8zM1 17l5-2.5L17 20l11-5.5 5 2.5-16 8zM1 25l5-2.5L17 28l11-5.5 5 2.5-16 8z" />
-          </svg>
+          <Image
+            src="/horizon.svg"
+            alt=""
+            width={27}
+            height={27}
+            unoptimized
+            loading="eager"
+          />
           {siteName}
         </Link>
         <nav aria-label="Main">

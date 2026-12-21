@@ -10,6 +10,18 @@ test("published policies and coverage", async ({ page }, info) => {
     "Policy oversight",
   );
   await expect(page.getByText("Browse by jurisdiction")).toBeVisible();
+  const mark = page.locator("header .brand img");
+  await expect(mark).toHaveAttribute("src", "/horizon.svg");
+  await expect(mark).toHaveAttribute("alt", "");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href",
+    "/horizon.svg",
+  );
+  await mark.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(mark).toHaveCSS(
+    "width",
+    info.project.name === "mobile" ? "21px" : "27px",
+  );
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(
