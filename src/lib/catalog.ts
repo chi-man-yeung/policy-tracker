@@ -45,3 +45,29 @@ export type Params = Record<string, string | string[] | undefined>;
 export function param(value: Params[string]) {
   return typeof value === "string" ? value.trim().slice(0, 120) : "";
 }
+
+// RLS also returns published jurisdictions with no published documents.
+async function readJurisdictions() {
+  const all: { code: string; name: string }[] = [];
+  for (;;) {
+    const { data, error } = await publicDatabase()
+      .from("jurisdictions")
+      .select("code,name")
+      .order("code")
+      .range(all.length, all.length + 199);
+    if (error || !data) throw Error("Jurisdictions unavailable");
+    all.push(...data);
+    if (data.length < 200) return all;
+  }
+}
+export async function jurisdictions() {
+  try {
+    return await unstable_cache(
+      readJurisdictions,
+      ["public-jurisdictions", publicSettings().url],
+      { tags: ["public-policies"], revalidate: 60 },
+    )();
+  } catch {
+    return null;
+  }
+}

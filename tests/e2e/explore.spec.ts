@@ -20,7 +20,7 @@ async function capture(page: Page, name: string) {
 test("published profiles, search and draft exclusion", async ({ page }) => {
   test.skip(process.env.PT_LOCAL !== "1");
   await page.goto("/jurisdictions");
-  await expect(page.getByRole("status")).toHaveText("7 jurisdictions");
+  await expect(page.getByRole("status")).toHaveText("8 jurisdictions");
   await capture(page, "jurisdictions");
   await page.getByRole("searchbox").fill("EU");
   await page.getByRole("combobox").selectOption("Europe");

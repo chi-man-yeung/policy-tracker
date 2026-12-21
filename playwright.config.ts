@@ -29,6 +29,7 @@ export default defineConfig({
       port: 3120 + i,
       env: {
         PGRST_JWT_SECRET: "",
+        INOREADER_FEED_URL: "",
         SUPABASE_SERVICE_ROLE_KEY:
           process.env.PT_LOCAL === "1" ? "fixture-only" : "",
         NEXT_PUBLIC_SUPABASE_URL: base + (4120 + i),

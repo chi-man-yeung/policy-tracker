@@ -42,3 +42,7 @@ Use a fresh dedicated Singapore project with public signup disabled. Review perm
 Keep the repository private and use a neutral Git author with a GitHub no-reply address. Use generic infrastructure names, domain privacy and no public author or repository attribution. Keep signup off. Store secrets only in protected settings. Never publish automated or sample content.
 
 No deployment is configured. Before a separately approved preview, confirm Vercel access protection and prevent automatic production deployments. Use the two public settings in the preview environment only. Keep previews local if free protection is unavailable. The noindex header and metadata do not restrict access.
+
+### Optional daily news
+
+Set `INOREADER_FEED_URL` in the intended Vercel environment as a server-only sensitive variable before building that environment. Use the direct HTTPS JSON Feed output of the curated Inoreader tag. Keep the URL out of version control, client variables and logs. Leave unset to hide Daily news. The site reads the feed server-side about every 30 minutes and shows publication times in UTC. This feed never writes to the policy database.

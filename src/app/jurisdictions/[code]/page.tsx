@@ -1,9 +1,15 @@
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { profiles } from "@/lib/profiles";
-import { label, dateLabel } from "@/lib/catalog";
-import { documents, type DocumentRecord } from "@/lib/public-records";
+import { SummaryFacts, ScopeNote } from "../../status-summary";
+import Library from "../../documents/library";
+import { summarize } from "@/lib/document-index";
+import { jurisdictions } from "@/lib/catalog";
+import {
+  documents,
+  libraryRow,
+  type DocumentRecord,
+} from "@/lib/public-records";
 import { citation } from "@/lib/policy-detail";
 import { placeUrl, regimeNames } from "@/lib/places";
 import { regimes, jurisdictionGroup, policyEvents } from "@/lib/document-index";
@@ -37,32 +43,6 @@ function Overview({ rows, code }: { rows: DocumentRecord[]; code: string }) {
       .find((item) => item.local && item.foreign);
   return (
     <>
-      {material.length < 2 ? (
-        <p>Too little published material for a framework overview.</p>
-      ) : (
-        <>
-          <h3>Framework overview</h3>
-          <p className="quiet">Excerpts from published summaries</p>
-          {material.slice(0, 2).map((r) => (
-            <blockquote key={r.slug}>
-              <p>{r.data!.summary!.split(/(?<=\.)\s+(?=[A-Z][a-z])/)[0]}</p>
-              <span className="badge">{label(r.status)}</span>{" "}
-              <Link href={"/policies/" + encodeURIComponent(r.slug!)}>
-                {r.title}
-              </Link>{" "}
-              ·{" "}
-              <a
-                href={citation(
-                  r.data!.sources.find((s) => citation(s.url))!.url,
-                )!}
-                rel="noreferrer"
-              >
-                Primary source
-              </a>
-            </blockquote>
-          ))}
-        </>
-      )}
       {currency && (
         <>
           <h3>Dirham and foreign payment tokens</h3>
@@ -87,13 +67,13 @@ export default async function Jurisdiction({
 }) {
   const { code } = await params;
   const group = jurisdictionGroup(code);
-  const [result, profilesList] = await Promise.all([
+  const [result, refs] = await Promise.all([
     documents((r) => jurisdictionGroup(r.jurisdiction_code!) === group),
-    profiles(),
+    jurisdictions(),
   ]);
   const rows = result?.records ?? [];
-  const profile = profilesList?.find((p) => p.code === code);
-  if (!result || (!rows.length && !profilesList))
+  const profile = refs?.find((p) => p.code === code);
+  if (!result || (!rows.length && !refs))
     return (
       <main id="content" className="wrap brief">
         <p role="alert">Jurisdiction temporarily unavailable.</p>
@@ -110,17 +90,43 @@ export default async function Jurisdiction({
     code === "AE"
       ? "United Arab Emirates"
       : (profile?.name ?? rows[0]?.jurisdiction_name);
-  const sections = code === "AE" ? regimes : [code];
+  const sections =
+    code === "AE"
+      ? regimes.filter(
+          (k) =>
+            refs?.some((r) => r.code === k) ||
+            rows.some((r) => r.jurisdiction_code === k),
+        )
+      : [code];
+  const today = new Date().toISOString().slice(0, 10);
   return (
     <main id="content" className="wrap brief narrow">
-      <Crumbs links={[["/jurisdictions", "Jurisdictions"]]} current={name!} />
+      <Crumbs
+        links={
+          code === "EA"
+            ? [
+                ["/jurisdictions", "Jurisdictions"],
+                ["/jurisdictions/EU", "European Union"],
+              ]
+            : [["/jurisdictions", "Jurisdictions"]]
+        }
+        current={name!}
+      />
       <h1>{name}</h1>
+      <ScopeNote code={code} />
+      {code === "EU" && refs?.some((r) => r.code === "EA") && (
+        <Link href="/jurisdictions/EA">Euro area →</Link>
+      )}
       <Warning incomplete={result.incomplete} />
       {code === "AE" && (
         <nav className="jump" aria-label="UAE regimes">
-          {sections.map((key, i) => (
+          {sections.map((key) => (
             <a href={"#" + key} key={key}>
-              {["Federal", "ADGM", "DIFC", "Dubai excluding DIFC"][i]}
+              {
+                ["Federal", "ADGM", "DIFC", "Dubai excluding DIFC"][
+                  regimes.indexOf(key)
+                ]
+              }
             </a>
           ))}
         </nav>
@@ -131,29 +137,16 @@ export default async function Jurisdiction({
         return (
           <section className="regime" id={key} key={key}>
             <h2>{regimeNames[key] ?? "Policy oversight"}</h2>
-            <p>
-              {[
-                ...new Set(list.map((r) => r.lead_authority).filter(Boolean)),
-              ].join(" · ")}
-            </p>
+            <SummaryFacts summary={summarize(list, today)} />
             <Overview rows={list} code={key} />
             <h3>Documents ({list.length})</h3>
             {list.length ? (
               <>
-                <ul className="results">
-                  {list.map((r) => (
-                    <li key={r.slug}>
-                      <time>{dateLabel(r.published)}</time>
-                      <Link
-                        href={"/policies/" + encodeURIComponent(r.slug!)}
-                        prefetch={false}
-                      >
-                        {r.title}
-                      </Link>
-                      <span className="badge">{label(r.status)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <Library
+                  initial={{}}
+                  scope={key}
+                  records={list.map(libraryRow)}
+                />
                 <Link
                   href={{
                     pathname: "/documents",

@@ -1,22 +1,19 @@
 import Link from "next/link";
 import { subtitle } from "@/lib/site";
 import { documents } from "@/lib/public-records";
-import { places, placeUrl } from "@/lib/places";
-import { policyEvents, comingIntoEffect } from "@/lib/document-index";
-import { EventList, Warning } from "./brief";
+import { jurisdictions } from "@/lib/catalog";
+import { DailyNews } from "./daily-news";
+import { AttentionLists, Coverage } from "./status-summary";
+import { Suspense } from "react";
+
+import { Warning } from "./brief";
 import { Glass } from "./navigation";
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const result = await documents();
+  const [result, refs] = await Promise.all([documents(), jurisdictions()]);
   const rows = result?.records ?? [];
-  const groups = places(rows);
+
   const today = new Date().toISOString().slice(0, 10);
-  const recent = policyEvents(rows)
-    .filter((e) => e.date <= today)
-    .slice(0, 5);
-  const soon = policyEvents(comingIntoEffect(rows, today))
-    .filter((e) => e.kind === "Effective date")
-    .reverse();
   return (
     <main id="content" className="wrap brief">
       <div className="line">
@@ -42,67 +39,34 @@ export default async function Home() {
       ) : (
         <>
           <Warning incomplete={result.incomplete} />
+          {!rows.length && <p>No policies have been published yet.</p>}
+          <AttentionLists rows={rows} today={today} />
+          {!refs && (
+            <p role="alert">Jurisdictions without documents may be missing.</p>
+          )}
+          <Coverage rows={rows} today={today} refs={refs ?? []} />
+          <Suspense fallback={null}>
+            <DailyNews />
+          </Suspense>
           <div className="counts">
             <span>
-              <b>{rows.length}</b>{" "}
-              {rows.length === 1 ? "document" : "documents"}
+              <b>{rows.length}</b> published documents
             </span>
             <span>
-              <b>{groups.length}</b> jurisdictions &amp; groups
+              <b>{new Set(rows.map((r) => r.jurisdiction_code)).size}</b>{" "}
+              jurisdictions and regimes with documents
             </span>
             <span>
               <b>
                 {
-                  new Set(rows.map((p) => p.lead_authority).filter(Boolean))
+                  new Set(rows.map((r) => r.lead_authority).filter(Boolean))
                     .size
                 }
               </b>{" "}
               lead authorities
             </span>
+            <Link href="/timeline">Full timeline →</Link>
           </div>
-          {!rows.length ? (
-            <p>No policies have been published yet.</p>
-          ) : (
-            <>
-              <section>
-                <div className="line">
-                  <h2>Browse by jurisdiction</h2>
-                  <Link href="/jurisdictions">All jurisdictions →</Link>
-                </div>
-                <div className="places">
-                  {groups.map((p) => (
-                    <Link key={p.code} prefetch={false} href={placeUrl(p.code)}>
-                      {p.name}
-                      <span>{p.count}</span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-              <div className="columns">
-                <section>
-                  <h2>Recent updates</h2>
-                  {recent.length ? (
-                    <EventList events={recent} />
-                  ) : (
-                    <p>No dated updates.</p>
-                  )}
-                  <Link href="/timeline">Full timeline →</Link>
-                </section>
-                <section>
-                  <h2>Coming into effect soon</h2>
-                  <p>
-                    Next 90 days · {soon.length}{" "}
-                    {soon.length === 1 ? "document" : "documents"}
-                  </p>
-                  {soon.length ? (
-                    <EventList events={soon} />
-                  ) : (
-                    <p>No effective dates recorded in this period.</p>
-                  )}
-                </section>
-              </div>
-            </>
-          )}
         </>
       )}
       <section className="line later">

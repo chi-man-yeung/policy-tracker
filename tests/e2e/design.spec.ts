@@ -18,15 +18,16 @@ test("quiet navigation, published excerpts, filters and chronology", async ({
   }
   await page.goto("/");
   await shot("home");
-  await page.getByRole("link", { name: /United Arab Emirates/ }).click();
+  await page
+    .locator(".coverage")
+    .getByRole("link", { name: /United Arab Emirates/ })
+    .click();
   await expect(page.locator(".regime")).toHaveCount(4);
-  await expect(page.locator("#AE dd")).toHaveText([
+  await expect(page.locator("#AE dl:not(.facts) dd")).toHaveText([
     "[SAMPLE] Example A addresses licensed AED tokens",
     "[SAMPLE] Example B addresses registered foreign tokens.",
   ]);
-  await expect(page.locator("#AE-ADGM")).toContainText(
-    "Too little published material",
-  );
+  await expect(page.locator("#AE-ADGM")).toContainText("Limited coverage");
   await shot("uae");
   await page.getByRole("link", { name: "ADGM", exact: true }).click();
   await expect

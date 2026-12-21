@@ -483,3 +483,183 @@ article li h3 {
     padding-inline: 0.2rem;
   }
 }
+.attention {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: 1.2rem;
+}
+.attention > div {
+  border-top: 2px solid var(--accent);
+}
+.attention h3 {
+  margin-top: 0.9rem;
+  font-size: 1.4rem;
+}
+.attention li {
+  display: block;
+  line-height: 1.35;
+}
+.attention li a,
+.news li a {
+  display: block;
+  margin: 0.35rem 0;
+}
+.attention li small {
+  display: inline;
+  font-size: 0.95rem;
+}
+.attention li div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.attention .basis {
+  min-height: 3.2rem;
+  line-height: 1.4;
+}
+.all-link {
+  display: inline-block;
+  margin-top: 0.8rem;
+  font-size: 1rem;
+}
+.coverage {
+  width: 100%;
+  text-align: left;
+  font-size: 1rem;
+  margin: 1rem 0;
+  border-top: 1px solid var(--accent);
+}
+.coverage th,
+.coverage td {
+  padding: 0.8rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.coverage th {
+  font-weight: 600;
+}
+.coverage thead {
+  color: var(--slate);
+}
+.coverage td:nth-child(2) {
+  text-align: center;
+}
+.coverage th:first-child {
+  width: 24%;
+}
+.coverage td:nth-child(3) {
+  width: 34%;
+}
+.coverage td:nth-child(n + 4) {
+  white-space: nowrap;
+}
+.coverage small {
+  display: none;
+}
+.mix {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.nested,
+.coverage .nested {
+  padding-left: 2rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  row-gap: 0.55rem;
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+  margin-top: 1rem;
+}
+.brief .facts dt {
+  margin: 0;
+  font-weight: 550;
+  color: var(--slate);
+}
+.facts dd {
+  min-width: 0;
+}
+.brief .results time {
+  white-space: normal;
+  max-width: 8rem;
+  flex-basis: 8rem;
+}
+.news,
+.counts {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.news li p {
+  max-width: 78ch;
+}
+.brief .regime .controls label {
+  flex-basis: 40%;
+}
+@media (max-width: 900px) {
+  .attention {
+    grid-template-columns: 1fr;
+  }
+  .attention .basis {
+    min-height: 0;
+  }
+  .coverage,
+  .coverage tbody,
+  .coverage th,
+  .coverage tr {
+    display: block;
+  }
+  .coverage thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .coverage th:first-child,
+  .coverage td:nth-child(3) {
+    width: 100%;
+  }
+  .coverage th,
+  .coverage td {
+    border: 0;
+    padding: 0.2rem 0;
+  }
+  .coverage tr {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .coverage td {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 0.4rem;
+    text-align: left !important;
+  }
+  .coverage td small {
+    display: block;
+    font-size: 0.94rem;
+  }
+  .coverage td:nth-child(n + 4) {
+    white-space: normal;
+  }
+  .coverage th {
+    font-size: 1.15rem;
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .brief .facts dd {
+    margin-bottom: 0.55rem;
+  }
+}
+@media (max-width: 700px) {
+  .brief .results time {
+    max-width: none;
+    flex-basis: auto;
+  }
+}

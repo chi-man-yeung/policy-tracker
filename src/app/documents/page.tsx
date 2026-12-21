@@ -1,8 +1,13 @@
 import { siteMetadata } from "@/lib/site";
-import { documents } from "@/lib/public-records";
+import { documents, libraryRow } from "@/lib/public-records";
 import { type Params, param } from "@/lib/catalog";
-import { citation } from "@/lib/policy-detail";
-import { filterKeys, indexDocument } from "@/lib/document-index";
+
+import {
+  filterKeys,
+  attentionRows,
+  attentionGroups,
+  type Attention,
+} from "@/lib/document-index";
 import { Crumbs, Warning } from "../brief";
 import Library from "./library";
 import Link from "next/link";
@@ -17,6 +22,14 @@ export default async function Documents({
     ["q", ...filterKeys].map((key) => [key, param(params[key])]),
   );
   const result = await documents();
+  const key = param(params.attention);
+  const attention = Object.hasOwn(attentionGroups, key)
+    ? (key as Attention)
+    : undefined;
+  const records = result?.records ?? [];
+  const list = attention
+    ? attentionRows(records, attention, new Date().toISOString().slice(0, 10))
+    : records;
   return (
     <main className="wrap brief" id="content">
       <Crumbs current="Documents" />
@@ -29,21 +42,17 @@ export default async function Documents({
       ) : (
         <>
           <Warning incomplete={result.incomplete} />
+          {attention && (
+            <p>
+              {attentionGroups[attention]} ·{" "}
+              <Link href="/documents">All documents</Link>
+            </p>
+          )}
           <Library
+            key={JSON.stringify([initial, attention])}
             initial={initial}
-            records={result.records.map((row) => {
-              const sources =
-                row.data?.sources.filter((s) => citation(s.url)) ?? [];
-              return {
-                ...indexDocument({
-                  ...row,
-                  data: row.data && { ...row.data, sources },
-                }),
-                original:
-                  sources.find((s) => /\.pdf\b/i.test(s.url))?.url ??
-                  sources[0]?.url,
-              };
-            })}
+            attention={attention}
+            records={list.map(libraryRow)}
           />
         </>
       )}
