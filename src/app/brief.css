@@ -49,6 +49,10 @@ html {
   border-color: var(--accent);
   color: var(--ink);
 }
+.brand img {
+  flex-shrink: 0;
+  height: 27px;
+}
 .brand {
   font-size: 1.13rem;
   font-weight: 680;
@@ -392,7 +396,7 @@ article li h3 {
     font-size: 1rem;
     gap: 0.3rem;
   }
-  .brand svg {
+  .brand img {
     width: 21px;
   }
   .mast nav {

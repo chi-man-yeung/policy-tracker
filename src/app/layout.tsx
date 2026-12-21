@@ -18,6 +18,7 @@ const sans = localFont({
 });
 export const metadata = {
   ...siteMetadata(),
+  icons: { icon: { url: "/horizon.svg", type: "image/svg+xml", sizes: "any" } },
   applicationName: siteName,
   robots: { index: false, follow: false },
 };
