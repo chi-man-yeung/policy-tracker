@@ -42,6 +42,8 @@ test("quiet navigation, published excerpts, filters and chronology", async ({
     )
     .toBe(true);
   await page.getByRole("link", { name: "Documents", exact: true }).click();
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(page.locator("main .filters")).toHaveCount(1);
   await expect(page.getByLabel("Year")).toBeHidden();
   await shot("documents-closed");
   await page.locator("summary").click();

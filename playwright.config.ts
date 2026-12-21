@@ -1,5 +1,11 @@
 import { defineConfig } from "@playwright/test";
 const base = "http://127.0.0.1:";
+// A fresh origin isolates tagged Next.js reads from previous fixture runs.
+// Workers inherit the runner's port, including the warm-cache counter probe.
+process.env.PT_FIXTURE_PORT ??= String(
+  16000 + Math.floor(Math.random() * 12000) * 2,
+);
+const fixturePort = Number(process.env.PT_FIXTURE_PORT);
 export default defineConfig({
   testDir: "tests/e2e",
   workers: 1,
@@ -21,8 +27,10 @@ export default defineConfig({
   webServer: [0, 1].flatMap((i) => [
     {
       command:
-        "node tests/e2e/fixture.mjs " + (4120 + i) + (i ? " --error" : ""),
-      url: base + (4120 + i) + "/ready",
+        "node tests/e2e/fixture.mjs " +
+        (fixturePort + i) +
+        (i ? " --error" : ""),
+      url: base + (fixturePort + i) + "/ready",
     },
     {
       command: "npm start -- -H 127.0.0.1 -p " + (3120 + i),
@@ -32,7 +40,7 @@ export default defineConfig({
         INOREADER_FEED_URL: "",
         SUPABASE_SERVICE_ROLE_KEY:
           process.env.PT_LOCAL === "1" ? "fixture-only" : "",
-        NEXT_PUBLIC_SUPABASE_URL: base + (4120 + i),
+        NEXT_PUBLIC_SUPABASE_URL: base + (fixturePort + i),
         NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_publishable_local_test",
       },
     },
