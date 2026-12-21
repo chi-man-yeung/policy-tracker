@@ -1,4 +1,6 @@
-# [SITE NAME]
+# Stablecoin & DeFi Oversight
+
+Policy and market developments
 
 The public site is a server-rendered index of published stablecoin and DeFi policies. A successful empty query displays “No policies have been published yet.” A failed read offers a fresh request without exposing database details.
 

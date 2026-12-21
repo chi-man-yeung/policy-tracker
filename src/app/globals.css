@@ -26,7 +26,11 @@ header {
   padding-block: 1.5rem;
   font-size: 1.1875rem;
   font-weight: 650;
-  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+header svg {
+  flex-shrink: 0;
 }
 header svg,
 a {
@@ -138,5 +142,6 @@ a:hover {
   }
   header {
     padding-block: 1.15rem;
+    font-size: 1.0625rem;
   }
 }

@@ -2,7 +2,7 @@
 
 ## Public site
 
-- Keep [SITE NAME] and an editorial voice until naming is approved. Private Git metadata is allowed. Public output must contain no creator attribution or repository link.
+- Use “Stablecoin & DeFi Oversight” with the subtitle “Policy and market developments” and a neutral editorial voice. Private Git metadata is allowed. Public output must contain no creator attribution or repository link.
 - Use the approved single-column policy index with rules between entries, white paper, navy ink (#142B3D), teal (#006B68), slate (#485D6B) and light rules (#D6E0E4). Self-host Source Serif 4 and Source Sans 3 via next/font/local. Use tabular figures.
 - Render on the server with only the public anonymous client. Require only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Keep future settings empty. Do not forward sessions.
 - Read slug, title, jurisdiction_name and status from policy_overview. Ascending unique slug and an eight-row limit give stable bounded results without implying chronology. Distinguish an empty publication from a failed request. Revalidate successful reads after 60 seconds. Invalidate public-policies on publication changes before introducing editorial writes.

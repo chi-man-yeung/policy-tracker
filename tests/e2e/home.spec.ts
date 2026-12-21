@@ -7,7 +7,7 @@ test("published policies and empty state", async ({ page }, info) => {
   const res = await page.goto("/");
   expect(res?.headers()["x-robots-tag"]).toContain("noindex");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Stablecoin and DeFi policy",
+    "Policy and market developments",
   );
   await expect(
     page.getByText("No policies have been published yet."),
@@ -22,6 +22,9 @@ test("published policies and empty state", async ({ page }, info) => {
   await page.screenshot({
     path: "test-results/" + info.project.name + ".png",
     fullPage: true,
+  });
+  await page.locator("header").screenshot({
+    path: "test-results/header-" + info.project.name + ".png",
   });
   await page.keyboard.press("Tab");
   await expect(page.getByText("Skip to content")).toBeFocused();

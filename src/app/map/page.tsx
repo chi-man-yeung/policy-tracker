@@ -1,3 +1,4 @@
+import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { profiles, profileLink, countLabel } from "@/lib/profiles";
 import { label } from "@/lib/catalog";
@@ -5,7 +6,7 @@ import land from "./land.json";
 import "../policies/policies.css";
 import "./map.css";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "World map | [SITE NAME]" };
+export const metadata = siteMetadata("World map");
 // Natural Earth 1:110m, equirectangular projection at three units per degree.
 export default async function WorldMap() {
   const rows = await profiles();

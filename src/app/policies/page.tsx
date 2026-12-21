@@ -1,8 +1,9 @@
+import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { catalog, label, param, dateLabel, type Params } from "@/lib/catalog";
 import "./policies.css";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Policy index | [SITE NAME]" };
+export const metadata = siteMetadata("Policy index");
 const size = 10;
 const sorted = (items: (string | null)[]) =>
   [...new Set(items.filter((x): x is string => !!x))].sort((a, b) =>

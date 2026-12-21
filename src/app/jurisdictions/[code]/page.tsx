@@ -1,10 +1,11 @@
+import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { profiles } from "@/lib/profiles";
 import { catalog, label, dateLabel } from "@/lib/catalog";
 import "../../policies/policies.css";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Jurisdiction profile | [SITE NAME]" };
+export const metadata = siteMetadata("Jurisdiction profile");
 export default async function ProfilePage({
   params,
 }: {

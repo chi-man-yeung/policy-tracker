@@ -1,3 +1,4 @@
+import { siteName, siteMetadata } from "@/lib/site";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -14,7 +15,8 @@ const sans = localFont({
   display: "swap",
 });
 export const metadata = {
-  title: "Stablecoin and DeFi policy | [SITE NAME]",
+  ...siteMetadata(),
+  applicationName: siteName,
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -34,7 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           >
             <path d="M1 9 17 1l16 8-16 8zM1 17l5-2.5L17 20l11-5.5 5 2.5-16 8zM1 25l5-2.5L17 28l11-5.5 5 2.5-16 8z" />
           </svg>
-          <span translate="no">[SITE NAME]</span>
+          <span translate="no">{siteName}</span>
         </header>
         {children}
         <footer>

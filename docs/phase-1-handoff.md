@@ -35,4 +35,4 @@ Follow README.md for setup. Local lint, typecheck, production build and six Play
 
 Run `bash supabase/tests/local/run.sh` with Docker. The disposable database passed all five migrations, index and query tests, grants, RLS, batch transitions and deletion guards. Local PostgREST returned 404 for both trigram requests as anon and with signed non-editor and editor JWTs. Sensitive requests returned 401 or 403. Never install the test identity view on hosted Supabase.
 
-Before a future release confirm protected preview availability, site naming, cache invalidation for changes to publication status and a separate deployment decision. Keep secrets out of chat and version control.
+Before a future release confirm protected preview availability, cache invalidation for changes to publication status and a separate deployment decision. Keep secrets out of chat and version control.

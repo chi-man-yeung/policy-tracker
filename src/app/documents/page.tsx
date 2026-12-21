@@ -1,3 +1,4 @@
+import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import {
   catalog,
@@ -9,7 +10,7 @@ import {
 import { citation, detail } from "@/lib/policy-detail";
 import "../policies/policies.css";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Documentation library | [SITE NAME]" };
+export const metadata = siteMetadata("Documentation library");
 
 type DocumentEntry = {
   title: string;
