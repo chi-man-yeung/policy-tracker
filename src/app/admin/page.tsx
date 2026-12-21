@@ -1,5 +1,6 @@
 import { access, identity } from "./auth";
 import { tables, type Table } from "./model";
+import { Release } from "./release";
 import { Login, Change, Imports, RecordForm } from "./controls";
 import Link from "next/link";
 import "./style.css";
@@ -121,6 +122,7 @@ export default async function Admin({
                   </details>
                 ) : null;
               })}
+              {admin && batches.some((b) => b.id === "1259") && <Release />}
               <Imports />
               <h2>Import history</h2>
               {batches.map((b) => (

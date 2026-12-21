@@ -6,10 +6,14 @@ createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname === "/ready") return res.end("ready");
   if (process.env.PT_LOCAL === "1") {
-    if (url.pathname === "/rest/v1/rpc/editor_desk") {
+    if (
+      ["/rest/v1/rpc/editor_desk", "/rest/v1/rpc/verified_release"].includes(
+        url.pathname,
+      )
+    ) {
       let body = "";
       for await (const chunk of req) body += chunk;
-      const result = await fetch(api + "/rpc/editor_desk", {
+      const result = await fetch(api + url.pathname.slice("/rest/v1".length), {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -152,8 +156,15 @@ createServer(async (req, res) => {
   if (process.env.PT_LOCAL === "1") {
     if (!directory) reads++;
     const result = await fetch(api + "/policy_overview" + url.search);
-    if (directory && result.ok)
-      return res.end(JSON.stringify([...policies, ...(await result.json())]));
+    if (directory && result.ok) {
+      const after = (params.get("slug") ?? "").replace(/^gt\./, "");
+      const records = [
+        ...policies.filter((p) => p.slug > after),
+        ...(await result.json()),
+      ];
+      records.sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+      return res.end(JSON.stringify(records.slice(0, 200)));
+    }
     res.statusCode = result.status;
     return res.end(await result.text());
   }

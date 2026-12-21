@@ -7,6 +7,7 @@ trap 'docker stop ${api:-} ${db:-} >/dev/null; docker network rm "$net" >/dev/nu
 db=$(docker run --network "$net" --network-alias db --rm -d -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)
 until docker exec "$db" pg_isready -h localhost -U postgres >/dev/null; do sleep 1; done
 sql(){ docker exec -i "$db" psql -XqAt -U postgres -v ON_ERROR_STOP=1 "$@"; }
+docker cp tests/local/release-fixture.sql "$db":/tmp/release-fixture.sql
 sql -c 'show server_version'
 sql < tests/local/bootstrap.sql
 for f in migrations/*.sql; do
