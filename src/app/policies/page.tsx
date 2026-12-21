@@ -1,3 +1,4 @@
+import { Crumbs } from "../brief";
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { catalog, label, param, dateLabel, type Params } from "@/lib/catalog";
@@ -94,10 +95,7 @@ export default async function Index({
   });
   return (
     <main id="content" className="wrap directory">
-      <nav aria-label="Publication">
-        <Link href="/">Home</Link> /{" "}
-        <Link href="/jurisdictions">Jurisdictions</Link> / Policy index
-      </nav>
+      <Crumbs links={[["/documents", "Documents"]]} current="Policy index" />
       <h1>Policy index</h1>
       <p>
         Browse published stablecoin and DeFi policies by jurisdiction, topic and

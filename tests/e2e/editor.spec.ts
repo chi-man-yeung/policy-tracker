@@ -63,7 +63,7 @@ test.describe("disposable editorial database", () => {
       await page.getByText("Read columns").click();
       await page.getByText("Validate and preview").click();
     };
-    const row = `INTL,${title},https://example.invalid/${key},report,proposed,2025-01-01,defi`;
+    const row = `INTL,${title},https://example.invalid/${key},report,proposed,${new Date().toISOString().slice(0,10)},defi`;
     await file([row, row, "unknown,,bad,invalid,bad,2024-02-30,unknown"]);
     await expect(page.getByText(/Row 3 .*Duplicate/)).toBeVisible();
     await expect(

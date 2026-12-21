@@ -1,60 +1,113 @@
-import { subtitle } from "@/lib/site";
 import Link from "next/link";
-import { publishedPolicies } from "@/lib/queries";
-import { Separator } from "@/components/ui/separator";
-
+import { subtitle } from "@/lib/site";
+import { documents } from "@/lib/public-records";
+import { places, placeUrl } from "@/lib/places";
+import { policyEvents, comingIntoEffect } from "@/lib/document-index";
+import { EventList, Warning } from "./brief";
+import { Glass } from "./navigation";
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const rows = await publishedPolicies();
+  const result = await documents();
+  const rows = result?.records ?? [];
+  const groups = places(rows);
+  const today = new Date().toISOString().slice(0, 10);
+  const recent = policyEvents(rows)
+    .filter((e) => e.date <= today)
+    .slice(0, 5);
+  const soon = policyEvents(comingIntoEffect(rows, today))
+    .filter((e) => e.kind === "Effective date")
+    .reverse();
   return (
-    <main id="content">
-      <div className="intro">
-        <div className="wrap">
-          <h1>{subtitle}</h1>
-          <p>
-            Tracking policy, regulation and legislation across jurisdictions.
-          </p>
-        </div>
+    <main id="content" className="wrap brief">
+      <div className="line">
+        <h1>Policy oversight</h1>
+        <span className="quiet">{subtitle}</span>
       </div>
-      <section className="wrap" aria-labelledby="policies">
-        <h2 id="policies">Published policies</h2>
-        <Separator className="rule" />
-        {rows === null ? (
-          <p role="alert">
-            Published policies are temporarily unavailable.{" "}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- retry requires a fresh document request */}
-            <a href="/">Try again</a>
-          </p>
-        ) : rows.length === 0 ? (
-          <p>No policies have been published yet.</p>
-        ) : (
-          <ul>
-            {rows.map((row) => (
-              <li key={row.slug}>
-                <h3>
-                  <Link
-                    href={"/policies/" + encodeURIComponent(row.slug ?? "")}
-                  >
-                    {row.title}
-                  </Link>
-                </h3>
-                <span>{row.jurisdiction_name}</span>
-                <span className="status">
-                  {row.status?.replaceAll("_", " ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <nav
-          className="flex flex-wrap gap-x-6 gap-y-3 mt-6"
-          aria-label="Explore"
-        >
-          <Link href="/policies">Browse all policies</Link>
-          <Link href="/jurisdictions">Jurisdictions</Link>
-          <Link href="/documents">Documents</Link>
-          <Link href="/map">World map</Link>
-        </nav>
+      <form role="search" action="/documents" className="find">
+        <Glass />
+        <input
+          type="search"
+          aria-label="Search site"
+          name="q"
+          placeholder="Search policy documents…"
+          maxLength={120}
+        />
+        <button>Search</button>
+      </form>
+      {!result ? (
+        <p role="alert">
+          Published policies are temporarily unavailable.{" "}
+          <Link href="/">Try again</Link>
+        </p>
+      ) : (
+        <>
+          <Warning incomplete={result.incomplete} />
+          <div className="counts">
+            <span>
+              <b>{rows.length}</b>{" "}
+              {rows.length === 1 ? "document" : "documents"}
+            </span>
+            <span>
+              <b>{groups.length}</b> jurisdictions &amp; groups
+            </span>
+            <span>
+              <b>
+                {
+                  new Set(rows.map((p) => p.lead_authority).filter(Boolean))
+                    .size
+                }
+              </b>{" "}
+              lead authorities
+            </span>
+          </div>
+          {!rows.length ? (
+            <p>No policies have been published yet.</p>
+          ) : (
+            <>
+              <section>
+                <div className="line">
+                  <h2>Browse by jurisdiction</h2>
+                  <Link href="/jurisdictions">All jurisdictions →</Link>
+                </div>
+                <div className="places">
+                  {groups.map((p) => (
+                    <Link key={p.code} prefetch={false} href={placeUrl(p.code)}>
+                      {p.name}
+                      <span>{p.count}</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+              <div className="columns">
+                <section>
+                  <h2>Recent updates</h2>
+                  {recent.length ? (
+                    <EventList events={recent} />
+                  ) : (
+                    <p>No dated updates.</p>
+                  )}
+                  <Link href="/timeline">Full timeline →</Link>
+                </section>
+                <section>
+                  <h2>Coming into effect soon</h2>
+                  <p>
+                    Next 90 days · {soon.length}{" "}
+                    {soon.length === 1 ? "document" : "documents"}
+                  </p>
+                  {soon.length ? (
+                    <EventList events={soon} />
+                  ) : (
+                    <p>No effective dates recorded in this period.</p>
+                  )}
+                </section>
+              </div>
+            </>
+          )}
+        </>
+      )}
+      <section className="line later">
+        <h2>Market data oversight</h2>
+        <span>Coming later</span>
       </section>
     </main>
   );

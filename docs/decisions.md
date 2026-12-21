@@ -46,3 +46,10 @@ Use `research_only` for material that provides research context without assertin
 The importer validates against the enum labels returned by the database catalog. The editor also loads choices from PostgreSQL. Neither should offer a fallback value when a database is still on 0009. Use the existing explicit mapping control for alternative spellings after checking their meaning. No automatic alias for “Published research” is added.
 
 [0010_research_only.sql](../supabase/migrations/0010_research_only.sql) was applied as hosted version `20261220132755` after verifying history through 0009. SHA-256 `8fb61d586150fa1e42c89a485b77122787f7e97659d0ba3a05ac53fe3e87f589`. The affected tables remained empty. Publication rules, access grants and anonymous HTTP results were unchanged. Regenerated types matched the repository. PostgreSQL has no direct DROP VALUE operation.
+
+## Public reading and navigation
+
+- Home leads with policy search, grouped jurisdiction counts, the five most recent dated events and a 90-day UTC effective-date window. Market data is an empty placeholder.
+- Documents groups citations under their published parent. Search includes citation titles and URLs, summaries and requirements. The earliest dated safe primary citation determines publication date and year. Unknown dates stay unknown. Full sources remain on the reader. Related reading uses shared topic and exact jurisdiction only.
+- The UAE directory groups four regimes for navigation. Filters and timelines retain their distinct codes. Overviews quote up to two published, cited summaries, preferring in-force documents. Fewer than two produces a coverage notice. The currency comparison quotes paired clauses from the same cited federal document. Never derive positions from absence of material.
+- Timeline uses published events only and separates future dates. The existing anonymous overview and per-document RPC remain tagged for publication and withdrawal. Cold reads can require one detail call per document, limited to eight concurrent calls per page. No new database permissions.

@@ -1,4 +1,4 @@
-import { policies, sampleDetail } from "./catalog.mjs";
+import { policies, sampleDetail, regimeDetails } from "./catalog.mjs";
 import { createServer } from "node:http";
 import { sign, api } from "./jwt.mjs";
 let reads = 0;
@@ -72,6 +72,8 @@ createServer(async (req, res) => {
     for await (const chunk of req) body += chunk;
     const slug = JSON.parse(body).policy_slug;
     res.setHeader("Content-Type", "application/json");
+    if (regimeDetails.has(slug))
+      return res.end(JSON.stringify(regimeDetails.get(slug)));
     if (policies.some((p) => p.slug === slug))
       return res.end(
         JSON.stringify(
@@ -154,7 +156,7 @@ createServer(async (req, res) => {
     return res.end(JSON.stringify({ message: "fixture-private-detail" }));
   }
   if (process.env.PT_LOCAL === "1") {
-    if (!directory) reads++;
+    if (directory) reads++;
     const result = await fetch(api + "/policy_overview" + url.search);
     if (directory && result.ok) {
       const after = (params.get("slug") ?? "").replace(/^gt\./, "");

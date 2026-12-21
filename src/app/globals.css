@@ -39,10 +39,6 @@ a {
 main {
   flex: 1;
 }
-.intro {
-  background: #f1f6f7;
-  padding-block: clamp(3rem, 7vw, 6.75rem);
-}
 h1,
 h2,
 h3 {
@@ -58,11 +54,6 @@ h1 {
 p,
 footer {
   color: var(--slate);
-}
-.intro p {
-  margin-top: 1.2rem;
-  font-size: clamp(1.18rem, 1.8vw, 1.55rem);
-  text-wrap: pretty;
 }
 section {
   padding-block: clamp(3rem, 5vw, 5rem) 6rem;

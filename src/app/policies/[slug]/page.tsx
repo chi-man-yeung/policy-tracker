@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { catalog, label, dateLabel } from "@/lib/catalog";
 import { detail, citation } from "@/lib/policy-detail";
-import "../policies.css";
+import { Crumbs } from "../../brief";
+import { relatedDocuments } from "@/lib/document-index";
+import { publicationDate } from "@/lib/public-records";
+import { placeUrl, regimeNames } from "@/lib/places";
 export const dynamic = "force-dynamic";
 export const metadata = siteMetadata("Policy details");
 export default async function PolicyPage({
@@ -29,54 +32,64 @@ export default async function PolicyPage({
     const href = citation(s.url);
     return href ? [{ ...s, href }] : [];
   });
-  const facts = [
-    ["Jurisdiction", p.jurisdiction_name],
-    ["Lead authority", p.lead_authority],
-    ["Topics", p.topics?.map(label).join(", ")],
-    ["Announced", dateLabel(p.announced_on)],
-    ["Effective", dateLabel(p.effective_on)],
-    [
-      "Next milestone",
-      [p.next_milestone, p.next_milestone_on && dateLabel(p.next_milestone_on)]
-        .filter(Boolean)
-        .join(" · "),
-    ],
-  ];
+  const related = relatedDocuments(p, rows);
+  const code = p.jurisdiction_code!;
   return (
-    <main id="content" className="wrap directory">
-      <nav aria-label="Publication">
-        <Link href="/">Home</Link> / <Link href="/policies">Policy index</Link>
-      </nav>
+    <main className="wrap brief narrow" id="content">
+      <Crumbs
+        links={[[placeUrl(code), regimeNames[code] ?? p.jurisdiction_name!]]}
+        current="Document"
+      />
       <article>
+        <h1>{p.title}</h1>
+        <p className="by">
+          {p.lead_authority || "Authority not stated"} ·{" "}
+          {dateLabel(publicationDate(data))}{" "}
+          <span className="badge">{label(p.status)}</span>
+        </p>
+        <p>
+          {[
+            label(p.instrument_type),
+            p.topics?.map(label).join(", "),
+            p.announced_on && "Announced " + dateLabel(p.announced_on),
+            p.effective_on && "Effective " + dateLabel(p.effective_on),
+            p.next_milestone,
+            p.next_milestone_on && dateLabel(p.next_milestone_on),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
         {data === undefined && (
           <p role="alert">Full details are temporarily unavailable.</p>
         )}
-        <Link
-          href={{ pathname: "/compare", query: { a: slug } }}
-          className="inline-block mb-5"
-        >
-          Compare this policy
-        </Link>
-        <p className="where">
-          {label(p.instrument_type)} ·{" "}
-          <span className="status">{label(p.status)}</span>
-        </p>
-        <h1>{p.title}</h1>
-        <dl>
-          {facts.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v || "Not stated"}</dd>
-            </div>
-          ))}
-        </dl>
         <section>
           <h2>Summary</h2>
           <p>{data?.summary || "No public summary available."}</p>
         </section>
         <section>
-          <h2>Key provisions</h2>
+          <h2>Key requirements and findings</h2>
           <p>{data?.key_provisions || "No public provisions available."}</p>
+        </section>
+        <section className="sources">
+          <h2>Primary sources</h2>
+          {sources?.length ? (
+            <ul>
+              {sources.map((s, i) => (
+                <li key={i}>
+                  <a href={s.href} rel="noreferrer">
+                    {s.title || new URL(s.href).hostname}
+                  </a>
+                  {s.published_on && (
+                    <time dateTime={s.published_on}>
+                      {dateLabel(s.published_on)}
+                    </time>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No public source links available.</p>
+          )}
         </section>
         <section>
           <h2>Developments</h2>
@@ -104,27 +117,24 @@ export default async function PolicyPage({
             </p>
           )}
         </section>
-        <section>
-          <h2>Primary sources</h2>
-          {sources?.length ? (
+        <Link href={{ pathname: "/compare", query: { a: slug } }}>
+          Compare this policy
+        </Link>
+        {related.length > 0 && (
+          <section>
+            <h2>Related documents</h2>
+            <p>Shared topic and jurisdiction</p>
             <ul>
-              {sources.map((s, i) => (
-                <li key={i}>
-                  <a href={s.href} rel="noreferrer">
-                    {s.title || new URL(s.href).hostname}
-                  </a>
-                  {s.published_on && (
-                    <time dateTime={s.published_on}>
-                      {dateLabel(s.published_on)}
-                    </time>
-                  )}
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <Link href={"/policies/" + encodeURIComponent(r.slug!)}>
+                    {r.title}
+                  </Link>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p>No public source links available.</p>
-          )}
-        </section>
+          </section>
+        )}
       </article>
     </main>
   );

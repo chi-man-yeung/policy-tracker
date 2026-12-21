@@ -1,3 +1,4 @@
+import { Crumbs } from "../brief";
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { profiles, profileLink, countLabel } from "@/lib/profiles";
@@ -30,11 +31,10 @@ export default async function WorldMap() {
   const used = new Set(rows?.flatMap((p) => p.map_ids ?? []));
   return (
     <main id="content" className="wrap directory">
-      <nav aria-label="Publication">
-        <Link href="/">Home</Link> /{" "}
-        <Link href="/jurisdictions">Jurisdictions</Link> /{" "}
-        <Link href="/documents">Documents</Link>
-      </nav>
+      <Crumbs
+        links={[["/jurisdictions", "Jurisdictions"]]}
+        current="World map"
+      />
       <h1>World map</h1>
       {!links ? (
         <p role="alert">Map coverage is temporarily unavailable.</p>
