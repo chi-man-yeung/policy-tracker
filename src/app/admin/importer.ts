@@ -18,6 +18,7 @@ async function workbook(b: Buffer) {
   let budget = 5_000_000;
   const parser = new XMLParser({
     ignoreAttributes: false,
+    htmlEntities: true, // Decode numeric XML character references once.
     attributeNamePrefix: "@",
     parseTagValue: false,
     isArray: (n) =>
@@ -177,15 +178,26 @@ export async function inspect(
       return found[0] ?? {};
     }
     const j = match(jurisdictions, r.jurisdiction, "jurisdiction");
+    // Only the secondary bank is provenance. A lead must always be local.
     const banks = [r.authority_if_different, r.central_bank]
       .filter(Boolean)
-      .map((s) =>
-        match(
-          authorities.filter((x) => x.jurisdiction_id === j.id),
+      .map((s, index) => {
+        const scope =
+          index === 1 ? aliases["bank_jurisdiction:" + s] : undefined;
+        const home =
+          scope === undefined
+            ? j
+            : match(
+                jurisdictions,
+                typeof scope === "string" ? scope : "",
+                "jurisdiction",
+              );
+        return match(
+          authorities.filter((x) => x.jurisdiction_id === home.id),
           s,
           "authority",
-        ),
-      );
+        );
+      });
     const tags = [
       ...new Set(
         r.topics

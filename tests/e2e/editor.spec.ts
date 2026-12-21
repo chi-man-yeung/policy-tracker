@@ -182,6 +182,9 @@ test("Documents worksheet, formula rejection and explicit topic mapping", async 
       await expect(page.getByText(/remove formulas/)).toBeVisible();
   }
   await page.getByText("Validate and preview").click();
+  await expect(
+    page.locator("summary").filter({ hasText: "Row 2" }),
+  ).toContainText("[SAMPLE] Workbook — 日本 “政策” & ’ &#8212;");
   await expect(page.getByText(/Row 2 .*Map topic:Other/)).toBeVisible();
   await page.getByLabel(/Value mappings/).fill('{"topic:Other":"defi"}');
   await page.getByText("Validate and preview").click();

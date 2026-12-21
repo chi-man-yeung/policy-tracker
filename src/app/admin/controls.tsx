@@ -329,6 +329,12 @@ export function Imports() {
             <label>
               Value mappings as JSON, e.g.{" "}
               {'{"document_type:Report paper":"report"}'}
+              <small>
+                When a separate lead authority is supplied, use{" "}
+                <code>{'{"bank_jurisdiction:Bank name":"AE"}'}</code> to
+                validate the provenance bank in its home jurisdiction. Leads
+                must match the document jurisdiction.
+              </small>
               <textarea name="aliases" defaultValue="{}" />
             </label>
           </>
