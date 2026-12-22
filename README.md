@@ -46,3 +46,17 @@ No deployment is configured. Before a separately approved preview, confirm Verce
 ### Optional daily news
 
 Set `INOREADER_FEED_URL` in the intended Vercel environment as a server-only sensitive variable before building that environment. Use the direct HTTPS JSON Feed output of the curated Inoreader tag. Keep the URL out of version control, client variables and logs. Leave unset to hide Daily news. The site reads the feed server-side about every 30 minutes and shows publication times in UTC. This feed never writes to the policy database.
+
+### Publication dates
+
+CSV and XLSX support an optional `publication_date_precision` column. Use text
+cells for partial dates. Supply `YYYY-MM-DD` for day, `YYYY-MM` for month,
+`YYYY` for year and a blank date for unknown. An empty precision is inferred
+from the value. Conflicting precision and date values block confirmation.
+Effective and access dates still require full days.
+
+Migration 0013 exposes partial periods through the anonymous detail RPC and
+leaves the exact date null for legacy readers. Importing partial dates and
+editing sources with this client require the separately reviewed 0014 RPC
+proposal. Until that is installed partial dates are blocked in preview and
+the source form is withheld. Do not use older source editors for partial dates.

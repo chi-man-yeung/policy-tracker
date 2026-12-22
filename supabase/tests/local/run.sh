@@ -27,6 +27,9 @@ for f in migrations/*.sql; do
  sql -1 < "$f"; echo "PASS $f"
 done
 for f in tests/*.sql; do sql < "$f"; echo "PASS $f"; done
+# Exercise the pending RPC change in a rolled-back transaction only.
+{ echo "begin;"; cat proposals/0014_precision_import.sql proposals/tests/precision_import.sql; echo "rollback;"; } | sql
+echo "PASS precision import proposal"
 sql -c "select 'remaining points='||count(*) from stablecoin_data_points"
 # Reuse only the fixture inserts for isolated HTTP tests in this throwaway DB.
 sed '1,2d; /^do \$\$/,$d' tests/batch_access.test.sql | sql -1

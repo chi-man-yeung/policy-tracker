@@ -1,5 +1,5 @@
 import "server-only";
-import { exactDay } from "./format";
+import { publicationValue } from "./format";
 import { indexDocument } from "./document-index";
 import { catalog, type Policy } from "./catalog";
 import { citation, detail } from "./policy-detail";
@@ -15,8 +15,9 @@ export type DocumentRecord = Policy & {
 export function publicationDate(data?: PublicDetail) {
   return (
     data?.sources
-      .filter((s) => citation(s.url) && exactDay(s.published_on))
-      .map((s) => s.published_on!)
+      .filter((s) => citation(s.url))
+      .map(publicationValue)
+      .filter((s): s is string => s !== null)
       .sort()[0] ?? null
   );
 }

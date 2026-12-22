@@ -146,6 +146,12 @@ export function RecordForm({
   live?: boolean;
 }) {
   const values = { ...data };
+  if (table === "sources") {
+    if (values.publication_date_precision === "month")
+      values.published_on = values.published_on?.slice(0, 7);
+    if (values.publication_date_precision === "year")
+      values.published_on = values.published_on?.slice(0, 4);
+  }
   if (id && table === "jurisdiction_profiles") delete values.jurisdiction_id;
   const [form, set] = useState<Record<string, string | null>>(values);
   const draft = JSON.stringify(form);
@@ -181,7 +187,9 @@ export function RecordForm({
                 ) => set({ ...form, [k]: e.target.value || null }),
               };
               const choices =
-                options[k] ??
+                (k === "publication_date_precision"
+                  ? ["day", "month", "year", "unknown"]
+                  : options[k]) ??
                 (["show_marker", "is_primary"].includes(k)
                   ? ["true", "false"]
                   : undefined);
@@ -211,11 +219,16 @@ export function RecordForm({
                     <input
                       {...attrs}
                       type={
-                        k.endsWith("_on")
+                        k.endsWith("_on") && k !== "published_on"
                           ? "date"
                           : /url$|website/.test(k)
                             ? "url"
                             : "text"
+                      }
+                      placeholder={
+                        k === "published_on"
+                          ? "YYYY-MM-DD, YYYY-MM or YYYY"
+                          : undefined
                       }
                       inputMode={k.endsWith("_id") ? "numeric" : undefined}
                     />

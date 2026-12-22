@@ -3,7 +3,7 @@ import { Open } from "unzipper";
 import { XMLParser } from "fast-xml-parser";
 import { createHash } from "node:crypto";
 import type { Desk } from "./auth";
-import { columns, date, urlKey } from "./model";
+import { columns, date, urlKey, publicationInput } from "./model";
 const hash = (b: Buffer | string) =>
   createHash("sha256").update(b).digest("hex");
 const norm = (s: string) =>
@@ -136,6 +136,7 @@ export async function inspect(
   );
   const catalog = await desk<{
     snapshot: string;
+    precision_enabled?: boolean;
     prior: boolean;
     jurisdictions: Data[];
     authorities: Data[];
@@ -213,10 +214,31 @@ export async function inspect(
     if (!title || !r.jurisdiction || !r.source_url)
       errors.push("Missing title, jurisdiction or source URL");
     for (const c of ["publication_date", "effective_date", "accessed_date"]) {
-      if (file.excel && /^\d{5}$/.test(r[c]))
+      if (
+        file.excel &&
+        !(
+          c === "publication_date" &&
+          ["month", "year"].includes(r.publication_date_precision)
+        ) &&
+        /^\d{5}$/.test(r[c])
+      )
         r[c] = new Date((Number(r[c]) - 25569) * 86400000)
           .toISOString()
           .slice(0, 10);
+      if (c === "publication_date") {
+        const parsed = publicationInput(r[c], r.publication_date_precision);
+        if (!parsed)
+          errors.push("Invalid publication_date or publication_date_precision");
+        else {
+          r.publication_date_precision = parsed.precision;
+          if (
+            ["month", "year"].includes(parsed.precision) &&
+            !catalog.precision_enabled
+          )
+            errors.push("Partial dates require database migration 0014");
+        }
+        continue;
+      }
       if (r[c] && !date(r[c])) errors.push("Invalid " + c);
     }
     const keys = [r.source_url, r.document_url].filter(Boolean).map(urlKey);

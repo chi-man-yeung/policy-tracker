@@ -60,3 +60,9 @@ The importer validates against the enum labels returned by the database catalog.
 - Jurisdiction counts use the anonymous reference list, including rows with zero documents. Each regime has its own totals. The Euro area follows the EU in navigation but its documents stay separate. Below three documents the page displays a coverage warning. Status counts are descriptive and never infer a framework position.
 - The former separate updates list is omitted to avoid duplicating recent publications. Timeline remains linked. There is no tracker-added date in the public projection.
 - Daily news is optional and excluded from policy totals. INOREADER_FEED_URL is server-only. Use an HTTPS JSON Feed output URL on www.inoreader.com or inoreader.com with no redirects. Render only dated items with external HTTP(S) article URLs and titles. Source is identified by the original host. Cache the ten most recent distinct articles for 30 minutes. Missing, invalid or failed feeds yield no section.
+
+### Publication precision
+
+- Keep precision on each primary citation. Never infer a publication day from an announcement, file timestamp, deadline or storage anchor. Render month and year periods verbatim in lists, citations, summaries and timelines. Order the original ISO strings, with a coarser period after dated entries in that period when descending.
+- 0013 was applied as version 20261222011348. The four legacy draft dates were cleared before the migration and restored with month precision. Its public detail projection suppresses normalized anchor dates. No public table access was added.
+- The 0007 RPC inserts dates without a precision parameter. The separate 0014 proposal carries precision through catalog, import, and source editing under the same identity and MFA checks. It runs inside a rolled-back test transaction only. Keep partial import confirmation disabled until the server advertises support.

@@ -73,8 +73,20 @@ export default async function Admin({
                   before saving.
                 </p>
               )}
-              {!selected && <RecordForm table={t} options={options} />}
-              {rows
+              {t === "sources" && !options.publication_date_precision && (
+                <p>
+                  Source editing requires migration 0014 to protect partial
+                  dates.
+                </p>
+              )}
+              {!selected &&
+                (t !== "sources" || options.publication_date_precision) && (
+                  <RecordForm table={t} options={options} />
+                )}
+              {(t === "sources" && !options.publication_date_precision
+                ? []
+                : rows
+              )
                 .slice(0, 50)
                 .map(({ record_id, live, revision, ...data }) => (
                   <details
