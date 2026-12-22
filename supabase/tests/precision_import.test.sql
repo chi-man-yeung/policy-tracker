@@ -1,4 +1,5 @@
--- Disposable fixture. Run immediately after the local 0014 proposal.
+-- Disposable fixtures after 0014.
+begin;
 insert into auth.users(id) values ('00000000-0000-0000-0000-000000000088');
 insert into public.user_roles values ('00000000-0000-0000-0000-000000000088','editor');
 set local session authorization authenticator;
@@ -21,3 +22,4 @@ do $$ declare c jsonb; batch jsonb; rows_in jsonb; result jsonb; begin
 end $$;
 reset session authorization;
 reset role;
+rollback;

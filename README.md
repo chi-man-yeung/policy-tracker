@@ -56,7 +56,7 @@ from the value. Conflicting precision and date values block confirmation.
 Effective and access dates still require full days.
 
 Migration 0013 exposes partial periods through the anonymous detail RPC and
-leaves the exact date null for legacy readers. Importing partial dates and
-editing sources with this client require the separately reviewed 0014 RPC
-proposal. Until that is installed partial dates are blocked in preview and
-the source form is withheld. Do not use older source editors for partial dates.
+leaves the exact date null for legacy readers. Migration 0014 adds precision
+to the existing import and source editor functions. This client blocks partial
+imports and source editing when the server lacks that capability. Avoid older
+source editors for partial dates.
