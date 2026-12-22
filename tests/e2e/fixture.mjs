@@ -91,7 +91,9 @@ createServer(async (req, res) => {
                           {
                             title: "[SAMPLE] Reporting appendix",
                             url: "https://example.invalid/appendix",
-                            published_on: "2025-01-02",
+                            published_on: null,
+                            publication_date_precision: "month",
+                            publication_period: "2025-01",
                           },
                         ]
                       : [],

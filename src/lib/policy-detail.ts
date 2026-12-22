@@ -11,7 +11,13 @@ type Detail = {
     title: string;
     summary: string | null;
   }[];
-  sources: { title: string | null; url: string; published_on: string | null }[];
+  sources: {
+    title: string | null;
+    url: string;
+    published_on: string | null;
+    publication_period?: string | null;
+    publication_date_precision?: string;
+  }[];
 };
 
 async function readDetail(slug: string) {

@@ -1373,6 +1373,7 @@ export type Database = {
           jurisdiction_id: number | null
           language: string
           policy_id: number | null
+          publication_date_precision: string
           published_on: string | null
           publisher: string | null
           storage_path: string | null
@@ -1390,6 +1391,7 @@ export type Database = {
           jurisdiction_id?: number | null
           language?: string
           policy_id?: number | null
+          publication_date_precision?: string
           published_on?: string | null
           publisher?: string | null
           storage_path?: string | null
@@ -1406,6 +1408,7 @@ export type Database = {
           jurisdiction_id?: number | null
           language?: string
           policy_id?: number | null
+          publication_date_precision?: string
           published_on?: string | null
           publisher?: string | null
           storage_path?: string | null

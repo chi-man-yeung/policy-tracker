@@ -4,7 +4,7 @@ export const fields = {
   developments:
     "policy_id jurisdiction_id authority_id type title summary why_it_matters occurred_on significance new_status",
   sources:
-    "policy_id development_id jurisdiction_id url title publisher document_type language published_on accessed_on archive_url is_primary",
+    "policy_id development_id jurisdiction_id url title publisher document_type language published_on publication_date_precision accessed_on archive_url is_primary",
   jurisdictions:
     "code name kind region subregion parent_id lng lat show_marker",
   jurisdiction_profiles:
@@ -15,7 +15,7 @@ export const fields = {
 export type Table = keyof typeof fields;
 export const tables = Object.keys(fields) as Table[];
 export const columns =
-  "jurisdiction central_bank authority_if_different title_original title_english document_type topics publication_date effective_date status summary_2_to_3_sentences key_requirements_or_findings source_url document_url language relevance verification_notes accessed_date record_action known_id_or_source_id tracker_record_type parent_or_related_document supersedes_or_superseded_by confidence review_status".split(
+  "jurisdiction central_bank authority_if_different title_original title_english document_type topics publication_date effective_date status summary_2_to_3_sentences key_requirements_or_findings source_url document_url language relevance verification_notes accessed_date record_action known_id_or_source_id tracker_record_type parent_or_related_document supersedes_or_superseded_by confidence review_status publication_date_precision".split(
     " ",
   );
 export function urlKey(s: string) {
@@ -38,4 +38,26 @@ export function date(s: string) {
     Number.isFinite(Date.parse(s)) &&
     new Date(s).toISOString().startsWith(s)
   );
+}
+
+export function publicationInput(value: string, precision = "") {
+  const inferred = !value
+    ? "unknown"
+    : date(value)
+      ? "day"
+      : /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(value)
+        ? "month"
+        : /^(?!0000)\d{4}$/.test(value)
+          ? "year"
+          : null;
+  if (!inferred || (precision && precision !== inferred)) return null;
+  return {
+    precision: inferred,
+    stored:
+      inferred === "month"
+        ? value + "-01"
+        : inferred === "year"
+          ? value + "-01-01"
+          : value || null,
+  };
 }

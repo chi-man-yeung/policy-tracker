@@ -4,7 +4,14 @@ import { updateTag, revalidatePath } from "next/cache";
 import { env } from "node:process";
 import { auth, access, identity } from "./auth";
 import { inspect, read } from "./importer";
-import { fields, tables, urlKey, date, type Table } from "./model";
+import {
+  fields,
+  tables,
+  urlKey,
+  date,
+  publicationInput,
+  type Table,
+} from "./model";
 export async function session(_: string, f: FormData) {
   const jar = await cookies();
   const op = f.get("op");
@@ -122,6 +129,18 @@ export async function change(_: string, f: FormData) {
       if (op !== "save") return desk<string>(op, payload);
       const pk = t === "jurisdiction_profiles" ? "jurisdiction_id" : "id";
       const data = JSON.parse(String(f.get("data")));
+      if (
+        t === "sources" &&
+        ("published_on" in data || "publication_date_precision" in data)
+      ) {
+        const parsed = publicationInput(
+          data.published_on ?? "",
+          data.publication_date_precision ?? "",
+        );
+        if (!parsed) throw Error();
+        data.published_on = parsed.stored;
+        data.publication_date_precision = parsed.precision;
+      }
       const keys = fields[t]
         .split(" ")
         .filter((k) => Object.hasOwn(data, k) && !(id && k === pk));

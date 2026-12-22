@@ -1,4 +1,4 @@
-import { exactDay } from "./format";
+import { exactDay, partialPeriod } from "./format";
 import type { Policy } from "./catalog";
 import type { DocumentRecord } from "./public-records";
 
@@ -20,7 +20,7 @@ export function policyEvents(records: DocumentRecord[]) {
       kind: PolicyEvent["kind"],
       title = p.title!,
     ) {
-      if (exactDay(date))
+      if (exactDay(date) || (kind === "Publication" && partialPeriod(date)))
         events.push({
           series: "policy",
           date,
@@ -144,7 +144,8 @@ export function attentionRows(
     .filter((r) =>
       group === "consultation"
         ? r.status === "in_consultation"
-        : exactDay(r.published) && r.published <= today,
+        : (exactDay(r.published) || partialPeriod(r.published)) &&
+          r.published <= today,
     )
     .sort(
       (a, b) =>

@@ -5,6 +5,7 @@ import { catalog, label, dateLabel } from "@/lib/catalog";
 import { detail, citation } from "@/lib/policy-detail";
 import { Crumbs } from "../../brief";
 import { relatedDocuments } from "@/lib/document-index";
+import { publicationValue } from "@/lib/format";
 import { publicationDate } from "@/lib/public-records";
 import { placeUrl, regimeNames } from "@/lib/places";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export default async function PolicyPage({
   if (data === null) notFound();
   const sources = data?.sources.flatMap((s) => {
     const href = citation(s.url);
-    return href ? [{ ...s, href }] : [];
+    return href ? [{ ...s, href, published_on: publicationValue(s) }] : [];
   });
   const related = relatedDocuments(p, rows);
   const code = p.jurisdiction_code!;

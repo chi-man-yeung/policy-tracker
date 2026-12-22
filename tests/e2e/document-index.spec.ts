@@ -114,6 +114,7 @@ test("attention uses only status and recorded days, never announcement or import
   expect(attentionRows(records, "consultation", "2025-12-31")).toEqual([open]);
   expect(attentionRows(records, "recent", "2025-12-31")).toEqual([
     later,
+    partial,
     record,
   ]);
   expect(attentionRows(records, "effective", "2025-12-31")).toEqual([record]);
