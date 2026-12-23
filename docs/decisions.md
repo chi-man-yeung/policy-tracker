@@ -108,3 +108,9 @@ Supabase project `aepuljaucjizxtsqkuyn` recorded `0016_master_v4` as version `20
 ### Hosted application of 0017
 
 Supabase project `aepuljaucjizxtsqkuyn` recorded `0017_fast_master_enrich` as version `20261223175543`. The reviewed file SHA-256 is `0e4c8da6253fdcfbe1753b6fdecd5194926ae17fd1d63dde3a399e65d9858a63`. The private enrichment function now builds its lookup maps once per call. Its privilege checks and the anonymous REST checks passed. The policy counts remained 340 total, 329 published and 11 drafts, and regenerated public types matched the repository byte for byte. See the [handoff](master-v4-handoff.md) for verification details.
+
+## Policy reader and jurisdiction comparison
+
+- Format the workbook's seven inline UAE requirements fields as a definition list. Display the separately labelled onshore PTSR context below the list. For other requirements, use top-level semicolons or sentence boundaries in longer prose. Preserve source links and editorial text.
+- Standardize primary-source URLs for display deduplication. Preserve the original navigable URL and distinct webpage and download citations.
+- Redirect the legacy individual-policy comparison route to Jurisdictions. The jurisdiction matrix uses anonymous published assessments, document metadata and policy feature values. Document counts use exact jurisdiction codes and exclude superseded records by default. The matrix keeps published feature values tied to their source policies and dates.

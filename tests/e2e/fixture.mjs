@@ -41,6 +41,49 @@ createServer(async (req, res) => {
       ),
     );
   }
+  if (
+    ["/rest/v1/feature_definitions", "/rest/v1/policy_features"].includes(
+      url.pathname,
+    ) &&
+    req.headers.apikey === "sb_publishable_local_test" &&
+    !req.headers.cookie
+  ) {
+    res.setHeader("content-type", "application/json");
+    if (url.pathname.endsWith("/feature_definitions")) {
+      return res.end(
+        JSON.stringify([
+          {
+            id: 1,
+            name: "[SAMPLE] Local entity required",
+            group_name: "Issuance",
+            value_type: "bool",
+          },
+          {
+            id: 2,
+            name: "[SAMPLE] Minimum reserve ratio",
+            group_name: "Reserves",
+            value_type: "text",
+          },
+        ]),
+      );
+    }
+    const ids = (url.searchParams.get("policy_id") ?? "").match(/\d+/g) ?? [];
+    return res.end(
+      JSON.stringify(
+        ids.includes("1015")
+          ? [
+              {
+                policy_id: 1015,
+                feature_id: 1,
+                value_bool: false,
+                as_of: "2026-01-01",
+                source_url: "https://example.invalid/feature",
+              },
+            ]
+          : [],
+      ),
+    );
+  }
   if (process.env.PT_LOCAL === "1") {
     if (
       [
@@ -150,6 +193,9 @@ createServer(async (req, res) => {
       policies.map((p) => [p.jurisdiction_code, p.jurisdiction_name]),
     );
     names.set("EA", "Euro area");
+    names.set("HK", "Hong Kong SAR");
+    names.set("SG", "Singapore");
+    names.set("US", "United States");
     names.set("TH", "Thailand");
     names.set("ID", "Indonesia");
     names.set("BR", "Brazil");
@@ -189,7 +235,7 @@ createServer(async (req, res) => {
   const directory = params
     .get("select")
     ?.startsWith(
-      "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on,",
+      "id,slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on,",
     );
   if (
     url.pathname !== "/rest/v1/policy_overview" ||
@@ -208,7 +254,7 @@ createServer(async (req, res) => {
     res.writeHead(403);
     return res.end(JSON.stringify({ message: "fixture-private-detail" }));
   }
-  const mockRows = policies.map((p) => {
+  const mockRows = policies.map((p, index) => {
     const d = mockDetail(p.slug);
     const citations = d.sources.filter((s) =>
       /^https?:\/\/[^@/\s]+(?:\/|$)/.test(s.url),
@@ -219,6 +265,7 @@ createServer(async (req, res) => {
     const original =
       citations.find((s) => /\.pdf\b/i.test(s.url)) ?? citations[0];
     return {
+      id: 1000 + index,
       ...p,
       summary: d.summary,
       key_provisions: d.key_provisions,

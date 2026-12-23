@@ -26,8 +26,8 @@ export default function Library({
 }) {
   const [filters, set] = useState(initial);
   const [limit, show] = useState(20);
-  const [historical, setHistorical] = useState(false);
-  const [market, setMarket] = useState(false);
+  const historical = filters.history === "1";
+  const market = filters.market === "1";
   function update(next: Filters) {
     set(next);
     show(20);
@@ -47,16 +47,26 @@ export default function Library({
     .map((key) => {
       const values = new Map<string, string>();
       for (const row of records) {
-        if (key === "topic") {
-          for (const topic of row.topics) values.set(topic, label(topic));
-        } else if (key === "jurisdiction")
-          values.set(
-            row.jurisdiction,
-            regimeNames[row.jurisdiction] ?? row.place,
-          );
-        else {
-          const value = row[key];
-          if (value) values.set(value, key === "status" ? label(value) : value);
+        if (key === "jurisdiction") {
+          const code =
+            filters.exact === "1" ? row.jurisdictionCode : row.jurisdiction;
+          if (code)
+            values.set(
+              code,
+              regimeNames[code] ?? (code === "EA" ? "Euro area" : row.place),
+            );
+        } else {
+          const value = key === "topic" ? row.topics : row[key];
+          for (const item of Array.isArray(value)
+            ? value
+            : value
+              ? [value]
+              : []) {
+            values.set(
+              item,
+              key === "authority" || key === "year" ? item : label(item),
+            );
+          }
         }
       }
       return { key, values };
@@ -64,7 +74,9 @@ export default function Library({
   const eligible = records.filter(
     (row) =>
       (historical || row.status !== "superseded") &&
-      (market || row.sourceTier !== "market_intelligence"),
+      (market ||
+        filters.source_tier === "market_intelligence" ||
+        row.source_tier !== "market_intelligence"),
   );
   const matches = eligible.filter((row) => matchesDocument(row, filters));
   const seen = new Set<string>();
@@ -95,6 +107,9 @@ export default function Library({
                 onChange={(e) => update({ ...filters, [key]: e.target.value })}
               >
                 <option value="">All</option>
+                {filters[key] && !values.has(filters[key]) && (
+                  <option value={filters[key]}>{label(filters[key])}</option>
+                )}
                 {[...values]
                   .sort((a, b) =>
                     key === "year"
@@ -116,22 +131,20 @@ export default function Library({
           <input
             type="checkbox"
             checked={historical}
-            onChange={(e) => {
-              setHistorical(e.target.checked);
-              show(20);
-            }}
+            onChange={(e) =>
+              update({ ...filters, history: e.target.checked ? "1" : "" })
+            }
           />{" "}
           Show historical / superseded
         </label>
-        {records.some((row) => row.sourceTier === "market_intelligence") && (
+        {records.some((row) => row.source_tier === "market_intelligence") && (
           <label>
             <input
               type="checkbox"
               checked={market}
-              onChange={(e) => {
-                setMarket(e.target.checked);
-                show(20);
-              }}
+              onChange={(e) =>
+                update({ ...filters, market: e.target.checked ? "1" : "" })
+              }
             />{" "}
             Include market intelligence
           </label>

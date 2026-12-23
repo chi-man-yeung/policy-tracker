@@ -200,8 +200,6 @@ test.describe("disposable editorial database", () => {
     const detailHtml = await (await request.get(path!)).text();
     expect(detailHtml).toContain(title);
     expect(detailHtml).toContain('href="https://example.invalid/' + key + '"');
-    const matrix = "/compare?a=sample-0&b=" + path!.split("/").pop();
-    expect(await (await request.get(matrix)).text()).toContain(title);
     const documents = async () =>
       await (await request.get("/documents")).text();
     expect(await documents()).toContain("https://example.invalid/" + key);
@@ -220,7 +218,6 @@ test.describe("disposable editorial database", () => {
     expect(await home()).not.toContain(title);
     expect(await directory()).not.toContain(title);
     expect((await request.get(path!)).status()).toBe(404);
-    expect(await (await request.get(matrix)).text()).not.toContain(title);
     expect(await documents()).not.toContain("https://example.invalid/" + key);
     const edited = page
       .locator("section > details")

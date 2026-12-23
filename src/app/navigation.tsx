@@ -21,12 +21,11 @@ export function Glass() {
 }
 export function Navigation() {
   const path = usePathname();
-  const current =
-    path.startsWith("/policies") || path === "/compare"
-      ? "/documents"
-      : path === "/map"
-        ? "/jurisdictions"
-        : "/" + path.split("/")[1];
+  const current = path.startsWith("/policies")
+    ? "/documents"
+    : path === "/map"
+      ? "/jurisdictions"
+      : "/" + path.split("/")[1];
   return (
     <header className="mast">
       <div className="wrap">

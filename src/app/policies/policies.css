@@ -45,14 +45,18 @@
   font-weight: 400;
   margin-top: 0.3rem;
 }
+.directory input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  margin: 0 0.35rem 0 0;
+}
 .directory select {
   appearance: auto;
 }
 .directory .search-field {
   grid-column: span 2;
 }
-.directory button,
-.directory .action {
+.directory button {
   background: var(--accent);
   padding: 0.65rem 1rem;
   color: white;
@@ -61,8 +65,7 @@
   text-align: center;
   font-weight: 600;
 }
-.directory button:hover,
-.directory .action:hover {
+.directory button:hover {
   background: var(--ink);
 }
 .directory form a {
@@ -142,54 +145,4 @@
 }
 .directory section li:last-child {
   border: 0;
-}
-.matrix {
-  overflow-x: auto;
-}
-.matrix table {
-  width: 100%;
-  text-align: left;
-}
-.matrix td,
-.matrix th {
-  min-width: 14rem;
-  vertical-align: top;
-  padding: 1rem;
-  border-bottom: 1px solid var(--line);
-}
-.matrix th:first-child {
-  position: sticky;
-  left: 0;
-  min-width: 8rem;
-  width: 20%;
-  background: #f1f6f7;
-}
-.matrix thead th {
-  font-family: var(--serif), serif;
-  font-weight: 550;
-  font-size: 1.4rem;
-}
-.scroll-tip {
-  font-size: 1rem;
-  padding: 0.75rem 0;
-}
-@media (min-width: 1030px) {
-  .scroll-tip {
-    display: none;
-  }
-}
-@media (max-width: 600px) {
-  .matrix th,
-  .matrix td {
-    padding: 0.65rem;
-    font-size: 1rem;
-    min-width: 12rem;
-  }
-}
-.matrix {
-  scroll-padding-left: max(20%, 8rem);
-}
-
-.matrix thead a:focus-visible {
-  outline-offset: 1px;
 }

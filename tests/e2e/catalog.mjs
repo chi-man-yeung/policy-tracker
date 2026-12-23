@@ -128,3 +128,56 @@ for (const [i, [code, name, authority, title, summary]] of [
     ],
   });
 }
+
+Object.assign(
+  policies.find((p) => p.slug === "uae-3"),
+  {
+    summary_ai: "[SAMPLE] Summary of the token disclosure review.",
+    ai_summary_source: "fallback_metadata",
+    key_points: ["[SAMPLE] First finding.", "[SAMPLE] Second finding."],
+    scope_tags: ["defi", "stablecoins"],
+    nature: "primary_framework",
+    primary_topic: "disclosure",
+    source_tier: "official_regulator",
+    reference_currency: "single_fiat",
+    issuer_incorporation_req: "local_entity_required",
+  },
+);
+Object.assign(regimeDetails.get("uae-3"), {
+  key_provisions:
+    "[SAMPLE] Territorial regime: DIFC. Reference currency: Single fiat. Regulated activity: Disclosure. Issuer incorporation: Not stated. Cross-regime recognition/non-objection: Not stated. Prohibitions: Not stated. Substantive requirements/findings: Example findings. Separate current onshore interface under PTSR: Example onshore context.",
+  sources: [
+    {
+      title: "[SAMPLE] Token disclosure review",
+      url: "https://example.invalid/news/token-disclosure",
+      published_on: "2025-06-10",
+    },
+    {
+      title: "[SAMPLE] Token disclosure review",
+      url: "https://files.example.invalid/net_file_store/Token_disclosure%20review.pdf",
+      published_on: "2025-06-10",
+    },
+    {
+      title: "[SAMPLE] Duplicate",
+      url: "https://EXAMPLE.invalid/news/token-disclosure/?utm_source=test#copy",
+      published_on: "2025-06-10",
+    },
+  ],
+});
+Object.assign(
+  policies.find((p) => p.slug === "uae-2"),
+  {
+    consultation_closes_on: new Date(Date.now() + 45 * 86400000)
+      .toISOString()
+      .slice(0, 10),
+  },
+);
+
+policies.push({
+  ...policies.find((p) => p.slug === "uae-3"),
+  slug: "uae-history",
+  title: "[SAMPLE] Historical disclosure review",
+  status: "superseded",
+  superseded_reason: "replaced",
+  supersedes_text: "[SAMPLE] Replaced by the current review.",
+});

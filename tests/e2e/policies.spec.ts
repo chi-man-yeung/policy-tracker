@@ -35,9 +35,7 @@ test("search, filter, order and page through published metadata", async ({
   await page.getByText("Reset").click();
   await expect(page.locator("li h2")).toHaveCount(10);
 });
-test("details, citations, keyboard comparison and missing records", async ({
-  page,
-}) => {
+test("details, citations and missing records", async ({ page }) => {
   await page.goto("/policies");
   await page.getByText("[SAMPLE] Access review").click();
   await expect(page.getByText(/Eligibility/)).toBeVisible();
@@ -51,32 +49,60 @@ test("details, citations, keyboard comparison and missing records", async ({
     "https://example.invalid/document",
   );
   await capture(page, "detail");
-  await page.getByText("Compare this policy").click();
-  await page.getByLabel("Policy 2").selectOption("sample-1");
-  await page.getByLabel("Policy 3").selectOption("sample-2");
-  await page.getByRole("button", { name: "Compare" }).click();
-  await expect(page.getByRole("columnheader")).toHaveCount(4);
-  await expect(
-    page.getByRole("rowheader", { name: "Lead authority" }),
-  ).toBeVisible();
-  await capture(page, "compare");
-  const region = page.getByRole("region", { name: "Policy comparison" });
-  await region.focus();
-  await expect(region).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  if (test.info().project.name === "mobile")
-    await expect
-      .poll(() => region.evaluate((e) => e.scrollLeft))
-      .toBeGreaterThan(0);
-  await page.getByRole("link", { name: "[SAMPLE] Backing review" }).click();
+  await expect(page.getByText("Compare this policy")).toHaveCount(0);
+  await page.goto("/policies/sample-1");
   await expect(page.getByText("No published developments.")).toBeVisible();
   await expect(
     page.getByText("No public source links available."),
   ).toBeVisible();
-  await page.goto("/compare?a=sample-1&b=sample-1");
-  await expect(page.getByRole("table")).toHaveCount(0);
   expect((await page.goto("/policies/missing"))?.status()).toBe(404);
   await page.goto("http://127.0.0.1:3121/policies");
   await expect(page.locator("main [role=alert]")).toBeVisible();
   expect(await page.content()).not.toContain("fixture-private-detail");
+});
+
+test("UAE reader separates provenance, bullets, requirements and primary sources", async ({
+  page,
+}) => {
+  await page.goto("/policies/uae-3");
+  const summary = page
+    .locator("section")
+    .filter({
+      has: page.getByRole("heading", { name: "Summary", exact: true }),
+    });
+  const badge = summary.getByText("Metadata fallback", { exact: true });
+  const prose = summary.getByText(
+    "[SAMPLE] Summary of the token disclosure review.",
+  );
+  await expect(badge).toBeVisible();
+  const badgeBox = (await badge.boundingBox())!;
+  const proseBox = (await prose.boundingBox())!;
+  expect(proseBox.y).toBeGreaterThan(badgeBox.y + badgeBox.height);
+  await expect(prose).toHaveCSS("max-width", /^\d+(\.\d+)?px$/);
+  await expect(summary.locator("ul")).toHaveCSS("list-style-type", "disc");
+  for (const item of await summary.getByRole("listitem").all()) {
+    await expect(item).toHaveCSS("display", "list-item");
+    await expect(item).toHaveCSS("border-top-width", "0px");
+    await expect(item).toHaveCSS("border-bottom-width", "0px");
+  }
+  await expect(page.locator("dl.reader-requirements dt")).toHaveCount(7);
+  await expect(page.locator("dl.reader-requirements")).not.toContainText(
+    "PTSR",
+  );
+  await expect(page.locator("aside").filter({ hasText: "PTSR" })).toContainText(
+    "Example onshore context.",
+  );
+  const sources = page.locator(".sources");
+  await expect(sources.getByRole("link")).toHaveCount(2);
+  await expect(sources.getByText("News / release")).toBeVisible();
+  await expect(sources.getByText("PDF", { exact: true })).toBeVisible();
+  await expect(
+    sources.getByText("files.example.invalid · Token disclosure review.pdf"),
+  ).toBeVisible();
+  for (const link of await sources.getByRole("link").all()) {
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await expect(page.locator('a[href^="/compare"]')).toHaveCount(0);
+  await capture(page, "uae-policy");
 });

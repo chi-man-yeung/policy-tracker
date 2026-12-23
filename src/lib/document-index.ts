@@ -1,6 +1,7 @@
 import { displayCode, displayName, regimes } from "./places";
 export { jurisdictionGroup, regimes } from "./places";
 import { exactDay, partialPeriod } from "./format";
+import { documentFacets, facetValues, matchesFacet } from "./document-facets";
 import type { Policy } from "./catalog";
 import type { DocumentRecord } from "./public-records";
 
@@ -54,9 +55,13 @@ export const filterKeys = [
   "status",
   "year",
   "authority",
+  ...documentFacets,
 ] as const;
 export type Filters = Partial<
-  Record<(typeof filterKeys)[number] | "q", string>
+  Record<
+    (typeof filterKeys)[number] | "q" | "history" | "exact" | "market",
+    string
+  >
 >;
 
 function normalized(value: string) {
@@ -80,6 +85,8 @@ export function indexDocument(p: DocumentRecord) {
   return {
     title: title!,
     slug: slug!,
+    ...facetValues(p),
+    jurisdictionCode: jurisdiction_code,
     jurisdiction: displayCode(jurisdiction_code!),
     place: displayName(jurisdiction_code!, jurisdiction_name!),
     authority: lead_authority,
@@ -88,7 +95,6 @@ export function indexDocument(p: DocumentRecord) {
     published,
     effective: p.effective_on,
     closes: p.consultation_closes_on,
-    sourceTier: p.source_tier,
     year: published?.slice(0, 4),
     type: instrument_type,
     text: normalized(
@@ -118,9 +124,14 @@ export function matchesDocument(row: IndexedDocument, filters: Filters) {
     !filterKeys.every(
       (key) =>
         !filters[key] ||
-        (key === "topic"
-          ? row.topics.includes(filters[key])
-          : row[key] === filters[key]),
+        matchesFacet(
+          key === "topic"
+            ? row.topics
+            : key === "jurisdiction" && filters.exact === "1"
+              ? row.jurisdictionCode
+              : row[key],
+          filters[key],
+        ),
     )
   )
     return false;

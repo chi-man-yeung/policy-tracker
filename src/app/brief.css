@@ -265,6 +265,10 @@ article section {
   align-items: flex-end;
   margin: 1rem 0;
 }
+.filters .controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
 .controls label {
   min-width: 0;
   flex: 1;
