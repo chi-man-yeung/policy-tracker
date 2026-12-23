@@ -21,6 +21,70 @@ test("protected desk", async ({ page }, info) => {
 });
 test.describe("disposable editorial database", () => {
   test.skip(process.env.PT_LOCAL !== "1");
+  test("failed preview keeps the mapping open and shows a safe alert", async ({
+    page,
+  }, info) => {
+    await login(page, 2);
+    const imports = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Import policy documents" }),
+    });
+    const mode = imports.getByLabel("Import mode");
+    await mode.selectOption("enrich");
+    await imports.getByLabel("Research file").setInputFiles({
+      name: "preview-timeout.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        "doc_id,jurisdiction,title_original,alternate_title,source_url,scope_tags,topics,primary_topic\n" +
+          "fixture-preview-timeout,Fixture jurisdiction,[SAMPLE] Policy,[SAMPLE] Mapped policy,https://example.invalid/preview,stablecoins,licensing,licensing\n",
+      ),
+    });
+    await imports.getByLabel("Optional classification JSON").setInputFiles({
+      name: "empty.json",
+      mimeType: "application/json",
+      buffer: Buffer.alloc(0),
+    });
+    await imports.getByRole("button", { name: "Read columns" }).click();
+    const preview = imports.getByRole("button", { name: "Validate and preview" });
+    const aliases = imports.locator('textarea[name="aliases"]');
+    const title = imports.getByRole("combobox", {
+      name: "title_original",
+      exact: true,
+    });
+    const alert = imports.getByRole("alert");
+    await title.selectOption("alternate_title");
+    await aliases.fill("{");
+    await preview.click();
+    await expect(alert).toHaveText(/Invalid value mapping JSON/);
+    await expect(aliases).toHaveValue("{");
+
+    const mapping = '{"jurisdiction:Fixture jurisdiction":"EU"}';
+    await aliases.fill(mapping);
+    const englishTitle = imports.getByRole("combobox", {
+      name: "title_english",
+      exact: true,
+    });
+    await englishTitle.selectOption("alternate_title");
+    await preview.click();
+    await expect(alert).toHaveText("Map each source column to only one field.");
+    await englishTitle.selectOption("");
+
+    await imports.getByText("Column mapping", { exact: true }).click();
+    await expect(title).toBeHidden();
+    await preview.click();
+    await expect(alert).toBeVisible();
+    await expect(alert).toHaveText(/The database request timed out/);
+    await expect(title).toBeVisible();
+    await expect(title).toHaveValue("alternate_title");
+    await expect(aliases).toHaveValue(mapping);
+    await expect(mode).toHaveValue("enrich");
+    await expect(preview).toBeVisible();
+    await expect(imports.getByRole("button", { name: "Read columns" })).toHaveCount(0);
+    await expect(page.getByText("Internal database detail")).toHaveCount(0);
+    await alert.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: "test-results/import-alert-" + info.project.name + ".png",
+    });
+  });
   test("role and MFA gates", async ({ page }, info) => {
     await login(page, 1);
     await expect(page.getByText("Editorial access unavailable.")).toBeVisible();

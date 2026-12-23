@@ -2,8 +2,8 @@
 import { cookies } from "next/headers";
 import { updateTag, revalidatePath } from "next/cache";
 import { env } from "node:process";
-import { auth, access, identity } from "./auth";
-import { inspect, read, mergeClassifier } from "./importer";
+import { auth, access, identity, DeskHttpError, type Desk } from "./auth";
+import { inspect, read, mergeClassifier, ColumnMappingError } from "./importer";
 import {
   fields,
   tables,
@@ -183,40 +183,112 @@ export async function change(_: string, f: FormData) {
     return "Change refused. Check access, fields, publication state and linked records.";
   }
 }
+const importErrors = {
+  access: "Import access was denied. Sign in and verify your authenticator.",
+  workbook: "Unable to read the research file. Check the file limits and remove formulas.",
+  classifier: "Unable to read the classification JSON. Check that it matches the research file by doc_id.",
+  mapping: "Invalid column mapping. Check the selected columns.",
+  aliases: "Invalid value mapping JSON. Enter an object with text values.",
+  catalog: "Unable to load or use the import catalog. Try again.",
+  enrich: "Unable to check existing policies. Run a fresh preview and try again.",
+  import: "Unable to confirm the draft import. Run a fresh preview and try again.",
+};
+
+function importMapping(value: FormDataEntryValue | null): Record<string, string> {
+  const parsed: unknown = JSON.parse(String(value ?? "{}"));
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    Array.isArray(parsed) ||
+    Object.values(parsed).some((entry) => typeof entry !== "string")
+  )
+    throw Error("Invalid mapping");
+  return parsed as Record<string, string>;
+}
+
 export async function upload(f: FormData): Promise<{
-  headers?: string[];
+  headers: string[];
   error?: string;
   proof?: string;
   count?: number;
-  outcomes?: Awaited<ReturnType<typeof inspect>>["outcomes"];
+  outcomes?: {
+    line: number;
+    title: string;
+    status?: string;
+    jurisdiction: string | null;
+    errors: string[];
+    warnings: string[];
+    details: Record<string, string>;
+  }[];
 }> {
+  let headers: string[] = [];
+  let stage: keyof typeof importErrors = "access";
   try {
     return await access(async (desk) => {
+      stage = "workbook";
       const workbook = await read(f.get("file") as File);
-      const overlay = f.get("classifier");
-      const file =
-        overlay instanceof File && overlay.size
-          ? await mergeClassifier(workbook, overlay)
-          : workbook;
-      if (!f.has("map")) return { headers: file.headers };
+      headers = workbook.headers;
+      stage = "classifier";
+      const file = await mergeClassifier(workbook, f.get("classifier"));
+      headers = file.headers;
+      if (!f.has("map")) return { headers };
+      stage = "mapping";
+      const map = importMapping(f.get("map"));
+      stage = "aliases";
+      const aliases = importMapping(f.get("aliases"));
+      const request: Desk = (op, payload) => {
+        if (op === "catalog" || op === "enrich" || op === "import") stage = op;
+        return desk(op, payload);
+      };
+      const mode = f.get("mode") === "enrich" ? "enrich" : "draft";
+      stage = "mapping";
       const result = await inspect(
-        desk,
+        request,
         file,
-        JSON.parse(String(f.get("map"))),
-        JSON.parse(String(f.get("aliases"))),
+        map,
+        aliases,
         String(f.get("proof") || ""),
-        f.get("mode") === "enrich" ? "enrich" : "draft",
+        mode,
       );
       if (result.count) {
         updateTag("public-policies");
         revalidatePath("/admin");
       }
-      return { headers: file.headers, ...result };
+      const outcomes = result.outcomes.map(
+        ({ line, title, status, errors, warnings, raw, r, jurisdiction }) => ({
+          line,
+          title,
+          status,
+          jurisdiction,
+          errors,
+          warnings,
+          details:
+            mode === "enrich"
+              ? Object.fromEntries(
+                  ["doc_id", "scope_tags", "nature", "summary_ai", "key_points"]
+                    .filter((field) => raw[field])
+                    .map((field) => [field, raw[field]]),
+                )
+              : {
+                  document_type: r.document_type,
+                  source_url: r.source_url,
+                  publication_date: r.publication_date,
+                  publication_date_precision: r.publication_date_precision,
+                },
+        }),
+      );
+      return { headers, proof: result.proof, count: result.count, outcomes };
     });
-  } catch {
+  } catch (cause) {
+    const http = cause instanceof DeskHttpError ? cause : undefined;
+    console.error("Import failed", { stage, status: http?.status ?? null });
     return {
-      error:
-        "File, mapping or access invalid. Check limits and remove formulas.",
+      headers,
+      error: http?.timedOut
+        ? "The database request timed out. Run a fresh preview and try again."
+        : cause instanceof ColumnMappingError
+          ? cause.message
+          : importErrors[stage],
     };
   }
 }

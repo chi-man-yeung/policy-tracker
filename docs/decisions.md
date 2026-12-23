@@ -104,3 +104,7 @@ The local proposal retains MFA in the editorial desk. Automatic approval review 
 ### Hosted application of 0016
 
 Supabase project `aepuljaucjizxtsqkuyn` recorded `0016_master_v4` as version `20261223164906`. Both the reviewed file and recorded SQL have SHA-256 `0dc75a3fdeb365b0b356a4ed78d4b885facefc9c23c0640d8eedcccef48992ee`. The anonymous view and private-column checks passed, and batch 1259 remained at 329 published records and 11 drafts. The public types were regenerated from the applied schema. See the [handoff](master-v4-handoff.md) for verification details.
+
+### Hosted application of 0017
+
+Supabase project `aepuljaucjizxtsqkuyn` recorded `0017_fast_master_enrich` as version `20261223175543`. The reviewed file SHA-256 is `0e4c8da6253fdcfbe1753b6fdecd5194926ae17fd1d63dde3a399e65d9858a63`. The private enrichment function now builds its lookup maps once per call. Its privilege checks and the anonymous REST checks passed. The policy counts remained 340 total, 329 published and 11 drafts, and regenerated public types matched the repository byte for byte. See the [handoff](master-v4-handoff.md) for verification details.

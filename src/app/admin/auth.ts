@@ -14,7 +14,7 @@ export async function auth(path: string, body?: object, token?: string) {
     cache: "no-store",
     redirect: "error",
   });
-  if (!res.ok) throw Error("Authentication failed");
+  if (!res.ok) throw new DeskHttpError(res.status);
   return res.json();
 }
 export async function identity() {
@@ -49,6 +49,15 @@ export async function identity() {
 
 // No SQL credentials, actor overrides or caller-supplied claims cross this boundary.
 export type Desk = <T>(op: string, payload?: object) => Promise<T>;
+export class DeskHttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly timedOut = false,
+  ) {
+    super("Editorial request failed");
+  }
+}
+
 export async function access<T>(
   fn: (desk: Desk, admin: boolean) => Promise<T>,
   mfa = true,
@@ -78,7 +87,13 @@ export async function access<T>(
         payload,
       }),
     });
-    if (!response.ok) throw Error("Editorial request denied");
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new DeskHttpError(
+        response.status,
+        body?.code === "57014" || response.status === 504,
+      );
+    }
     return response.json();
   };
   if (!mfa) {
