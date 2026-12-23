@@ -74,3 +74,20 @@ Keep framework assessments separate from policy statuses. A research snapshot or
 ## Master-file restructure in progress
 
 The requested master file is the authority for framework classifications, comparison metrics, document nature, granular topics and consultation closing dates. No new values have been inferred. The frontend comparison controls are a scaffold with empty cells until the supplied file's actual format and publication workflow are implemented. Removing the application monitoring endpoint keeps the feature unscheduled. Taiwan deletion and deployment remain incomplete pending the master file and dependency-safe execution.
+
+
+## Internal team tracker direction · December 2026
+
+This section supersedes conflicting earlier design and workflow decisions. Earlier sections remain as a record of the decisions made at the time. The app remains Next.js 16 and Supabase with the existing migrations 0001–0015, RLS, security-invoker public views and server-only secrets.
+
+- Retain the approved site name, neutral editorial tone, tabular numerals and the navy `#142B3D`, teal `#006B68`, slate `#485D6B` and line `#D6E0E4` palette. KPI summary bars, bordered cards, interactive Recharts charts and sortable comparison tables are approved design patterns. Routine UI components do not need a separate design-approval pause.
+- Work through requested tasks on a feature branch, make routine field and UI choices without unnecessary pauses, and run lint, typecheck, build and relevant tests. Use Docker PostgreSQL/PostgREST suites for changes to migrations, RLS or auth RPCs. Targeted Playwright checks suffice for frontend, chart and UI work. Report hosted and deployment steps that require approval.
+- Future migrations should favor maintainable schemas. Editors and admins may edit published policies in place with authenticated, MFA- and role-checked operations and audit logging. Retire the hardcoded batch 1259 and 293-row gates after the enriched dataset is imported.
+- Installing Recharts with a React 19-compatible matching `react-is` is approved for the monthly stablecoin dashboard. Connecting the existing stablecoin latest and monthly views, reports, charts, FX rates, feature definitions and policy features is approved, subject to the actual grants and RLS design.
+- The visual restructure was deployed after the earlier master-file checkpoint. Taiwan's jurisdiction, two authorities and framework assessment were removed, with audit history retained. Comparison cells and the enriched master-file import remain outstanding.
+
+### Grant audit before migration 0016
+
+At the hosted 0015 state, anonymous and authenticated roles can select `stablecoin_latest` and `stablecoin_monthly`, which both use `security_invoker=true`, and selected columns from their base tables. Neither role has any SELECT grant on `analysis_reports`, `charts`, `fx_rates`, `feature_definitions` or `policy_features`. The public-read policies on several of those tables still call `tracker_private.is_editor()`, which anon cannot execute. A later migration must make those policies and any column grants consistent, preserve publication boundaries and test anon and authenticated access. The existing monthly view aggregates daily points and does not include directly imported monthly points. This audit does not authorize or apply migration SQL.
+
+The existing GitHub Actions workflow still starts Docker-backed database suites on every push and pull request. Aligning that workflow with the new proportional testing rule is a separate implementation task; this rules-and-audit change does not alter CI.
