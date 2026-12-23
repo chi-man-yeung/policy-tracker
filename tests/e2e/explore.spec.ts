@@ -19,7 +19,7 @@ async function capture(page: Page, name: string) {
 }
 test("jurisdiction map, comparison controls, and draft exclusion", async ({
   page,
-}) => {
+}, info) => {
   await page.goto("/jurisdictions");
   await expect(
     page.getByRole("heading", { name: "Jurisdictions", exact: true }),
@@ -45,10 +45,31 @@ test("jurisdiction map, comparison controls, and draft exclusion", async ({
   const hk = page.locator('.atlas a[href$="/HK"]').last();
   await hk.focus();
   await expect(page.locator("aside")).toContainText("Framework in effect");
-  await expect(page.locator("aside")).not.toContainText(
-    "[SAMPLE] Framework summary",
+  await expect(page.locator("aside")).toContainText(
+    "[SAMPLE] Framework summary for HK",
+  );
+  await expect(page.locator(".framework-summary p")).toHaveCount(2);
+  await expect(page.locator(".framework-facts")).toContainText(
+    "[SAMPLE] Authority",
+  );
+  await expect(page.locator(".framework-facts")).toContainText(
+    "[SAMPLE] Rules",
+  );
+  await expect(page.locator(".framework-facts")).toContainText(
+    "[SAMPLE] Latest update",
   );
   await capture(page, "map-selected");
+  if (info.project.name === "mobile") {
+    await page.locator('.atlas a[href$="/US"]').first().tap();
+    await expect(page.locator("aside")).toContainText(
+      "[SAMPLE] Framework summary for US",
+    );
+    await expect(page.locator("aside a")).toHaveAttribute(
+      "href",
+      "/jurisdictions/US",
+    );
+    await capture(page, "map-tap");
+  }
   await page.goto("/map");
   await expect(page).toHaveURL(/\/jurisdictions$/);
 });

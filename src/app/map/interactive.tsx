@@ -32,7 +32,24 @@ const baseline: Record<string, Assessment["status"]> = {
   ID: "developing",
   BR: "active",
 };
-type Marker = Pick<Assessment, "code" | "status">;
+type Marker = Pick<Assessment, "code" | "status"> &
+  Partial<
+    Pick<
+      Assessment,
+      "summary" | "instruments" | "regulator" | "effective" | "development"
+    >
+  >;
+
+function paragraphs(text: string) {
+  const sentences = Array.from(
+    new Intl.Segmenter("en", { granularity: "sentence" }).segment(text),
+    (item) => item.segment.trim(),
+  ).filter(Boolean);
+  const groups: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2)
+    groups.push(sentences.slice(i, i + 2).join(" "));
+  return groups;
+}
 const points: Record<string, [number, number]> = {
   HK: [882.51, 203.04],
   SG: [851.46, 265.95],
@@ -86,6 +103,15 @@ export function Interactive({
                   aria-label={names[row.code] ?? row.code}
                   onMouseEnter={() => show(row)}
                   onFocus={() => show(row)}
+                  onClick={(event) => {
+                    if (
+                      event.detail > 0 &&
+                      window.matchMedia("(pointer: coarse)").matches
+                    ) {
+                      event.preventDefault();
+                      show(row);
+                    }
+                  }}
                 >
                   <path className={"status-" + row.status} d={path} />
                 </a>
@@ -100,6 +126,15 @@ export function Interactive({
                   aria-label={names[r.code] ?? r.code}
                   onMouseEnter={() => show(r)}
                   onFocus={() => show(r)}
+                  onClick={(event) => {
+                    if (
+                      event.detail > 0 &&
+                      window.matchMedia("(pointer: coarse)").matches
+                    ) {
+                      event.preventDefault();
+                      show(r);
+                    }
+                  }}
                 >
                   <circle
                     className={"status-" + r.status}
@@ -115,12 +150,53 @@ export function Interactive({
           {selected ? (
             <>
               <h2>{names[selected.code] ?? selected.code}</h2>
-              <strong>{definitions[selected.status][0]}</strong>
-              <a href={placeUrl(selected.code)}>View jurisdiction →</a>
+              <span className="framework-status">
+                {definitions[selected.status][0]}
+              </span>
+              {selected.summary ? (
+                <div className="framework-summary">
+                  <h3>Framework overview</h3>
+                  {paragraphs(selected.summary).map((part, index) => (
+                    <p key={index}>{part}</p>
+                  ))}
+                </div>
+              ) : (
+                <p>No published framework summary available.</p>
+              )}
+              {(
+                [
+                  ["Instruments", selected.instruments],
+                  ["Regulator", selected.regulator],
+                  ["Effective date or stage", selected.effective],
+                  ["Latest development", selected.development],
+                ] as const
+              ).some(([, value]) => value?.trim()) && (
+                <dl className="framework-facts">
+                  {(
+                    [
+                      ["Instruments", selected.instruments],
+                      ["Regulator", selected.regulator],
+                      ["Effective date or stage", selected.effective],
+                      ["Latest development", selected.development],
+                    ] as const
+                  )
+                    .filter(([, value]) => value?.trim())
+                    .map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+              )}
+              <a className="framework-link" href={placeUrl(selected.code)}>
+                View jurisdiction →
+              </a>
             </>
           ) : (
             <p>
-              Hover or focus a covered jurisdiction to see its framework status.
+              Hover or focus a covered jurisdiction to see its framework
+              summary.
             </p>
           )}
         </aside>
