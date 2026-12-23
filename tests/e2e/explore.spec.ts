@@ -37,24 +37,30 @@ test("published profiles, search and draft exclusion", async ({ page }) => {
   await page.goto("http://127.0.0.1:3121/jurisdictions");
   await expect(page.locator("main [role=alert]")).toBeVisible();
 });
-test("map links, markers and keyboard list", async ({ page }) => {
-  test.skip(process.env.PT_LOCAL !== "1");
+test("map summary, legend and keyboard table", async ({ page }, info) => {
   await page.goto("/map");
-  await expect(page.getByRole("status")).toContainText("5 of 5");
-  await expect(page.locator(".atlas a")).toHaveCount(5);
-  await expect(page.locator(".atlas a[href$='/HK'] g")).toHaveAttribute(
-    "transform",
-    /^translate\(882\.51 203\.04/,
+  await expect(page.getByRole("heading", { name: "Map legend" })).toBeVisible();
+  await expect(page.locator(".framework-legend strong")).toHaveCount(6);
+  await expect(page.locator("#framework-table")).toContainText("Euro area");
+  await expect(page.locator("#framework-table")).toContainText(
+    "Abu Dhabi Global Market",
   );
-  await capture(page, "map");
-  const link = page.locator(".atlas a[href$='/US']");
-  await link.focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/jurisdictions\/US$/);
-  await page.goto("/map");
-  await page.getByText("Skip to the list").click();
-  await page.keyboard.press("Tab");
-  await expect(page.locator("#coverage a").first()).toBeFocused();
+  const hk = page.locator('.atlas a[href$="/HK"]').last();
+  await hk.focus();
+  await expect(page.locator("aside")).toContainText(
+    "[SAMPLE] Framework summary for HK",
+  );
+  await capture(page, "map-selected");
+  if (info.project.name === "mobile") {
+    const us = page.locator('.atlas a[href$="/US"]').first();
+    await us.tap();
+    await expect(page.locator("aside")).toContainText(
+      "[SAMPLE] Framework summary for US",
+    );
+    await expect(page).toHaveURL(/\/map$/);
+  }
+  await page.getByText("Skip to the table").click();
+  await expect(page).toHaveURL(/#framework-table$/);
 });
 test("documentation deduplicates URLs, rejects unsafe links and filters", async ({
   page,

@@ -87,7 +87,7 @@ from jsonb_to_recordset($baseline$
       "effective": "2015; guidance 2022-06-08",
       "regulator": "DFS",
       "development": "Proposed Part 202 GENIUS alignment 2026-06-09",
-      "summary": "BitLicense (23 NYCRR Part 200, since 2015) + limited-purpose trust charters; DFS 8 Jun 2022 guidance: USD-backed stablecoins fully reserve-backed, segregated, par redemption within 2 business days, monthly attestations. Proposed 23 NYCRR Part 202 (9 Jun 2026) would codify/align with GENIUS for federal state-regime certification, intended 18 Jan 2027; final adoption not confirmed Dec 2026. No separate DeFi statute.",
+      "summary": "BitLicense (23 NYCRR Part 200, since 2015) + limited-purpose trust charters; DFS 8 Jun 2022 guidance: USD-backed stablecoins fully reserve-backed, segregated, par redemption within 2 business days, monthly attestations. Proposed 23 NYCRR Part 202 (9 Jun 2026) would codify/align with GENIUS for federal state-regime certification, intended 18 Jan 2027; published in the State Register 22 Jul 2026, with comments closed 21 Sep 2026; final adoption not confirmed Dec 2026. No separate DeFi statute.",
       "sources": [
         "https://www.dfs.ny.gov/industry_guidance/industry_letters/il20220608_issuance_stablecoins",
         "https://www.dfs.ny.gov/reports_and_publications/press_releases/pr20260609"
@@ -103,7 +103,7 @@ from jsonb_to_recordset($baseline$
       "effective": "Not enacted",
       "regulator": "FINMA",
       "development": "Consultation closed 2026-02-06; dispatch not identified",
-      "summary": "No dedicated stablecoin act in force; issuance assessed under banking/financial-services/AML law + FINMA Guidance 06/2024 (26 Jul 2024), redemption claims may be deposits, bank-guarantee model. Proposed Financial Institutions Act amendment creates payment instrument institutions (sole issuers of Swiss single-currency stable crypto payment instruments) and crypto-institutions; consultation 22 Oct 2025–6 Feb 2026, dispatch to Parliament not identified in sources reviewed (flag).",
+      "summary": "No dedicated stablecoin act in force; issuance assessed under banking/financial-services/AML law + FINMA Guidance 06/2024 (26 Jul 2024), redemption claims may be deposits, bank-guarantee model. Proposed Financial Institutions Act amendment creates payment instrument institutions (sole issuers of Swiss single-currency stable crypto payment instruments) and crypto-institutions; consultation 22 Oct 2025–6 Feb 2026, dispatch not yet published (checked Dec 2026).",
       "sources": [
         "https://www.finma.ch/en/news/2024/07/20240726-m-am-06-24-stablecoins",
         "https://www.sif.admin.ch/dam/it/sd-web/dUviLBIEgTjT/Faktenblatt%20Stablecoins%20EN.pdf",
@@ -151,8 +151,8 @@ from jsonb_to_recordset($baseline$
       "instruments": "VAUPA (user protection); govt Digital Asset bill",
       "effective": "VAUPA 2024-07-19; bill not enacted",
       "regulator": "FSC/FSS/BOK",
-      "development": "Govt bill announced 2026-11-24, hearing 2026-12-03",
-      "summary": "No operative won-stablecoin issuer licence. VAUPA effective 19 Jul 2024 (user protection, no issuer licence); AML registration under Specified Financial Transaction Information Act. Government bill \"Act on Innovation in the Digital Asset Industry and User Protection\" announced 24 Nov 2026, not enacted: FSC authorisation, KRW 5bn capital, bank-majority consortia initially (fintech may be largest single shareholder), token issuance-plan approval, 1:1 segregated reserves, monthly disclosure, par redemption, no yield, significant-token designation at KRW 1tn, foreign issuers need Korean branch + registration. If enacted, in force 1 year after promulgation. DeFi: non-intermediated smart-contract transactions excluded, controlled arrangements in scope. Official English FSC URL not retrieved — verify before publication.",
+      "development": "FSC Virtual Asset Committee press release 24 Nov 2026. Bill introduction and hearing dates remain unverified.",
+      "summary": "No operative won-stablecoin issuer licence. VAUPA effective 19 Jul 2024 (user protection, no issuer licence); AML registration under Specified Financial Transaction Information Act. Government bill \"Act on Innovation in the Digital Asset Industry and User Protection\" announced 24 Nov 2026, not enacted: FSC authorisation, KRW 5bn capital, bank-majority consortia initially (fintech may be largest single shareholder), token issuance-plan approval, 1:1 segregated reserves, monthly disclosure, par redemption, no yield, significant-token designation at KRW 1tn, foreign issuers need Korean branch + registration. If enacted, in force 1 year after promulgation. DeFi: non-intermediated smart-contract transactions excluded, controlled arrangements in scope.",
       "sources": [
         "https://www.bkl.co.kr/newsLetter/itemUrl.do?itemNo=6880",
         "https://www.lawtimes.co.kr/news/articleView.html?idxno=230553",
@@ -232,7 +232,7 @@ from jsonb_to_recordset($baseline$
       "effective": "2018-05-14",
       "regulator": "SEC, BOT",
       "development": "SEC stablecoin transfer consultation Nov 2026; BOT THB-stablecoin hearing Oct-Nov 2026",
-      "summary": "Digital-asset businesses licensed under Emergency Decree 2018 (SEC/Ministry of Finance); crypto payment facilitation prohibited since 1 Apr 2022. Late 2026 parallel consultations: SEC stablecoin transfer controls (consultation 12 Nov 2026, THB 5m daily caps proposed) and BOT THB-stablecoin issuer/wallet principles (hearing 19 Oct–17 Nov 2026, 100% bank-deposit backing proposed; BOT official URL not retrieved, flag). Neither in force.",
+      "summary": "Digital-asset businesses licensed under Emergency Decree 2018 (SEC/Ministry of Finance); crypto payment facilitation prohibited since 1 Apr 2022. Late 2026 parallel consultations: SEC stablecoin transfer controls (consultation 12 Nov 2026, THB 5m daily caps proposed) and BOT THB-stablecoin issuer/wallet principles (hearing 19 Oct–17 Nov 2026, 100% bank-deposit backing proposed; BOT official URL not retrieved, flag). Neither in force. Further details of the BOT proposal are corroborated by secondary sources only and await the official text.",
       "sources": [
         "https://www.sec.or.th/EN/Pages/News_Detail.aspx?Lang=EN&NewsNo=253&NewsYear=2026&SECID=13562"
       ]
@@ -262,7 +262,7 @@ from jsonb_to_recordset($baseline$
       "effective": "OJK supervision 2025-01-10",
       "regulator": "OJK, BI",
       "development": "Roadmap 2026-12-11; rupiah-stablecoin rules targeted Q1 2027",
-      "summary": "OJK supervises crypto as digital financial assets since 10 Jan 2025 (P2SK Law, POJK 27/2024 as amended 23/2025); stablecoins tradable, not legal tender/payment. Rupiah-stablecoin issuer rules pending, targeted Q1 2027 per OJK roadmap reporting 11 Dec 2026. Law No.4/2026 stablecoin category secondary-only, flag.",
+      "summary": "OJK supervises crypto as digital financial assets since 10 Jan 2025 (P2SK Law, POJK 27/2024 as amended 23/2025); stablecoins tradable, not legal tender/payment. Rupiah-stablecoin issuer rules pending, targeted Q1 2027 per OJK roadmap reporting 11 Dec 2026. Law No.4/2026 stablecoin category secondary-only, flag. Reporting describes transaction use subject to exchange recommendation and OJK approval, with direct payment barred; official law text remains unverified.",
       "sources": [
         "https://ojk.go.id/en/berita-dan-kegiatan/siaran-pers/Pages/Bappebti-Transfers-Regulation-and-Supervision-Duties-on-Digital-Financial-Assets-Crypto-Assets-and-Derivatives-to-OJK-BI.aspx"
       ]
@@ -277,7 +277,7 @@ from jsonb_to_recordset($baseline$
       "effective": "SEC rules 2025-07-05",
       "regulator": "BSP, SEC",
       "development": "BSP listing memo M-2026-023 Jun 2026",
-      "summary": "BSP VASP licensing (Circular 1108, 2021) + SEC CASP rules MC 04/05-2025 effective 5 Jul 2025. No stablecoin issuer licensing/reserve/redemption statute. BSP listing memo M-2026-023 (reported signed 5 Jun 2026) tightens token listing incl. pegged-token reserve review, bans privacy-coin listing. VASP moratorium since 2022 reported extended, instrument not verified.",
+      "summary": "BSP VASP licensing (Circular 1108, 2021) + SEC CASP rules MC 04/05-2025 effective 5 Jul 2025. No stablecoin issuer licensing/reserve/redemption statute. BSP listing memo M-2026-023 (reported signed 5 Jun 2026) tightens token listing incl. pegged-token reserve review, bans privacy-coin listing. BSP Memorandum M-2025-031 continued the moratorium on new VASP licences from 1 Sep 2025, subject to reassessment.",
       "sources": [
         "https://www.bsp.gov.ph/Regulations/Issuances/2026/M-2026-023.pdf"
       ]
@@ -292,7 +292,7 @@ from jsonb_to_recordset($baseline$
       "effective": "Law 2026-01-01; pilot 2025-09-09",
       "regulator": "MoF, SBV",
       "development": "No pilot licence announced as of late 2026 checks",
-      "summary": "Digital Technology Industry Law effective 1 Jan 2026; Resolution 05/2025 five-year crypto pilot effective 9 Sep 2025: max 5 licensed providers, VND settlement, new domestic crypto must be backed by real assets other than securities/fiat and offered only to foreigners — effectively barring domestic fiat stablecoin issuance; crypto not for payment. No pilot licence announced in checks to late 2026 (time-sensitive flag).",
+      "summary": "Digital Technology Industry Law effective 1 Jan 2026; Resolution 05/2025 five-year crypto pilot effective 9 Sep 2025: max 5 licensed providers, VND settlement, new domestic crypto must be backed by real assets other than securities/fiat and offered only to foreigners — effectively barring domestic fiat stablecoin issuance; crypto not for payment. No pilot licence announced as of checks on 9–21 Dec 2026. Circular 165/2026 took effect 18 Dec 2026; the licensing completion window runs to May 2027.",
       "sources": [
         "https://en.baochinhphu.vn/print/law-on-digital-technology-industry-approved-111250614143640329.htm"
       ]
@@ -368,7 +368,7 @@ from jsonb_to_recordset($baseline$
       "effective": "Digital Assets Framework Act 8 Apr 2027 (ASIC roadmap says 9 Apr); payment stablecoin reforms remain draft.",
       "regulator": "ASIC, Treasury/APRA proposed",
       "development": "ASIC CP 392 Oct 2026",
-      "summary": "Digital Assets Framework Act 2026: digital asset/tokenised custody platforms need AFSL, commences Apr 2027 (8 vs 9 Apr source discrepancy, verify), licence applications by 7 Oct 2027. Payment stablecoins as tokenised stored-value facilities still in payments-licensing draft reform, not law. ASIC INFO 225: stablecoins may already be financial products.",
+      "summary": "Digital Assets Framework Act 2026: digital asset/tokenised custody platforms need AFSL, commences 8 Apr 2027 under the Act (ASIC roadmap says 9 Apr), licence applications by 7 Oct 2027. Payment stablecoins as tokenised stored-value facilities still in payments-licensing draft reform, not law. ASIC INFO 225: stablecoins may already be financial products.",
       "sources": [
         "https://www.asic.gov.au/regulatory-resources/find-a-document/consultations/cp-392-digital-asset-law-reform-implementation-proposed-standards-and-guidance",
         "https://treasury.gov.au/policy-topics/banking-and-finance/payments-licensing-reforms",
@@ -385,7 +385,7 @@ from jsonb_to_recordset($baseline$
       "effective": "Resolutions 2026-02-02",
       "regulator": "BCB, CVM",
       "development": "Incumbent filing deadline 2026-10-30",
-      "summary": "Law 14,478/2022 + BCB Resolutions 519–521 in force 2 Feb 2026: VASP authorisation, governance/segregation, stablecoin/crypto in FX regime. No standalone issuer reserve/redemption statute identified; dedicated bill PL 4,308/2024 reported open. Official BCB resolution texts not retrieved, flag.",
+      "summary": "Law 14,478/2022 + BCB Resolutions 519–521 in force 2 Feb 2026: VASP authorisation, governance/segregation, stablecoin/crypto in FX regime. No standalone issuer reserve/redemption statute identified; dedicated bill PL 4,308/2024 reported open. Official BCB resolution texts not retrieved, flag. Reporting parts of Resolution 521 commenced 4 May 2026, according to secondary sources.",
       "sources": [
         "https://www.bcb.gov.br/content/financialstability/Brazilian_Prudential_Financial_Regulation_Docs/ResolutionBCB277.pdf"
       ]
@@ -415,7 +415,7 @@ from jsonb_to_recordset($baseline$
       "effective": "CBN regs 2026-11-05",
       "regulator": "SEC, CBN",
       "development": "Class 1/2 stablecoin licensing; algorithmic banned",
-      "summary": "SEC regulates security virtual assets under ISA 2025; CBN Non-Security Virtual Assets Regulations effective 5 Nov 2026: Class 1 naira / Class 2 foreign-currency stablecoins, Nigerian licensed issuers, full reserves + buffer (secondary), no yield, algorithmic banned. Transition deadlines into 2027. Capital figures secondary-only, flag.",
+      "summary": "SEC regulates security virtual assets under ISA 2025. CBN Non-Security Virtual Assets Regulations effective 5 Nov 2026 require Class 1 naira issuer capital of ₦10bn, Class 2 foreign-currency issuer capital of ₦15bn and other VASP capital of ₦1bn. Reserves are at least 100% plus a 2% buffer, with Class 1 holding at least 20% of reserves as a non-interest-bearing CBN deposit. Redemption is at par by the next business day with no standard fee. Algorithmic stablecoins are banned.",
       "sources": [
         "https://www.cbn.gov.ng/Out/2026/CCD/REGULATIONS%20FOR%20THE%20OPERATIONS%20OF%20NON-SECURITY%20VIRTUAL%20ASSETS%20IN%20NIGERIA.pdf"
       ]

@@ -63,7 +63,12 @@ export function Interactive({
                   aria-label={names[row.code] ?? row.code}
                   onMouseEnter={() => setSelected(row)}
                   onFocus={() => setSelected(row)}
-                  onTouchStart={() => setSelected(row)}
+                  onClick={(e) => {
+                    if (window.matchMedia("(pointer: coarse)").matches) {
+                      e.preventDefault();
+                      setSelected(row);
+                    }
+                  }}
                 >
                   <path className={"status-" + row.status} d={path} />
                 </a>
@@ -80,7 +85,12 @@ export function Interactive({
                   aria-label={names[r.code] ?? r.code}
                   onMouseEnter={() => setSelected(r)}
                   onFocus={() => setSelected(r)}
-                  onTouchStart={() => setSelected(r)}
+                  onClick={(e) => {
+                    if (window.matchMedia("(pointer: coarse)").matches) {
+                      e.preventDefault();
+                      setSelected(r);
+                    }
+                  }}
                 >
                   <circle
                     className={"status-" + r.status}

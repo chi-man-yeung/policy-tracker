@@ -5,6 +5,31 @@ let reads = 0;
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname === "/ready") return res.end("ready");
+  if (url.pathname === "/rest/v1/rpc/framework_map") {
+    res.setHeader("content-type", "application/json");
+    if (process.argv.includes("--error")) {
+      res.writeHead(503);
+      return res.end("{}");
+    }
+    return res.end(
+      JSON.stringify(
+        ["HK", "US", "EU", "AE", "AE-ADGM", "AE-DIFC", "AE-DUB"].map(
+          (code, id) => ({
+            code,
+            id,
+            status: id === 1 ? "adopted" : "active",
+            summary: "[SAMPLE] Framework summary for " + code,
+            instruments: "[SAMPLE] Rules",
+            regulator: "[SAMPLE] Authority",
+            effective: "[SAMPLE] 2026",
+            development: "[SAMPLE] Latest update",
+            sources: ["https://example.invalid/source"],
+            verified_on: "2026-01-01",
+          }),
+        ),
+      ),
+    );
+  }
   if (process.env.PT_LOCAL === "1") {
     if (
       [

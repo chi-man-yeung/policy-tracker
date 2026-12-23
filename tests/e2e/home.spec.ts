@@ -9,7 +9,11 @@ test("published policies and coverage", async ({ page }, info) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Policy oversight",
   );
-  await expect(page.getByText("Jurisdiction status overview")).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: /Framework status and jurisdiction overview/,
+    }),
+  ).toBeVisible();
   const mark = page.locator("header .brand img");
   await expect(mark).toHaveAttribute("src", "/horizon.svg");
   await expect(mark).toHaveAttribute("alt", "");
