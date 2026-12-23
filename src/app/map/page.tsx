@@ -1,130 +1,110 @@
-import { Crumbs } from "../brief";
-import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
-import { profiles, profileLink, countLabel } from "@/lib/profiles";
-import { label } from "@/lib/catalog";
-import land from "./land.json";
+import { Crumbs } from "../brief";
+import { Coverage, ScopeNote } from "../status-summary";
+import { siteMetadata } from "@/lib/site";
+import { assessments } from "@/lib/framework-read";
+import { jurisdictions } from "@/lib/catalog";
+import { documents } from "@/lib/public-records";
+import { definitions } from "@/lib/frameworks";
+import { placeOrder, placeUrl, regimeNames } from "@/lib/places";
+import { Interactive } from "./interactive";
 import "../policies/policies.css";
 import "./map.css";
 export const dynamic = "force-dynamic";
 export const metadata = siteMetadata("World map");
-// Natural Earth 1:110m, equirectangular projection at three units per degree.
 export default async function WorldMap() {
-  const rows = await profiles();
-  const regions = Object.entries(land);
-  const links = rows?.map((p) => ({
-    p,
-    path: regions
-      .filter(([id]) => p.map_ids?.includes(id))
-      .map(([, path]) => path)
-      .join(""),
-    point:
-      p.show_marker &&
-      p.lat != null &&
-      p.lng != null &&
-      Math.abs(p.lat) <= 90 &&
-      Math.abs(p.lng) <= 180
-        ? { x: (180 + p.lng) * 3, y: (90 - p.lat) * 3 }
-        : null,
-  }));
-  const mapped = links?.filter((x) => x.path || x.point) ?? [];
-  const used = new Set(rows?.flatMap((p) => p.map_ids ?? []));
+  const [rows, refs, docs] = await Promise.all([
+    assessments(),
+    jurisdictions(),
+    documents(),
+  ]);
+  const names = Object.fromEntries(
+    (refs ?? []).map((r) => [r.code, regimeNames[r.code] ?? r.name]),
+  );
   return (
-    <main id="content" className="wrap directory">
+    <main id="content" className="wrap brief">
       <Crumbs
         links={[["/jurisdictions", "Jurisdictions"]]}
         current="World map"
       />
-      <h1>World map</h1>
-      {!links ? (
-        <p role="alert">Map coverage is temporarily unavailable.</p>
+      <h1>Framework status</h1>
+      <p>
+        Assessments are reviewed against their cited sources.{" "}
+        <a href="#framework-table">Skip to the table</a>
+      </p>
+      {!rows ? (
+        <p role="alert">Framework assessments are temporarily unavailable.</p>
       ) : (
         <>
-          <p>
-            Select a highlighted area or marker to read its profile.{" "}
-            <a href="#coverage">Skip to the list</a>
-          </p>
-          <div className="atlas">
-            <svg
-              viewBox="0 0 1080 540"
-              role="group"
-              aria-label="Published jurisdiction profiles"
-            >
-              <g aria-hidden="true" className="graticule">
-                {[90, 180, 270, 360, 450].map((y) => (
-                  <path d={"M0 " + y + "h1080"} key={y} />
-                ))}
-                {Array.from({ length: 11 }, (_, i) => (
-                  <path key={i} d={"M" + (i + 1) * 90 + " 0v540"} />
-                ))}
-              </g>
-              <g aria-hidden="true" className="context">
-                {regions
-                  .filter(([id]) => !used.has(id))
-                  .map(([id, d]) => (
-                    <path d={d} key={id} />
-                  ))}
-              </g>
-              {mapped
-                .sort((a, b) => Number(!!a.point) - Number(!!b.point))
-                .map(({ p, path, point }) => (
-                  <a
-                    key={p.code}
-                    href={profileLink(p)}
-                    aria-label={p.name!}
-                    tabIndex={0}
-                  >
-                    <title>
-                      {[
-                        p.name,
-                        label(p.stance),
-                        countLabel(p.policy_count),
-                      ].join(" · ")}
-                    </title>
-                    {path && <path d={path} />}
-                    {point && (
-                      <g
-                        transform={"translate(" + point.x + " " + point.y + ")"}
-                      >
-                        <circle r="14" fill="transparent" stroke="none" />
-                        <circle r="7" stroke="white" strokeWidth="2" />
-                        <text x="10" y="5">
-                          {p.code}
-                        </text>
-                      </g>
-                    )}
-                  </a>
-                ))}
-            </svg>
-          </div>
-          <div className="result-line">
-            <p role="status">
-              {mapped.length} of {links.length} profiles mapped
-            </p>
-            <p className="legend">Published coverage</p>
-          </div>
-          <section id="coverage" tabIndex={-1}>
-            <h2>Jurisdictions</h2>
-            {!links.length ? (
-              <p>No published profiles yet.</p>
-            ) : (
-              <ul>
-                {links.map(({ p, path, point }) => (
-                  <li key={p.code}>
-                    <h3>
-                      <Link href={profileLink(p)}>{p.name}</Link>
-                    </h3>
-                    <span>{label(p.stance)}</span>
-                    <span>
-                      {!path && !point ? "List only · " : ""}
-                      {countLabel(p.policy_count)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <Interactive rows={rows} names={names} />
+          <section id="framework-table">
+            <h2>Jurisdictions and regimes</h2>
+            <table className="framework-table">
+              <thead>
+                <tr>
+                  <th>Jurisdiction</th>
+                  <th>Status and instruments</th>
+                  <th>Summary and evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(refs ?? [])
+                  .slice()
+                  .sort(placeOrder)
+                  .map(({ code, name }) => {
+                    const r = rows.find((x) => x.code === code);
+                    return (
+                      <tr key={code}>
+                        <th scope="row">
+                          <Link href={placeUrl(code)}>
+                            {regimeNames[code] ?? name}
+                          </Link>
+                        </th>
+                        <td>
+                          {r ? (
+                            <>
+                              {definitions[r.status][0]}
+                              <p>{r.instruments}</p>
+                              <p>{r.regulator}</p>
+                              <p>{r.effective}</p>
+                            </>
+                          ) : (
+                            "No verified assessment"
+                          )}
+                        </td>
+                        <td>
+                          {r ? (
+                            <>
+                              <p>{r.summary}</p>
+                              <p>{r.development}</p>
+                              <p>Verified {r.verified_on}</p>
+                              {r.sources.map((s) => (
+                                <p key={s}>
+                                  <a href={s} rel="noreferrer">
+                                    Primary source
+                                  </a>
+                                </p>
+                              ))}
+                            </>
+                          ) : (
+                            "Coverage is limited."
+                          )}
+                          <ScopeNote code={code} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
           </section>
         </>
+      )}
+      {docs && (
+        <Coverage
+          rows={docs.records}
+          refs={refs ?? []}
+          today={new Date().toISOString().slice(0, 10)}
+        />
       )}
     </main>
   );

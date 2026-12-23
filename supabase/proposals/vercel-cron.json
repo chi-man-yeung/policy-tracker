@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/framework-check", "schedule": "0 1 * * 1" }
+  ]
+}

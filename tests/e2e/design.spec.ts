@@ -18,6 +18,7 @@ test("quiet navigation, published excerpts, filters and chronology", async ({
   }
   await page.goto("/");
   await shot("home");
+  await page.goto("/map");
   await page
     .locator(".coverage")
     .getByRole("link", { name: /United Arab Emirates/ })

@@ -663,3 +663,28 @@ article li h3 {
     flex-basis: auto;
   }
 }
+.attention {
+  gap: 0;
+}
+.attention > div {
+  padding-inline: 1.25rem;
+}
+.attention > div:first-child {
+  padding-left: 0;
+}
+.attention > div + div {
+  border-left: 1px solid var(--line);
+}
+.brief .news {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  .attention > div {
+    padding: 0 0 1.5rem;
+  }
+  .attention > div + div {
+    border-left: 0;
+  }
+}

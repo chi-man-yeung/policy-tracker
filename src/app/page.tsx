@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { subtitle } from "@/lib/site";
 import { documents } from "@/lib/public-records";
-import { jurisdictions } from "@/lib/catalog";
 import { DailyNews } from "./daily-news";
-import { AttentionLists, Coverage } from "./status-summary";
+import { AttentionLists } from "./status-summary";
 import { Suspense } from "react";
 
 import { Warning } from "./brief";
 import { Glass } from "./navigation";
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const [result, refs] = await Promise.all([documents(), jurisdictions()]);
+  const result = await documents();
   const rows = result?.records ?? [];
 
   const today = new Date().toISOString().slice(0, 10);
@@ -41,10 +40,11 @@ export default async function Home() {
           <Warning incomplete={result.incomplete} />
           {!rows.length && <p>No policies have been published yet.</p>}
           <AttentionLists rows={rows} today={today} />
-          {!refs && (
-            <p role="alert">Jurisdictions without documents may be missing.</p>
-          )}
-          <Coverage rows={rows} today={today} refs={refs ?? []} />
+          <p>
+            <Link href="/map">
+              Framework status and jurisdiction overview →
+            </Link>
+          </p>
           <Suspense fallback={null}>
             <DailyNews />
           </Suspense>

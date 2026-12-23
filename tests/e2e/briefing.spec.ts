@@ -56,9 +56,7 @@ test("briefing links, limited coverage and jurisdiction search", async ({
   await expect(page.locator(".attention>div").last().locator("li")).toHaveCount(
     5,
   );
-  await expect(
-    page.locator(".coverage tr").filter({ hasText: "Euro area" }),
-  ).toContainText("None recorded");
+  await expect(page.locator(".coverage")).toHaveCount(0);
   await page
     .getByText("View all future effective dates", { exact: false })
     .click();
