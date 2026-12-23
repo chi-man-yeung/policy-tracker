@@ -79,11 +79,18 @@ export function validateMasterRow(row) {
       row.consultation_closing_date)
   )
     errors.push("market_intelligence");
+  const missingPublicationPeriod =
+    !row.publication_date &&
+    ["month", "year"].includes(row.publication_date_precision);
+  if (missingPublicationPeriod)
+    warnings.push(
+      "Publication date is blank. The supplied precision is retained only in provenance.",
+    );
   if (
     row.application_date &&
     /^\d{4}-\d\d-\d\d$/.test(row.publication_date) &&
     row.application_date < row.publication_date
   )
     warnings.push("application precedes publication");
-  return { errors, warnings, nonUaeAed };
+  return { errors, warnings, nonUaeAed, missingPublicationPeriod };
 }

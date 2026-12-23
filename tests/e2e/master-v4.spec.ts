@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { inspect } from "../../src/app/admin/importer";
 import contract from "../../src/lib/policy-contract.json";
 import { validateMasterRow } from "../../src/lib/master-v4.mjs";
 import { currentDocument } from "../../src/lib/document-index";
@@ -20,6 +21,18 @@ test("the workbook contract validates axes, dates and market report rules", () =
     errors: [],
     warnings: ["application precedes publication"],
     nonUaeAed: false,
+    missingPublicationPeriod: false,
+  });
+  expect(
+    validateMasterRow({
+      ...row,
+      publication_date: "",
+      publication_date_precision: "month",
+    }),
+  ).toMatchObject({
+    errors: [],
+    missingPublicationPeriod: true,
+    warnings: [expect.stringContaining("blank")],
   });
   expect(
     validateMasterRow({
@@ -47,4 +60,49 @@ test("public current-document counts exclude history and market reports", () => 
       source_tier: "market_intelligence",
     }),
   ).toBe(false);
+});
+
+test("master import keeps a blank period unknown and preserves the workbook marker", async () => {
+  const scope = contract.enums.scope_tags[0];
+  const topic = contract.enums.topics[0];
+  const cells = {
+    doc_id: "fixture-2",
+    jurisdiction: "JP",
+    title_original: "[SAMPLE] Month unknown",
+    source_url: "https://example.invalid/period",
+    document_type: "report",
+    status: "informational",
+    scope_tags: scope,
+    topics: topic,
+    primary_topic: topic,
+    publication_date: "",
+    publication_date_precision: "month",
+  };
+  const result = await inspect(
+    async <T>() =>
+      ({
+        precision_enabled: true,
+        types: ["report"],
+        statuses: ["research_only"],
+        jurisdictions: [{ code: "JP", id: "1" }],
+        authorities: [],
+        topics: [{ slug: topic, id: "2" }],
+      }) as T,
+    {
+      headers: Object.keys(cells),
+      rows: [Object.values(cells)],
+      excel: true,
+      digest: "a".repeat(64),
+      filename: "sample.xlsx",
+    },
+    {},
+    {},
+    "",
+  );
+  expect(result.outcomes[0]).toMatchObject({
+    errors: [],
+    warnings: expect.arrayContaining([expect.stringContaining("blank")]),
+    raw: { publication_date: "", publication_date_precision: "month" },
+    r: { publication_date: "", publication_date_precision: "unknown" },
+  });
 });

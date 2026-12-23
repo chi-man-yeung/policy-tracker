@@ -239,7 +239,10 @@ export async function inspect(
           .toISOString()
           .slice(0, 10);
       if (c === "publication_date") {
-        const parsed = publicationInput(r[c], r.publication_date_precision);
+        const parsed = publicationInput(
+          r[c],
+          master?.missingPublicationPeriod ? "" : r.publication_date_precision,
+        );
         if (!parsed)
           errors.push("Invalid publication_date or publication_date_precision");
         else {

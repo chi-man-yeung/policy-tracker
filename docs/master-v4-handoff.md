@@ -76,3 +76,5 @@ Run `npm ci` and `npm run dev` on the reviewed branch with the two approved publ
 For a clean catalog or an add-on batch, choose **Create new drafts** and follow the same mapping and preview workflow. Select **Confirm draft import** only for new records. An optional classifier JSON must match the workbook on unique `doc_id` values. Imported records stay draft until a separate publication action.
 
 The local contract-only dry run is available with `node scripts/verify-v4-batch.mjs /path/to/master-classified-v4.xlsx`. Catalog mapping and database matching are checked separately in the admin preview.
+
+The attached workbook has 11 blank publication dates accompanied by a month or year precision marker. The preview warns on these rows. Draft import stores an unknown date and retains the supplied marker in provenance. Enrichment preserves the existing citations.

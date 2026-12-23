@@ -16,6 +16,7 @@ const counts = {
   superseded: 0,
   needs_review: 0,
   missing_publication_date: 0,
+  missing_publication_period_with_precision: 0,
   missing_effective_date: 0,
   missing_application_date: 0,
   missing_consultation_closing_date: 0,
@@ -40,7 +41,12 @@ for (const row of rows) {
   ])
     counts["missing_" + key] += Number(!row[key]);
   counts.non_uae_aed += Number(result.nonUaeAed);
-  counts.application_before_publication += Number(result.warnings.length > 0);
+  counts.application_before_publication += Number(
+    result.warnings.includes("application precedes publication"),
+  );
+  counts.missing_publication_period_with_precision += Number(
+    result.missingPublicationPeriod,
+  );
   counts.invalid_rows += Number(result.errors.length > 0);
   for (const field of result.errors) invalid[field] = (invalid[field] ?? 0) + 1;
 }
