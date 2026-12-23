@@ -58,6 +58,13 @@ test("jurisdiction map, comparison controls, and draft exclusion", async ({
   await expect(page.locator(".framework-facts")).toContainText(
     "[SAMPLE] Latest update",
   );
+  const panelBox = await page.locator(".framework-map aside").boundingBox();
+  const legendBox = await page.locator(".framework-key").boundingBox();
+  expect(panelBox && legendBox).toBeTruthy();
+  if (info.project.name === "desktop")
+    expect(legendBox!.y).toBeLessThan(panelBox!.y + panelBox!.height);
+  else
+    expect(legendBox!.y).toBeGreaterThanOrEqual(panelBox!.y + panelBox!.height);
   await capture(page, "map-selected");
   if (info.project.name === "mobile") {
     await page.locator('.atlas a[href$="/US"]').first().tap();

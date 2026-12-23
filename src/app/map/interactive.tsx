@@ -200,16 +200,18 @@ export function Interactive({
             </p>
           )}
         </aside>
-      </div>
-      <h2>Map legend</h2>
-      <div className="framework-legend">
-        {Object.entries(definitions).map(([key, [name, meaning]]) => (
-          <div key={key}>
-            <span className={"swatch status-" + key} />
-            <strong>{name}</strong>
-            <p>{meaning}</p>
+        <div className="framework-key">
+          <h2>Map legend</h2>
+          <div className="framework-legend">
+            {Object.entries(definitions).map(([key, [name, meaning]]) => (
+              <div key={key}>
+                <span className={"swatch status-" + key} />
+                <strong>{name}</strong>
+                <p>{meaning}</p>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </>
   );
