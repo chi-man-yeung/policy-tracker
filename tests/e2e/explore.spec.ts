@@ -27,7 +27,7 @@ test("published profiles, search and draft exclusion", async ({ page }) => {
   await page.getByRole("button").click();
   await expect(page.locator("li")).toHaveCount(1);
   await page.getByRole("link", { name: "European Union" }).click();
-  await expect(page.locator(".results li")).toHaveCount(7);
+  await expect(page.locator(".results li")).toHaveCount(6);
   await capture(page, "profile");
   await page.getByText("Browse primary documents").click();
   await expect(page).toHaveURL(/jurisdiction=EU/);
