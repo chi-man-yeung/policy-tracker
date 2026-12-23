@@ -58,6 +58,7 @@ test("map summary, legend and keyboard table", async ({ page }, info) => {
       "[SAMPLE] Framework summary for US",
     );
     await expect(page).toHaveURL(/\/map$/);
+    await capture(page, "map-tap");
   }
   await page.getByText("Skip to the table").click();
   await expect(page).toHaveURL(/#framework-table$/);
