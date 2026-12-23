@@ -25,3 +25,5 @@ Only published assessments go to OpenAI. The request uses gpt-6.1-terra, web sea
 At USD 1 per million input tokens, USD 5 per million output tokens and USD 10 per thousand search calls, 26 checks with 16,000 input tokens, 1,000 output tokens and two searches each are approximately USD 1.07 weekly or USD 4.62 per average month. This is an estimate, not a billing cap. Recheck [OpenAI pricing](https://developers.openai.com/api/docs/pricing/) and model availability before enabling.
 
 The job claims one run per UTC week before paid requests, with at most six concurrent requests. It refuses more than 26 published assessments. Each assessment may have only one pending proposal. A failed check returns an aggregate error count with HTTP 502. A failed or interrupted run does not automatically retry paid work that week. Inspect the response and check missing regimes manually. Neither the baseline nor failure to find a change advances verification.
+
+The application monitoring endpoint has been removed in the master-file restructure. The older monitoring section above describes an inactive historical proposal, not an available endpoint or active schedule.

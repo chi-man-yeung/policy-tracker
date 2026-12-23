@@ -137,3 +137,16 @@ test("attention uses only status and recorded days, never announcement or import
   });
   expect(summarize(records, "2026-01-01").next).toBeNull();
 });
+test("Euro area documents appear under the European Union", () => {
+  const row = {
+    ...record,
+    jurisdiction_code: "EA",
+    jurisdiction_name: "Euro area",
+  };
+  const indexed = indexDocument(row);
+  expect(jurisdictionGroup("EA")).toBe("EU");
+  expect(indexed.jurisdiction).toBe("EU");
+  expect(indexed.place).toBe("European Union");
+  expect(matchesDocument(indexed, { jurisdiction: "EU" })).toBe(true);
+  expect(policyEvents([row])[0].jurisdiction).toBe("European Union");
+});

@@ -106,9 +106,11 @@ export function AttentionLists({
                         <small>
                           {group === "effective"
                             ? "Effective " + dateLabel(r.effective_on)
-                            : r.published
-                              ? "Published " + dateLabel(r.published)
-                              : "Publication date not stated"}
+                            : group === "consultation"
+                              ? "Closing date not recorded"
+                              : r.published
+                                ? "Published " + dateLabel(r.published)
+                                : "Publication date not stated"}
                         </small>
                       </div>
                     </li>

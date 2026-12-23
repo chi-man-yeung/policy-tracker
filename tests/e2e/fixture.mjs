@@ -154,6 +154,9 @@ createServer(async (req, res) => {
       policies.map((p) => [p.jurisdiction_code, p.jurisdiction_name]),
     );
     names.set("EA", "Euro area");
+    names.set("TH", "Thailand");
+    names.set("ID", "Indonesia");
+    names.set("BR", "Brazil");
     if (process.env.PT_LOCAL === "1") {
       const response = await fetch(api + "/jurisdiction_map?select=code,name");
       for (const p of await response.json()) names.set(p.code, p.name);

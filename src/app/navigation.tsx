@@ -47,6 +47,7 @@ export function Navigation() {
             ["/jurisdictions", "Jurisdictions"],
             ["/documents", "Documents"],
             ["/timeline", "Timeline"],
+            ["/news", "Daily news"],
             ["/market-data", "Market data"],
           ].map(([url, text]) => (
             <Link

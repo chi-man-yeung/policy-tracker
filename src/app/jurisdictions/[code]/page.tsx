@@ -1,7 +1,7 @@
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { SummaryFacts, ScopeNote } from "../../status-summary";
+import { SummaryFacts } from "../../status-summary";
 import Library from "../../documents/library";
 import { summarize } from "@/lib/document-index";
 import { jurisdictions } from "@/lib/catalog";
@@ -66,6 +66,8 @@ export default async function Jurisdiction({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
+  if (code === "TW") notFound();
+  if (code === "EA") redirect("/jurisdictions/EU");
   const group = jurisdictionGroup(code);
   const [result, refs] = await Promise.all([
     documents((r) => jurisdictionGroup(r.jurisdiction_code!) === group),
@@ -113,10 +115,7 @@ export default async function Jurisdiction({
         current={name!}
       />
       <h1>{name}</h1>
-      <ScopeNote code={code} />
-      {code === "EU" && refs?.some((r) => r.code === "EA") && (
-        <Link href="/jurisdictions/EA">Euro area →</Link>
-      )}
+
       <Warning incomplete={result.incomplete} />
       {code === "AE" && (
         <nav className="jump" aria-label="UAE regimes">
@@ -132,7 +131,11 @@ export default async function Jurisdiction({
         </nav>
       )}
       {sections.map((key) => {
-        const list = rows.filter((r) => r.jurisdiction_code === key);
+        const list = rows.filter((r) =>
+          key === "EU"
+            ? ["EU", "EA"].includes(r.jurisdiction_code!)
+            : r.jurisdiction_code === key,
+        );
         const events = policyEvents(list);
         return (
           <section className="regime" id={key} key={key}>

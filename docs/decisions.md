@@ -70,3 +70,7 @@ The importer validates against the enum labels returned by the database catalog.
 ## Framework review proposal
 
 Keep framework assessments separate from policy statuses. A research snapshot or weekly search can supply an unverified proposal only. Require an administrator to verify primary evidence and then explicitly publish a reviewed revision. See [framework review](framework-review.md) for the separate migration, seed and activation gates.
+
+## Master-file restructure in progress
+
+The requested master file is the authority for framework classifications, comparison metrics, document nature, granular topics and consultation closing dates. No new values have been inferred. The frontend comparison controls are a scaffold with empty cells until the supplied file's actual format and publication workflow are implemented. Removing the application monitoring endpoint keeps the feature unscheduled. Taiwan deletion and deployment remain incomplete pending the master file and dependency-safe execution.

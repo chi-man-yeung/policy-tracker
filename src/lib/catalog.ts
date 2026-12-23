@@ -30,7 +30,15 @@ export async function catalog() {
     let cursor = "";
     for (;;) {
       const rows = await read(cursor);
-      result.push(...rows);
+      result.push(
+        ...rows
+          .filter((row) => row.jurisdiction_code !== "TW")
+          .map((row) =>
+            row.jurisdiction_code === "EA"
+              ? { ...row, jurisdiction_name: "European Union" }
+              : row,
+          ),
+      );
       if (rows.length < 200) return result;
       const next = rows.at(-1)?.slug;
       if (!next || next === cursor) throw Error("Missing cursor");
@@ -49,15 +57,17 @@ export function param(value: Params[string]) {
 // RLS also returns published jurisdictions with no published documents.
 async function readJurisdictions() {
   const all: { code: string; name: string }[] = [];
+  let offset = 0;
   for (;;) {
     const { data, error } = await publicDatabase()
       .from("jurisdictions")
       .select("code,name")
       .order("code")
-      .range(all.length, all.length + 199);
+      .range(offset, offset + 199);
     if (error || !data) throw Error("Jurisdictions unavailable");
-    all.push(...data);
+    all.push(...data.filter((row) => row.code !== "TW" && row.code !== "EA"));
     if (data.length < 200) return all;
+    offset += data.length;
   }
 }
 export async function jurisdictions() {
