@@ -280,3 +280,6 @@
     margin-top: 0.5rem;
   }
 }
+.brief .framework-summary p:first-of-type {
+  font-weight: 600;
+}
