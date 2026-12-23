@@ -9,6 +9,15 @@ The approved `0016_master_v4.sql` was applied atomically to Supabase project `ae
 - Before and after migration, both the full policy table and batch 1259 contained 340 records, with 329 published and 11 drafts.
 - Regenerated `src/types/database.ts` from the hosted `public` schema. Merge, deployment and enrichment remain separate operations.
 
+### Fast enrichment preview
+
+The approved `0017_fast_master_enrich.sql` was applied atomically to Supabase project `aepuljaucjizxtsqkuyn` as hosted version `20261223175543`. The approved file SHA-256 is `0e4c8da6253fdcfbe1753b6fdecd5194926ae17fd1d63dde3a399e65d9858a63`. Hosted history advanced from `20261223164906` by this one migration.
+
+- `tracker_private.master_enrich(jsonb)` uses `search_path=pg_catalog`. Public, anon, authenticated and service_role have no EXECUTE privilege on the function.
+- Anonymous `policy_overview` returned HTTP 200. Anonymous `policies?select=needs_review` returned HTTP 401 with SQLSTATE `42501`.
+- The full policy table held 340 records both before and after application, with 329 published and 11 drafts. Generated public types exactly matched `src/types/database.ts`.
+- The Docker benchmark with 340 policies, 518 sources and an 8-second statement timeout took 68.533 ms for preview and 153.962 ms for confirmation. Hosted checks were read-only after the migration. Import and enrichment require separate approval.
+
 ## Before confirming enrichment
 
 Run the read-only batch check in the SQL Editor.

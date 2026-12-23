@@ -51,6 +51,17 @@ createServer(async (req, res) => {
     ) {
       let body = "";
       for await (const chunk of req) body += chunk;
+      const { op, payload } = JSON.parse(body);
+      if (
+        op === "enrich" &&
+        payload.rows[0]?.raw.doc_id === "fixture-preview-timeout"
+      ) {
+        res.writeHead(500, { "content-type": "application/json" });
+        return res.end(JSON.stringify({
+          code: "57014",
+          message: "[SAMPLE] Internal database detail",
+        }));
+      }
       const result = await fetch(api + url.pathname.slice("/rest/v1".length), {
         method: "POST",
         headers: {

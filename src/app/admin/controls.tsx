@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { change, session, upload } from "./actions";
 import { fields, columns, type Table } from "./model";
 export function Login({
@@ -315,6 +315,8 @@ export function Imports() {
   const [busy, wait] = useState(false);
   const [proof, approve] = useState("");
   const [mode, setMode] = useState("draft");
+  const mapping = useRef<HTMLDetailsElement>(null);
+  const headers = result?.headers ?? [];
   return (
     <section>
       <h2>Import policy documents</h2>
@@ -326,7 +328,7 @@ export function Imports() {
         onSubmit={async (e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          if (result?.headers)
+          if (headers.length)
             f.set(
               "map",
               JSON.stringify(
@@ -337,12 +339,23 @@ export function Imports() {
           wait(true);
           try {
             const next = await upload(f);
-            set(next);
+            set({
+              ...next,
+              headers: next.error && headers.length ? headers : next.headers,
+            });
+            if (next.error && mapping.current) mapping.current.open = true;
             approve(
               next.proof && !next.outcomes?.some((x) => x.errors.length)
                 ? next.proof
                 : "",
             );
+          } catch {
+            set({
+              headers,
+              error: "Unable to reach the import service. Run a fresh preview and try again.",
+            });
+            if (mapping.current) mapping.current.open = true;
+            approve("");
           } finally {
             wait(false);
           }
@@ -354,6 +367,7 @@ export function Imports() {
           <select
             name="mode"
             value={mode}
+            disabled={busy}
             onChange={(event) => {
               setMode(event.target.value);
               set(undefined);
@@ -376,6 +390,7 @@ export function Imports() {
             type="file"
             accept=".xlsx,.csv"
             required
+            disabled={busy}
             onChange={() => set(undefined)}
           />
         </label>
@@ -385,22 +400,24 @@ export function Imports() {
             name="classifier"
             type="file"
             accept=".json"
+            disabled={busy}
             onChange={() => set(undefined)}
           />
         </label>
-        {result?.headers && (
+        {headers.length > 0 && (
           <>
-            <details open={!result.outcomes}>
+            <details ref={mapping} open={!result?.outcomes}>
               <summary>Column mapping</summary>
               {columns.map((k) => (
                 <label key={k}>
                   {k}
                   <select
                     name={k}
-                    defaultValue={result.headers?.includes(k) ? k : ""}
+                    disabled={busy}
+                    defaultValue={headers.includes(k) ? k : ""}
                   >
                     <option value="">Unmapped</option>
-                    {result.headers?.map((h) => (
+                    {headers.map((h) => (
                       <option key={h}>{h}</option>
                     ))}
                   </select>
@@ -416,12 +433,16 @@ export function Imports() {
                 validate the provenance bank in its home jurisdiction. Leads
                 must match the document jurisdiction.
               </small>
-              <textarea name="aliases" defaultValue="{}" />
+              <textarea name="aliases" defaultValue="{}" disabled={busy} />
             </label>
           </>
         )}
+        {result?.error && (
+          <p className="import-error" role="alert">
+            {result.error}
+          </p>
+        )}
         <div aria-live="polite">
-          {result?.error}
           {result?.count && (
             <p>
               {mode === "enrich"
@@ -447,7 +468,7 @@ export function Imports() {
               ? mode === "enrich"
                 ? "Confirm enrichment"
                 : "Confirm draft import"
-              : result?.headers
+              : headers.length
                 ? "Validate and preview"
                 : "Read columns"}
         </button>

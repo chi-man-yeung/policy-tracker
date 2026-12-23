@@ -56,10 +56,12 @@ export async function read(file: File) {
 // Optional classifier export overlays only classifier fields, keyed by stable doc_id.
 export async function mergeClassifier(
   file: Awaited<ReturnType<typeof read>>,
-  overlay: File,
+  overlay: FormDataEntryValue | null,
 ) {
+  if (overlay === null || (overlay instanceof File && overlay.size === 0))
+    return file;
   check(
-    overlay.size > 0 &&
+    overlay instanceof File &&
       overlay.size <= 8_000_000 &&
       /\.json$/i.test(overlay.name),
   );
@@ -116,6 +118,8 @@ export async function mergeClassifier(
   };
 }
 type Data = Record<string, string>;
+export class ColumnMappingError extends Error {}
+
 export async function inspect(
   desk: Desk,
   file: Awaited<ReturnType<typeof read>>,
@@ -130,10 +134,10 @@ export async function inspect(
     map && aliases && typeof map === "object" && typeof aliases === "object",
   );
   const mapped = Object.values(map).filter(Boolean);
-  check(
-    mapped.every((x) => headers.includes(x)) &&
-      new Set(mapped).size === mapped.length,
-  );
+  if (mapped.some((x) => !headers.includes(x)))
+    throw new ColumnMappingError("Map fields to columns in the selected file.");
+  if (new Set(mapped).size !== mapped.length)
+    throw new ColumnMappingError("Map each source column to only one field.");
   const catalog = await desk<{
     snapshot: string;
     precision_enabled?: boolean;
@@ -175,8 +179,9 @@ export async function inspect(
           (v) => v && norm(v) === target,
         ),
       );
-      if (found.length !== 1) errors.push("Map " + label + ":" + s);
-      return found[0] ?? {};
+      if (found.length === 1) return found[0];
+      errors.push("Map " + label + ":" + s);
+      return {};
     }
     const j = match(jurisdictions, r.jurisdiction, "jurisdiction");
     // Only the secondary bank is provenance. A lead must always be local.
@@ -280,7 +285,7 @@ export async function inspect(
           }
         : raw,
       r,
-      jurisdiction: j.id,
+      jurisdiction: j.id || null,
       authority: banks[0]?.id,
       tags,
       type,
