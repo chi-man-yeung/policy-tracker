@@ -70,7 +70,7 @@ html {
   line-height: 1.6;
 }
 .narrow {
-  max-width: 47rem;
+  max-width: none;
 }
 .brief h1,
 main.directory h1 {
