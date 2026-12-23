@@ -89,3 +89,5 @@ This section supersedes conflicting earlier design and workflow decisions. Earli
 ### Grant audit before migration 0016
 
 At the hosted 0015 state, anonymous and authenticated roles can select `stablecoin_latest` and `stablecoin_monthly`, which both use `security_invoker=true`, and selected columns from their base tables. Neither role has any SELECT grant on `analysis_reports`, `charts`, `fx_rates`, `feature_definitions` or `policy_features`. The public-read policies on several of those tables still call `tracker_private.is_editor()`, which anon cannot execute. A later migration must make those policies and any column grants consistent, preserve publication boundaries and test anon and authenticated access. The existing monthly view aggregates daily points and does not include directly imported monthly points. This audit does not authorize or apply migration SQL.
+
+The existing GitHub Actions workflow still starts Docker-backed database suites on every push and pull request. Aligning that workflow with the new proportional testing rule is a separate implementation task; this rules-and-audit change does not alter CI.
