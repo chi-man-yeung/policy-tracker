@@ -66,3 +66,7 @@ The importer validates against the enum labels returned by the database catalog.
 - Keep precision on each primary citation. Never infer a publication day from an announcement, file timestamp, deadline or storage anchor. Render month and year periods verbatim in lists, citations, summaries and timelines. Order the original ISO strings, with a coarser period after dated entries in that period when descending.
 - 0013 was applied as version 20261222011348. The four legacy draft dates were cleared before the migration and restored with month precision. Its public detail projection suppresses normalized anchor dates. No public table access was added.
 - Migration 0014 was applied as version 20261222023624. It carries precision through catalog, import and source editing under the existing identity and MFA checks. Keep its reviewed SQL unchanged in the runner. Never replay it on the hosted database.
+
+## Framework review proposal
+
+Keep framework assessments separate from policy statuses. A research snapshot or weekly search can supply an unverified proposal only. Require an administrator to verify primary evidence and then explicitly publish a reviewed revision. See [framework review](framework-review.md) for the separate migration, seed and activation gates.

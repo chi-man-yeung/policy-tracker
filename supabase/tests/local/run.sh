@@ -26,6 +26,8 @@ for f in migrations/*.sql; do
  fi
  sql -1 < "$f"; echo "PASS $f"
 done
+# Replay the draft proposal twice in an isolated transaction, never on the hosted runner.
+{ echo "begin;"; for pass in 1 2; do sed "/^begin;$/d; /^commit;$/d" proposals/framework_seed.sql; done; cat tests/local/framework-seed.sql; } | sql
 for f in tests/*.sql; do sql < "$f"; echo "PASS $f"; done
 sql -c "select 'remaining points='||count(*) from stablecoin_data_points"
 # Reuse only the fixture inserts for isolated HTTP tests in this throwaway DB.

@@ -1,3 +1,4 @@
+import { FrameworkQueue } from "./framework-queue";
 import { access, identity } from "./auth";
 import { tables, type Table } from "./model";
 import { Release } from "./release";
@@ -138,6 +139,7 @@ export default async function Admin({
                   </details>
                 ) : null;
               })}
+              {admin && <FrameworkQueue desk={desk} />}
               {admin && batches.some((b) => b.id === "1259") && <Release />}
               <Imports />
               <h2>Import history</h2>

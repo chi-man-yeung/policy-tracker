@@ -2077,6 +2077,9 @@ export type Database = {
     }
     Functions: {
       editor_desk: { Args: { op: string; payload: Json }; Returns: Json }
+      framework_map: { Args: never; Returns: Json }
+      framework_review: { Args: { op: string; payload: Json }; Returns: Json }
+      framework_suggest: { Args: { secret: string; base_id: number | null; candidate: Json }; Returns: boolean }
       policy_detail: { Args: { policy_slug: string }; Returns: Json }
       verified_release: { Args: { op: string; payload: Json }; Returns: Json }
     }

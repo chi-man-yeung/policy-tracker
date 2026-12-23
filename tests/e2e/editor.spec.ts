@@ -27,6 +27,9 @@ test.describe("disposable editorial database", () => {
     await page.context().clearCookies();
     await login(page, 3);
     await expect(page.getByText("Recent activity")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Framework review" }),
+    ).toBeVisible();
     await page
       .getByLabel("Editor email")
       .fill((info.project.name === "desktop" ? 4 : 5) + "@example.invalid");
@@ -45,6 +48,9 @@ test.describe("disposable editorial database", () => {
     test.setTimeout(60000);
     await login(page, 2);
     await expect(page.getByText("Recent activity")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Framework review" }),
+    ).toHaveCount(0);
     await page.screenshot({
       path: "test-results/desk-" + info.project.name + ".png",
       fullPage: true,

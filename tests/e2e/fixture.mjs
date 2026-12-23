@@ -7,9 +7,11 @@ createServer(async (req, res) => {
   if (url.pathname === "/ready") return res.end("ready");
   if (process.env.PT_LOCAL === "1") {
     if (
-      ["/rest/v1/rpc/editor_desk", "/rest/v1/rpc/verified_release"].includes(
-        url.pathname,
-      )
+      [
+        "/rest/v1/rpc/editor_desk",
+        "/rest/v1/rpc/framework_review",
+        "/rest/v1/rpc/verified_release",
+      ].includes(url.pathname)
     ) {
       let body = "";
       for await (const chunk of req) body += chunk;
