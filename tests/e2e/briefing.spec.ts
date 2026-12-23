@@ -74,9 +74,11 @@ test("briefing links, limited coverage and jurisdiction search", async ({
   });
   await page.getByRole("searchbox").fill("Backing");
   await expect(page.locator(".results li")).toHaveCount(1);
-  await page.getByRole("link", { name: "Euro area →" }).click();
-  await expect(page.getByText(/Limited coverage/)).toBeVisible();
-  await expect(page.locator(".facts")).toContainText("None recorded");
+  await page.goto("/jurisdictions/EA");
+  await expect(page).toHaveURL(/\/jurisdictions\/EU$/);
+  await expect(
+    page.getByRole("heading", { name: "European Union", exact: true }),
+  ).toBeVisible();
   await page.screenshot({
     path: "test-results/thin-" + info.project.name + ".png",
     fullPage: true,
