@@ -1,5 +1,17 @@
 import type { Policy } from "./catalog";
-import { jurisdictionGroup } from "./document-index";
+export const regimes = ["AE", "AE-ADGM", "AE-DIFC", "AE-DUB"];
+export function displayCode(code: string) {
+  return code === "EA" ? "EU" : code;
+}
+export function displayName(code: string, name: string) {
+  return code === "EA" ? "European Union" : name;
+}
+export function visiblePlace(code: string | null) {
+  return code !== "TW";
+}
+export function jurisdictionGroup(code: string) {
+  return regimes.includes(code) ? "AE" : displayCode(code);
+}
 export const regimeNames: Record<string, string> = {
   AE: "Federal UAE",
   "AE-ADGM": "Abu Dhabi Global Market (ADGM)",
@@ -33,10 +45,11 @@ export function choices(rows: Policy[]) {
   return [
     ...new Map(
       rows.map((r) => [
-        r.jurisdiction_code === "EA" ? "EU" : r.jurisdiction_code!,
-        r.jurisdiction_code === "EA"
-          ? "European Union"
-          : (regimeNames[r.jurisdiction_code!] ?? r.jurisdiction_name!),
+        displayCode(r.jurisdiction_code!),
+        displayName(
+          r.jurisdiction_code!,
+          regimeNames[r.jurisdiction_code!] ?? r.jurisdiction_name!,
+        ),
       ]),
     ),
   ].sort((a, b) => a[1].localeCompare(b[1], "en"));

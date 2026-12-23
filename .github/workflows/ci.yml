@@ -3,7 +3,28 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      database: ${{ steps.paths.outputs.database }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "database=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BASE_SHA" HEAD -- supabase src/app/admin src/lib/master-v4.mjs src/lib/policy-contract.json tests/e2e/identity.mjs tests/e2e/jwt.mjs .github/workflows/ci.yml; then
+            echo "database=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "database=true" >> "$GITHUB_OUTPUT"
+          fi
   homepage:
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,13 +40,18 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: bash supabase/tests/local/editor.sh
+      - if: needs.changes.outputs.database == 'true'
+        run: bash supabase/tests/local/editor.sh
+      - if: needs.changes.outputs.database != 'true'
+        run: npm test
       - uses: actions/upload-artifact@v4
         with:
           name: homepage-screenshots
           path: test-results/*.png
           if-no-files-found: error
   database:
+    needs: changes
+    if: needs.changes.outputs.database == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

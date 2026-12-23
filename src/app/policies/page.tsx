@@ -2,6 +2,7 @@ import { Crumbs } from "../brief";
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { catalog, label, param, dateLabel, type Params } from "@/lib/catalog";
+import { currentDocument } from "@/lib/document-index";
 import "./policies.css";
 export const dynamic = "force-dynamic";
 export const metadata = siteMetadata("Policy index");
@@ -17,7 +18,10 @@ export default async function Index({
 }) {
   const params = await searchParams;
   const rows = await catalog();
-  const all = rows ?? [];
+  const history = param(params.history) === "1";
+  const all = (rows ?? []).filter((r) =>
+    history ? r.source_tier !== "market_intelligence" : currentDocument(r),
+  );
   const q = param(params.q),
     jurisdiction = param(params.jurisdiction),
     topic = param(params.topic),
@@ -91,7 +95,15 @@ export default async function Index({
   const start = (page - 1) * size;
   const href = (n: number) => ({
     pathname: "/policies",
-    query: { q, jurisdiction, topic, status, sort, page: n },
+    query: {
+      q,
+      jurisdiction,
+      topic,
+      status,
+      sort,
+      history: history ? "1" : undefined,
+      page: n,
+    },
   });
   return (
     <main id="content" className="wrap directory">
@@ -144,6 +156,15 @@ export default async function Index({
                 <option value="jurisdiction">Jurisdiction</option>
                 <option value="latest">Latest development</option>
               </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="history"
+                value="1"
+                defaultChecked={history}
+              />
+              Show historical / superseded
             </label>
             <button>Apply filters</button>
             <Link href="/policies">Reset</Link>

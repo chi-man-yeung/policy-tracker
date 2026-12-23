@@ -5,7 +5,7 @@ insert into public.user_roles values ('00000000-0000-0000-0000-000000000009','ed
 select id as jid from public.jurisdictions where code='INTL' \gset
 set local session authorization authenticator;
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000009","role":"authenticated","exp":4102444800,"aal":"aal2","amr":[{"method":"totp"}]}';
+set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000009","role":"authenticated","exp":4102444800,"is_anonymous":false,"aal":"aal2","amr":[{"method":"totp"}]}';
 select public.editor_desk('import',jsonb_build_object(
  'digest',repeat('e',64),'filename','fixture.csv',
  'snapshot',public.editor_desk('catalog',jsonb_build_object('digest',repeat('e',64)))->>'snapshot',

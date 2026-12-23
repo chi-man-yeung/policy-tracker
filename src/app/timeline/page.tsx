@@ -2,9 +2,10 @@ import Link from "next/link";
 import { siteMetadata } from "@/lib/site";
 import { documents } from "@/lib/public-records";
 import { type Params, param } from "@/lib/catalog";
-import { choices } from "@/lib/places";
-import { policyEvents } from "@/lib/document-index";
+import { choices, displayCode } from "@/lib/places";
+import { currentDocument, policyEvents } from "@/lib/document-index";
 import { Crumbs, EventList, Warning } from "../brief";
+export const dynamic = "force-dynamic";
 export const metadata = siteMetadata("Timeline");
 export default async function Timeline({
   searchParams,
@@ -13,15 +14,13 @@ export default async function Timeline({
 }) {
   const params = await searchParams;
   const code = param(params.jurisdiction);
+  const history = param(params.history) === "1";
   const result = await documents();
-  const rows = result?.records ?? [];
+  const rows = (result?.records ?? []).filter((r) =>
+    history ? r.source_tier !== "market_intelligence" : currentDocument(r),
+  );
   const events = policyEvents(
-    rows.filter(
-      (r) =>
-        !code ||
-        r.jurisdiction_code === code ||
-        (code === "EU" && r.jurisdiction_code === "EA"),
-    ),
+    rows.filter((r) => !code || displayCode(r.jurisdiction_code!) === code),
   );
   const page = Math.min(
     Math.ceil(events.length / 30) || 1,
@@ -31,7 +30,7 @@ export default async function Timeline({
   const slice = events.slice((page - 1) * 30, page * 30);
   const url = (n: number) => ({
     pathname: "/timeline",
-    query: { jurisdiction: code, page: n },
+    query: { jurisdiction: code, history: history ? "1" : undefined, page: n },
   });
   return (
     <main className="wrap brief narrow" id="content">
@@ -53,6 +52,15 @@ export default async function Timeline({
                   </option>
                 ))}
               </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="history"
+                value="1"
+                defaultChecked={history}
+              />
+              Show historical / superseded
             </label>
             <button>Apply</button>
           </form>

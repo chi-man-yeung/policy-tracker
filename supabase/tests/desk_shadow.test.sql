@@ -26,7 +26,7 @@ from public.policies where slug='shadow';
 
 set local session authorization authenticator;
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"aal":"aal2","amr":[{"method":"totp"}]}';
+set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"is_anonymous":false,"aal":"aal2","amr":[{"method":"totp"}]}';
 do $$ declare item jsonb; begin
   perform public.editor_desk('catalog','{}');
   perform public.editor_desk('save','{"table":"topics","data":{"slug":"shadow","name":"[SAMPLE] Shadow"}}');

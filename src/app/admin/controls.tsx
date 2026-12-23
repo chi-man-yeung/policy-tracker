@@ -145,7 +145,11 @@ export function RecordForm({
   data?: Record<string, string>;
   live?: boolean;
 }) {
-  const values = { ...data };
+  const values = Object.fromEntries(
+    Object.entries(data).filter(([key]) =>
+      fields[table].split(" ").includes(key),
+    ),
+  );
   if (table === "sources") {
     if (values.publication_date_precision === "month")
       values.published_on = values.published_on?.slice(0, 7);
@@ -163,7 +167,35 @@ export function RecordForm({
   const props = { id, table, revision };
   return (
     <article>
-      {!live && (
+      {table === "policies" &&
+        id &&
+        Object.entries(data).some(
+          ([key, value]) =>
+            !fields.policies.split(" ").includes(key) && value != null,
+        ) && (
+          <details>
+            <summary>Classification and review details</summary>
+            <dl>
+              {Object.entries(data)
+                .filter(
+                  ([key, value]) =>
+                    !fields.policies.split(" ").includes(key) && value != null,
+                )
+                .map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{key.replaceAll("_", " ")}</dt>
+                    <dd>
+                      {Array.isArray(value) ? value.join(", ") : String(value)}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+          </details>
+        )}
+      {live && table === "policies" && (
+        <p>Published — edits go live immediately.</p>
+      )}
+      {(!live || table === "policies") && (
         <details open={!!id}>
           <summary>{id ? "Edit fields" : "New record"}</summary>
           {fields[table]
@@ -242,12 +274,18 @@ export function RecordForm({
         <summary>Preview</summary>
         {preview || "Invalid JSON"}
       </details>
-      {!live && Object.keys(form).length > 0 && (
+      {(!live || table === "policies") && Object.keys(form).length > 0 && (
         <Change
           {...props}
           data={draft}
           op="save"
-          label={table === "sources" ? "Save source" : "Save draft"}
+          label={
+            live
+              ? "Save published changes"
+              : table === "sources"
+                ? "Save source"
+                : "Save draft"
+          }
         />
       )}
       {id && (
@@ -276,6 +314,7 @@ export function Imports() {
   const [result, set] = useState<Awaited<ReturnType<typeof upload>>>();
   const [busy, wait] = useState(false);
   const [proof, approve] = useState("");
+  const [mode, setMode] = useState("draft");
   return (
     <section>
       <h2>Import policy documents</h2>
@@ -311,12 +350,41 @@ export function Imports() {
         onChange={() => approve("")}
       >
         <label>
+          Import mode
+          <select
+            name="mode"
+            value={mode}
+            onChange={(event) => {
+              setMode(event.target.value);
+              set(undefined);
+            }}
+          >
+            <option value="draft">Create new drafts</option>
+            <option value="enrich">Enrich existing policies</option>
+          </select>
+        </label>
+        {mode === "enrich" && (
+          <p>
+            Confirming applies the displayed classification and summaries to
+            matching policies. Changes to published policies appear immediately.
+          </p>
+        )}
+        <label>
           Research file
           <input
             name="file"
             type="file"
             accept=".xlsx,.csv"
             required
+            onChange={() => set(undefined)}
+          />
+        </label>
+        <label>
+          Optional classification JSON
+          <input
+            name="classifier"
+            type="file"
+            accept=".json"
             onChange={() => set(undefined)}
           />
         </label>
@@ -354,7 +422,13 @@ export function Imports() {
         )}
         <div aria-live="polite">
           {result?.error}
-          {result?.count && <p>Created {result.count} drafts.</p>}
+          {result?.count && (
+            <p>
+              {mode === "enrich"
+                ? "Enriched " + result.count + " policies."
+                : "Created " + result.count + " drafts."}
+            </p>
+          )}
           {result?.outcomes?.map((x) => (
             <details key={x.line}>
               <summary>
@@ -370,7 +444,9 @@ export function Imports() {
           {busy
             ? "Checking…"
             : proof
-              ? "Confirm draft import"
+              ? mode === "enrich"
+                ? "Confirm enrichment"
+                : "Confirm draft import"
               : result?.headers
                 ? "Validate and preview"
                 : "Read columns"}

@@ -997,6 +997,43 @@ export type Database = {
       }
       policies: {
         Row: {
+          external_doc_id: string | null
+          scope_tags: string[]
+          primary_topic: string | null
+          nature: string | null
+          instrument_subtype: string | null
+          source_tier: string | null
+          attribution_caveat: boolean
+          superseded_reason: string | null
+          is_deregulatory_or_withdrawal: boolean
+          reference_currency: string | null
+          regulated_activity: string[]
+          issuer_incorporation_req: string | null
+          regime_scope: string | null
+          co_authorities_text: string | null
+          relevance: string | null
+          tracker_record_type: string | null
+          known_id_or_source_id: string | null
+          parent_or_related_text: string | null
+          supersedes_text: string | null
+          has_dangling_ref: boolean
+          application_date: string | null
+          summary_ai: string | null
+          ai_summary_source: string | null
+          key_points: string[]
+          needs_review: boolean | null
+          review_reason: string | null
+          suggested_status: string | null
+          suggested_effective_date: string | null
+          classified_layer: string | null
+          fetch_status: string | null
+          text_truncated: boolean | null
+          classified_model: string | null
+          input_tokens: number | null
+          cached_input_tokens: number | null
+          output_tokens: number | null
+          estimated_cost_usd: number | null
+          classified_at: string | null
           adopted_on: string | null
           ai_assisted: boolean
           announced_on: string | null
@@ -1026,6 +1063,43 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          external_doc_id?: string | null
+          scope_tags?: string[]
+          primary_topic?: string | null
+          nature?: string | null
+          instrument_subtype?: string | null
+          source_tier?: string | null
+          attribution_caveat?: boolean
+          superseded_reason?: string | null
+          is_deregulatory_or_withdrawal?: boolean
+          reference_currency?: string | null
+          regulated_activity?: string[]
+          issuer_incorporation_req?: string | null
+          regime_scope?: string | null
+          co_authorities_text?: string | null
+          relevance?: string | null
+          tracker_record_type?: string | null
+          known_id_or_source_id?: string | null
+          parent_or_related_text?: string | null
+          supersedes_text?: string | null
+          has_dangling_ref?: boolean
+          application_date?: string | null
+          summary_ai?: string | null
+          ai_summary_source?: string | null
+          key_points?: string[]
+          needs_review?: boolean | null
+          review_reason?: string | null
+          suggested_status?: string | null
+          suggested_effective_date?: string | null
+          classified_layer?: string | null
+          fetch_status?: string | null
+          text_truncated?: boolean | null
+          classified_model?: string | null
+          input_tokens?: number | null
+          cached_input_tokens?: number | null
+          output_tokens?: number | null
+          estimated_cost_usd?: number | null
+          classified_at?: string | null
           adopted_on?: string | null
           ai_assisted?: boolean
           announced_on?: string | null
@@ -1054,6 +1128,43 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          external_doc_id?: string | null
+          scope_tags?: string[]
+          primary_topic?: string | null
+          nature?: string | null
+          instrument_subtype?: string | null
+          source_tier?: string | null
+          attribution_caveat?: boolean
+          superseded_reason?: string | null
+          is_deregulatory_or_withdrawal?: boolean
+          reference_currency?: string | null
+          regulated_activity?: string[]
+          issuer_incorporation_req?: string | null
+          regime_scope?: string | null
+          co_authorities_text?: string | null
+          relevance?: string | null
+          tracker_record_type?: string | null
+          known_id_or_source_id?: string | null
+          parent_or_related_text?: string | null
+          supersedes_text?: string | null
+          has_dangling_ref?: boolean
+          application_date?: string | null
+          summary_ai?: string | null
+          ai_summary_source?: string | null
+          key_points?: string[]
+          needs_review?: boolean | null
+          review_reason?: string | null
+          suggested_status?: string | null
+          suggested_effective_date?: string | null
+          classified_layer?: string | null
+          fetch_status?: string | null
+          text_truncated?: boolean | null
+          classified_model?: string | null
+          input_tokens?: number | null
+          cached_input_tokens?: number | null
+          output_tokens?: number | null
+          estimated_cost_usd?: number | null
+          classified_at?: string | null
           adopted_on?: string | null
           ai_assisted?: boolean
           announced_on?: string | null
@@ -2023,6 +2134,38 @@ export type Database = {
       }
       policy_overview: {
         Row: {
+          external_doc_id: string | null
+          scope_tags: string[] | null
+          primary_topic: string | null
+          nature: string | null
+          instrument_subtype: string | null
+          source_tier: string | null
+          attribution_caveat: boolean | null
+          superseded_reason: string | null
+          is_deregulatory_or_withdrawal: boolean | null
+          reference_currency: string | null
+          regulated_activity: string[] | null
+          issuer_incorporation_req: string | null
+          regime_scope: string | null
+          co_authorities_text: string | null
+          relevance: string | null
+          tracker_record_type: string | null
+          known_id_or_source_id: string | null
+          parent_or_related_text: string | null
+          supersedes_text: string | null
+          has_dangling_ref: boolean | null
+          application_date: string | null
+          summary_ai: string | null
+          ai_summary_source: string | null
+          key_points: string[] | null
+          summary: string | null
+          key_provisions: string | null
+          consultation_closes_on: string | null
+          citation_title: string | null
+          citation_url: string | null
+          publication_period: string | null
+          publication_date_precision: string | null
+          public_developments: Json | null
           announced_on: string | null
           effective_on: string | null
           id: number | null
@@ -2062,6 +2205,7 @@ export type Database = {
       }
       stablecoin_monthly: {
         Row: {
+          source_granularity: string | null
           blockchain_slug: string | null
           days_with_data: number | null
           metric_slug: string | null

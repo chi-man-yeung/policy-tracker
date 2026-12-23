@@ -142,7 +142,12 @@ test.describe("disposable editorial database", () => {
       await (await request.get("/documents")).text();
     expect(await documents()).toContain("https://example.invalid/" + key);
     await assertWarm(true);
-    await item.getByText("Withdraw").click();
+    const editedTitle = title + " revised";
+    await item.getByLabel("title", { exact: true }).fill(editedTitle);
+    await item.getByRole("button", { name: "Save published changes" }).click();
+    await expect(item.locator("summary").first()).toContainText(editedTitle);
+    expect(await directory()).toContain(editedTitle);
+    await item.getByRole("button", { name: "Withdraw", exact: true }).click();
     await expect(item.locator("summary").first()).not.toContainText(
       "Published",
     );

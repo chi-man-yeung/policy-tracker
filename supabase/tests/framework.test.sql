@@ -16,15 +16,15 @@ do $$ begin
  if public.framework_suggest(repeat('x',32),null,null) then raise exception 'double run';end if;
 end $$;
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000087","role":"authenticated","exp":4102444800,"aal":"aal2","amr":[{"method":"totp"}]}';
+set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000087","role":"authenticated","exp":4102444800,"is_anonymous":false,"aal":"aal2","amr":[{"method":"totp"}]}';
 do $$ begin
  begin perform public.framework_review('list','{}');raise exception 'editor review';exception when insufficient_privilege then null;end;
 end $$;
-set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"aal":"aal1"}';
+set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"is_anonymous":false,"aal":"aal1"}';
 do $$ begin
  begin perform public.framework_review('list','{}');raise exception 'aal1 review';exception when insufficient_privilege then null;end;
 end $$;
-set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"aal":"aal2","amr":[{"method":"totp"}]}';
+set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"is_anonymous":false,"aal":"aal2","amr":[{"method":"totp"}]}';
 do $$ declare p jsonb:=public.framework_review('list','{}')->0;begin
  begin perform public.framework_review('publish',p);raise exception 'unverified publish';exception when raise_exception then if sqlerrm<>'Invalid review transition' then raise;end if;end;
  begin

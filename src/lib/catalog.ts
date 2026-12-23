@@ -1,10 +1,11 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { publicSettings } from "./env";
+import { displayName, visiblePlace } from "./places";
 import { publicDatabase } from "./supabase/public";
 
 const projection =
-  "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on";
+  "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on,summary,key_provisions,summary_ai,ai_summary_source,key_points,attribution_caveat,application_date,consultation_closes_on,nature,source_tier,primary_topic,superseded_reason,supersedes_text,citation_title,citation_url,publication_period,publication_date_precision,public_developments";
 async function batch(after: string) {
   let query = publicDatabase()
     .from("policy_overview")
@@ -16,7 +17,28 @@ async function batch(after: string) {
   if (error || !Array.isArray(data)) throw Error("Policy read failed");
   return data;
 }
-export type Policy = Awaited<ReturnType<typeof batch>>[number];
+type CatalogRow = Awaited<ReturnType<typeof batch>>[number];
+type Enriched =
+  | "summary"
+  | "key_provisions"
+  | "summary_ai"
+  | "ai_summary_source"
+  | "key_points"
+  | "attribution_caveat"
+  | "application_date"
+  | "consultation_closes_on"
+  | "nature"
+  | "source_tier"
+  | "primary_topic"
+  | "superseded_reason"
+  | "supersedes_text"
+  | "citation_title"
+  | "citation_url"
+  | "publication_period"
+  | "publication_date_precision"
+  | "public_developments";
+export type Policy = Omit<CatalogRow, Enriched> &
+  Partial<Pick<CatalogRow, Enriched>>;
 
 // Cache bounded, anonymous view reads only. Never put arbitrary search terms in the cache.
 export async function catalog() {
@@ -32,12 +54,14 @@ export async function catalog() {
       const rows = await read(cursor);
       result.push(
         ...rows
-          .filter((row) => row.jurisdiction_code !== "TW")
-          .map((row) =>
-            row.jurisdiction_code === "EA"
-              ? { ...row, jurisdiction_name: "European Union" }
-              : row,
-          ),
+          .filter((row) => visiblePlace(row.jurisdiction_code))
+          .map((row) => ({
+            ...row,
+            jurisdiction_name: displayName(
+              row.jurisdiction_code!,
+              row.jurisdiction_name!,
+            ),
+          })),
       );
       if (rows.length < 200) return result;
       const next = rows.at(-1)?.slug;
@@ -65,7 +89,9 @@ async function readJurisdictions() {
       .order("code")
       .range(offset, offset + 199);
     if (error || !data) throw Error("Jurisdictions unavailable");
-    all.push(...data.filter((row) => row.code !== "TW" && row.code !== "EA"));
+    all.push(
+      ...data.filter((row) => visiblePlace(row.code) && row.code !== "EA"),
+    );
     if (data.length < 200) return all;
     offset += data.length;
   }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SummaryFacts } from "../../status-summary";
 import Library from "../../documents/library";
-import { summarize } from "@/lib/document-index";
+import { currentDocument, summarize } from "@/lib/document-index";
 import { jurisdictions } from "@/lib/catalog";
 import {
   documents,
@@ -11,7 +11,7 @@ import {
   type DocumentRecord,
 } from "@/lib/public-records";
 import { citation } from "@/lib/policy-detail";
-import { placeUrl, regimeNames } from "@/lib/places";
+import { displayCode, placeUrl, regimeNames, visiblePlace } from "@/lib/places";
 import { regimes, jurisdictionGroup, policyEvents } from "@/lib/document-index";
 import { Crumbs, EventList, Warning } from "../../brief";
 export const dynamic = "force-dynamic";
@@ -66,8 +66,8 @@ export default async function Jurisdiction({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  if (code === "TW") notFound();
-  if (code === "EA") redirect("/jurisdictions/EU");
+  if (!visiblePlace(code)) notFound();
+  if (code !== displayCode(code)) redirect(placeUrl(code));
   const group = jurisdictionGroup(code);
   const [result, refs] = await Promise.all([
     documents((r) => jurisdictionGroup(r.jurisdiction_code!) === group),
@@ -136,13 +136,14 @@ export default async function Jurisdiction({
             ? ["EU", "EA"].includes(r.jurisdiction_code!)
             : r.jurisdiction_code === key,
         );
-        const events = policyEvents(list);
+        const current = list.filter(currentDocument);
+        const events = policyEvents(current);
         return (
           <section className="regime" id={key} key={key}>
             <h2>{regimeNames[key] ?? "Policy oversight"}</h2>
             <SummaryFacts summary={summarize(list, today)} />
-            <Overview rows={list} code={key} />
-            <h3>Documents ({list.length})</h3>
+            <Overview rows={current} code={key} />
+            <h3>Documents ({current.length})</h3>
             {list.length ? (
               <>
                 <Library
