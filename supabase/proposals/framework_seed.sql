@@ -64,14 +64,14 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "US",
-    "warning": "Recheck CLARITY procedural status.",
+    "warning": "CLARITY stalled in the Senate after September 2026 cloture failed. Confirm procedural status against primary sources.",
     "proposal": {
       "status": "adopted",
       "instruments": "GENIUS Act PL 119-27",
       "effective": "2027-01-18",
       "regulator": "OCC/FDIC/Fed/NCUA/Treasury",
       "development": "OCC final rule 2026-10-21; applications 2026-12-14",
-      "summary": "GENIUS Act (PL 119-27, 12 USC 5901 et seq), signed 18 Jul 2025, effective 18 Jan 2027: payment stablecoins only by permitted issuers, reserves, redemption, disclosure, AML/sanctions, no issuer yield; federal/state supervision split. OCC final rule 21 Oct 2026, applications from 14 Dec 2026. No federal DeFi/market-structure law enacted (CLARITY Act H.R.3633 stalled — procedural status recheck before publication). Non-permitted-issuer offering restriction 18 Jul 2028.",
+      "summary": "GENIUS Act (PL 119-27, 12 USC 5901 et seq), signed 18 Jul 2025, effective 18 Jan 2027: payment stablecoins only by permitted issuers, reserves, redemption, disclosure, AML/sanctions, no issuer yield; federal/state supervision split. OCC final rule 21 Oct 2026, applications from 14 Dec 2026. No federal DeFi/market-structure law enacted (CLARITY Act H.R.3633 stalled in the Senate after cloture failed in September 2026). Non-permitted-issuer offering restriction 18 Jul 2028.",
       "sources": [
         "https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-50.html",
         "https://www.congress.gov/bill/119th-congress/house-bill/3633/history"
@@ -80,7 +80,7 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "US-NY",
-    "warning": "Verify Part 202 adoption.",
+    "warning": "Part 202 remains proposed. Final adoption not confirmed as of December 2026.",
     "proposal": {
       "status": "active",
       "instruments": "23 NYCRR Part 200 BitLicense; DFS stablecoin guidance",
@@ -96,7 +96,7 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "CH",
-    "warning": "Confirm parliamentary dispatch.",
+    "warning": "Dispatch not yet published, checked December 2026. Verify current position.",
     "proposal": {
       "status": "developing",
       "instruments": "Proposed FinIA amendment (payment instrument / crypto institutions)",
@@ -106,6 +106,7 @@ from jsonb_to_recordset($baseline$
       "summary": "No dedicated stablecoin act in force; issuance assessed under banking/financial-services/AML law + FINMA Guidance 06/2024 (26 Jul 2024), redemption claims may be deposits, bank-guarantee model. Proposed Financial Institutions Act amendment creates payment instrument institutions (sole issuers of Swiss single-currency stable crypto payment instruments) and crypto-institutions; consultation 22 Oct 2025–6 Feb 2026, dispatch to Parliament not identified in sources reviewed (flag).",
       "sources": [
         "https://www.finma.ch/en/news/2024/07/20240726-m-am-06-24-stablecoins",
+        "https://www.sif.admin.ch/dam/it/sd-web/dUviLBIEgTjT/Faktenblatt%20Stablecoins%20EN.pdf",
         "https://www.sif.admin.ch/dam/it/sd-web/dUviLBIEgTjT/Faktenblatt%20Stablecoins%20EN.pdf"
       ]
     }
@@ -144,17 +145,18 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "KR",
-    "warning": "Secondary only. Obtain the official FSC text and bill record.",
+    "warning": "Official FSC release attached. Bill number, introduction date and hearing date remain secondary-only and are omitted.",
     "proposal": {
       "status": "developing",
       "instruments": "VAUPA (user protection); govt Digital Asset bill",
       "effective": "VAUPA 2024-07-19; bill not enacted",
       "regulator": "FSC/FSS/BOK",
       "development": "Govt bill announced 2026-11-24, hearing 2026-12-03",
-      "summary": "No operative won-stablecoin issuer licence. VAUPA effective 19 Jul 2024 (user protection, no issuer licence); AML registration under Specified Financial Transaction Information Act. Government bill \"Act on Innovation in the Digital Asset Industry and User Protection\" announced 24 Nov 2026, introduced 26 Nov 2026 (Bill 2223314, per Korean reporting), hearing 3 Dec 2026, not enacted: FSC authorisation, KRW 5bn capital, bank-majority consortia initially (fintech may be largest single shareholder), token issuance-plan approval, 1:1 segregated reserves, monthly disclosure, par redemption, no yield, significant-token designation at KRW 1tn, foreign issuers need Korean branch + registration. If enacted, in force 1 year after promulgation. DeFi: non-intermediated smart-contract transactions excluded, controlled arrangements in scope. Official English FSC URL not retrieved — verify before publication.",
+      "summary": "No operative won-stablecoin issuer licence. VAUPA effective 19 Jul 2024 (user protection, no issuer licence); AML registration under Specified Financial Transaction Information Act. Government bill \"Act on Innovation in the Digital Asset Industry and User Protection\" announced 24 Nov 2026, not enacted: FSC authorisation, KRW 5bn capital, bank-majority consortia initially (fintech may be largest single shareholder), token issuance-plan approval, 1:1 segregated reserves, monthly disclosure, par redemption, no yield, significant-token designation at KRW 1tn, foreign issuers need Korean branch + registration. If enacted, in force 1 year after promulgation. DeFi: non-intermediated smart-contract transactions excluded, controlled arrangements in scope. Official English FSC URL not retrieved — verify before publication.",
       "sources": [
         "https://www.bkl.co.kr/newsLetter/itemUrl.do?itemNo=6880",
-        "https://www.lawtimes.co.kr/news/articleView.html?idxno=230553"
+        "https://www.lawtimes.co.kr/news/articleView.html?idxno=230553",
+        "https://www.fsc.go.kr/eng/pr010101/88214"
       ]
     }
   },
@@ -223,7 +225,7 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "TH",
-    "warning": "Obtain the BOT hearing notice.",
+    "warning": "BOT stablecoin paper is corroborated by secondary sources only. Obtain official BOT source.",
     "proposal": {
       "status": "developing",
       "instruments": "Emergency Decree on Digital Asset Businesses 2018",
@@ -253,7 +255,7 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "ID",
-    "warning": "Secondary only for Law 4/2026 and roadmap timing.",
+    "warning": "Law 4/2026 and related claims are corroborated by secondary sources only. Obtain official law.",
     "proposal": {
       "status": "developing",
       "instruments": "P2SK Law 4/2023; POJK 27/2024, 23/2025",
@@ -268,7 +270,7 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "PH",
-    "warning": "Partial coverage only. Obtain the moratorium extension.",
+    "warning": "BSP memorandum M-2025-031 continues the VASP moratorium from 1 September 2025. Verify primary instrument before approval.",
     "proposal": {
       "status": "active",
       "instruments": "BSP Circular 1108 (2021); SEC MC 04/05-2025",
@@ -283,7 +285,7 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "VN",
-    "warning": "Recheck pilot licensing.",
+    "warning": "No pilot licence announced as of December 2026 checks. Recheck current position before approval.",
     "proposal": {
       "status": "restrictive",
       "instruments": "Digital Technology Industry Law 71/2025; Resolution 05/2025 pilot",
@@ -343,14 +345,14 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "CA",
-    "warning": "Exact assent day secondary only.",
+    "warning": "Assent day reported confirmed as 26 March 2026. Verify the official Act before approval.",
     "proposal": {
       "status": "adopted",
       "instruments": "Stablecoin Act (Bill C-15)",
       "effective": "Assented Mar 2026; intended fall 2027",
       "regulator": "Bank of Canada",
       "development": "Draft regulations consultation to 2026-12-23",
-      "summary": "Stablecoin Act (Bill C-15) assented Mar 2026 (exact day secondary-only), Bank of Canada registration for non-financial-institution fiat-backed issuers, 1:1 HQLA reserves, par redemption, no yield. Draft regulations consulted 24 Oct–23 Dec 2026; intended effect fall 2027.",
+      "summary": "Stablecoin Act (Bill C-15) assented 26 Mar 2026, Bank of Canada registration for non-financial-institution fiat-backed issuers, 1:1 HQLA reserves, par redemption, no yield. Draft regulations consulted 24 Oct–23 Dec 2026; intended effect fall 2027.",
       "sources": [
         "https://gazette.gc.ca/rp-pr/p1/2026/2026-10-24/html/reg1-eng.html",
         "https://www.canada.ca/en/department-finance/programs/financial-sector-policy/canadas-stablecoin-framework.html"
@@ -359,23 +361,24 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "AU",
-    "warning": "Resolve 8 vs 9 April. Adoption covers platforms only.",
+    "warning": "Act gives commencement 8 April 2027. ASIC roadmap says 9 April 2027. Verify discrepancy before approval. Platform rules only.",
     "proposal": {
       "status": "adopted",
       "instruments": "Digital Assets Framework Act 2026; payments licensing reform",
-      "effective": "DAF commences Apr 2027 (8 vs 9 Apr discrepancy)",
+      "effective": "Digital Assets Framework Act 8 Apr 2027 (ASIC roadmap says 9 Apr); payment stablecoin reforms remain draft.",
       "regulator": "ASIC, Treasury/APRA proposed",
       "development": "ASIC CP 392 Oct 2026",
       "summary": "Digital Assets Framework Act 2026: digital asset/tokenised custody platforms need AFSL, commences Apr 2027 (8 vs 9 Apr source discrepancy, verify), licence applications by 7 Oct 2027. Payment stablecoins as tokenised stored-value facilities still in payments-licensing draft reform, not law. ASIC INFO 225: stablecoins may already be financial products.",
       "sources": [
         "https://www.asic.gov.au/regulatory-resources/find-a-document/consultations/cp-392-digital-asset-law-reform-implementation-proposed-standards-and-guidance",
-        "https://treasury.gov.au/policy-topics/banking-and-finance/payments-licensing-reforms"
+        "https://treasury.gov.au/policy-topics/banking-and-finance/payments-licensing-reforms",
+        "https://www.legislation.gov.au/C2026A00038/asmade/2026-04-08/text/original/epub/OEBPS/document_1/document_1.html"
       ]
     }
   },
   {
     "code": "BR",
-    "warning": "Obtain BCB resolutions and verify bill status.",
+    "warning": "Resolutions 519, 520 and 521 corroborated by secondary sources only. Obtain direct official texts.",
     "proposal": {
       "status": "active",
       "instruments": "Law 14,478/2022; BCB Resolutions 519-521",
@@ -405,7 +408,7 @@ from jsonb_to_recordset($baseline$
   },
   {
     "code": "NG",
-    "warning": "Capital and reserve buffer secondary only.",
+    "warning": "CBN figures reported confirmed in the cited regulations. Verify primary text before approval.",
     "proposal": {
       "status": "active",
       "instruments": "ISA 2025; CBN Non-Security Virtual Assets Regulations",
