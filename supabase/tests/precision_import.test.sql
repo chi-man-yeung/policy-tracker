@@ -4,7 +4,7 @@ insert into auth.users(id) values ('00000000-0000-0000-0000-000000000088');
 insert into public.user_roles values ('00000000-0000-0000-0000-000000000088','editor');
 set local session authorization authenticator;
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"aal":"aal2","amr":[{"method":"totp"}]}';
+set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000088","role":"authenticated","exp":4102444800,"is_anonymous":false,"aal":"aal2","amr":[{"method":"totp"}]}';
 do $$ declare c jsonb; batch jsonb; rows_in jsonb; result jsonb; begin
  c:=public.editor_desk('catalog','{}');
  select jsonb_agg(jsonb_build_object('title','[SAMPLE] '||prec,'errors','[]'::jsonb,

@@ -26,6 +26,8 @@ export default function Library({
 }) {
   const [filters, set] = useState(initial);
   const [limit, show] = useState(20);
+  const [historical, setHistorical] = useState(false);
+  const [market, setMarket] = useState(false);
   function update(next: Filters) {
     set(next);
     show(20);
@@ -59,7 +61,12 @@ export default function Library({
       }
       return { key, values };
     });
-  const matches = records.filter((row) => matchesDocument(row, filters));
+  const eligible = records.filter(
+    (row) =>
+      (historical || row.status !== "superseded") &&
+      (market || row.sourceTier !== "market_intelligence"),
+  );
+  const matches = eligible.filter((row) => matchesDocument(row, filters));
   const seen = new Set<string>();
   return (
     <>
@@ -105,6 +112,30 @@ export default function Library({
         </div>
       </div>
       <div className="tags">
+        <label>
+          <input
+            type="checkbox"
+            checked={historical}
+            onChange={(e) => {
+              setHistorical(e.target.checked);
+              show(20);
+            }}
+          />{" "}
+          Show historical / superseded
+        </label>
+        {records.some((row) => row.sourceTier === "market_intelligence") && (
+          <label>
+            <input
+              type="checkbox"
+              checked={market}
+              onChange={(e) => {
+                setMarket(e.target.checked);
+                show(20);
+              }}
+            />{" "}
+            Include market intelligence
+          </label>
+        )}
         {options.map(
           ({ key, values }) =>
             filters[key] && (
@@ -130,11 +161,13 @@ export default function Library({
         {matches.length
           ? matches.length +
             " of " +
-            records.length +
+            eligible.length +
             " documents · " +
             (attention === "effective"
               ? "Soonest effective date first"
-              : "Latest publication first")
+              : attention === "consultation"
+                ? "Soonest closing date first"
+                : "Latest publication first")
           : "No matching documents. Try fewer filters."}
       </p>
       <ul className="results">
@@ -147,9 +180,13 @@ export default function Library({
               <time>
                 {attention === "effective"
                   ? "Effective " + dateLabel(row.effective)
-                  : row.published
-                    ? "Published " + dateLabel(row.published)
-                    : "Publication date not stated"}
+                  : attention === "consultation"
+                    ? row.closes
+                      ? "Closes " + dateLabel(row.closes)
+                      : "Closing date not stated"
+                    : row.published
+                      ? "Published " + dateLabel(row.published)
+                      : "Publication date not stated"}
               </time>
               <div>
                 <Link

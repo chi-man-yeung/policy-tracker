@@ -4,7 +4,7 @@ insert into auth.users(id) values ('00000000-0000-0000-0000-000000000099');
 insert into public.user_roles values ('00000000-0000-0000-0000-000000000099','admin');
 set local session authorization authenticator;
 set local role authenticated;
-set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000099","role":"authenticated","exp":4102444800,"aal":"aal2","amr":[{"method":"totp"}]}';
+set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000099","role":"authenticated","exp":4102444800,"is_anonymous":false,"aal":"aal2","amr":[{"method":"totp"}]}';
 do $$ begin
  if has_function_privilege('service_role','public.verified_release(text,jsonb)','execute')
     or has_function_privilege('anon','public.verified_release(text,jsonb)','execute')

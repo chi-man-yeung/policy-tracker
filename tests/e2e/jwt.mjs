@@ -13,6 +13,7 @@ export function sign(
     encode({
       sub: subject(id),
       role: "authenticated",
+      is_anonymous: false,
       aal,
       amr: [{ method }],
       exp: 2000000000,

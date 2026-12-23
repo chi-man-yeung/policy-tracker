@@ -27,9 +27,7 @@ export function ScopeNote({ code }: { code: string }) {
   if (code !== "EU" && code !== "EA") return null;
   return (
     <p className="quiet">
-      {code === "EU"
-        ? "EU legislation such as MiCA applies across all EU member states. ECB publications are listed separately under Euro area."
-        : "ECB and Eurosystem publications cover the euro-area countries. EU-wide legislation is listed under European Union."}
+      EU-wide legislation and ECB and Eurosystem publications are listed under European Union.
     </p>
   );
 }
@@ -79,7 +77,7 @@ export function AttentionLists({
                   {
                     effective: "By effective date, soonest first",
                     consultation:
-                      "By recorded status. Check the original for closing dates.",
+                      "By consultation closing date, soonest first.",
                     recent: "Latest documents by publication date",
                   }[group]
                 }
@@ -107,7 +105,10 @@ export function AttentionLists({
                           {group === "effective"
                             ? "Effective " + dateLabel(r.effective_on)
                             : group === "consultation"
-                              ? "Closing date not recorded"
+                              ? r.consultation_closes_on
+                                ? "Closes " +
+                                  dateLabel(r.consultation_closes_on)
+                                : "Closing date not recorded"
                               : r.published
                                 ? "Published " + dateLabel(r.published)
                                 : "Publication date not stated"}

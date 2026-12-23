@@ -999,86 +999,197 @@ export type Database = {
         Row: {
           adopted_on: string | null
           ai_assisted: boolean
+          ai_summary_source: string | null
           announced_on: string | null
+          application_date: string | null
+          attribution_caveat: boolean
+          cached_input_tokens: number | null
+          classified_at: string | null
+          classified_layer: string | null
+          classified_model: string | null
+          co_authorities_text: string | null
           consultation_closes_on: string | null
           created_at: string
           created_by: string | null
           effective_on: string | null
+          estimated_cost_usd: number | null
+          external_doc_id: string | null
+          fetch_status: string | null
+          has_dangling_ref: boolean
           id: number
           ingestion_job_id: number | null
+          input_tokens: number | null
+          instrument_subtype: string | null
           instrument_type: Database["public"]["Enums"]["instrument_type"]
+          is_deregulatory_or_withdrawal: boolean
           is_published: boolean
+          issuer_incorporation_req: string | null
           jurisdiction_id: number
+          key_points: string[]
           key_provisions: string | null
+          known_id_or_source_id: string | null
           lead_authority_id: number | null
+          nature: string | null
+          needs_review: boolean | null
           next_milestone: string | null
           next_milestone_on: string | null
           official_url: string | null
+          output_tokens: number | null
+          parent_or_related_text: string | null
+          primary_topic: string | null
+          reference_currency: string | null
+          regime_scope: string | null
+          regulated_activity: string[]
+          relevance: string | null
+          review_reason: string | null
+          scope_tags: string[]
           search: unknown
           short_title: string | null
           slug: string
+          source_tier: string | null
           status: Database["public"]["Enums"]["policy_status"]
+          suggested_effective_date: string | null
+          suggested_status: string | null
           summary: string | null
+          summary_ai: string | null
           superseded_by_id: number | null
+          superseded_reason: string | null
+          supersedes_text: string | null
           tags: string[]
+          text_truncated: boolean | null
           title: string
+          tracker_record_type: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           adopted_on?: string | null
           ai_assisted?: boolean
+          ai_summary_source?: string | null
           announced_on?: string | null
+          application_date?: string | null
+          attribution_caveat?: boolean
+          cached_input_tokens?: number | null
+          classified_at?: string | null
+          classified_layer?: string | null
+          classified_model?: string | null
+          co_authorities_text?: string | null
           consultation_closes_on?: string | null
           created_at?: string
           created_by?: string | null
           effective_on?: string | null
+          estimated_cost_usd?: number | null
+          external_doc_id?: string | null
+          fetch_status?: string | null
+          has_dangling_ref?: boolean
           id?: never
           ingestion_job_id?: number | null
+          input_tokens?: number | null
+          instrument_subtype?: string | null
           instrument_type: Database["public"]["Enums"]["instrument_type"]
+          is_deregulatory_or_withdrawal?: boolean
           is_published?: boolean
+          issuer_incorporation_req?: string | null
           jurisdiction_id: number
+          key_points?: string[]
           key_provisions?: string | null
+          known_id_or_source_id?: string | null
           lead_authority_id?: number | null
+          nature?: string | null
+          needs_review?: boolean | null
           next_milestone?: string | null
           next_milestone_on?: string | null
           official_url?: string | null
+          output_tokens?: number | null
+          parent_or_related_text?: string | null
+          primary_topic?: string | null
+          reference_currency?: string | null
+          regime_scope?: string | null
+          regulated_activity?: string[]
+          relevance?: string | null
+          review_reason?: string | null
+          scope_tags?: string[]
           search?: never
           short_title?: string | null
           slug: string
+          source_tier?: string | null
           status?: Database["public"]["Enums"]["policy_status"]
+          suggested_effective_date?: string | null
+          suggested_status?: string | null
           summary?: string | null
+          summary_ai?: string | null
           superseded_by_id?: number | null
+          superseded_reason?: string | null
+          supersedes_text?: string | null
           tags?: string[]
+          text_truncated?: boolean | null
           title: string
+          tracker_record_type?: string | null
           updated_at?: string
         }
         Update: {
           adopted_on?: string | null
           ai_assisted?: boolean
+          ai_summary_source?: string | null
           announced_on?: string | null
+          application_date?: string | null
+          attribution_caveat?: boolean
+          cached_input_tokens?: number | null
+          classified_at?: string | null
+          classified_layer?: string | null
+          classified_model?: string | null
+          co_authorities_text?: string | null
           consultation_closes_on?: string | null
           created_at?: string
           created_by?: string | null
           effective_on?: string | null
+          estimated_cost_usd?: number | null
+          external_doc_id?: string | null
+          fetch_status?: string | null
+          has_dangling_ref?: boolean
           id?: never
           ingestion_job_id?: number | null
+          input_tokens?: number | null
+          instrument_subtype?: string | null
           instrument_type?: Database["public"]["Enums"]["instrument_type"]
+          is_deregulatory_or_withdrawal?: boolean
           is_published?: boolean
+          issuer_incorporation_req?: string | null
           jurisdiction_id?: number
+          key_points?: string[]
           key_provisions?: string | null
+          known_id_or_source_id?: string | null
           lead_authority_id?: number | null
+          nature?: string | null
+          needs_review?: boolean | null
           next_milestone?: string | null
           next_milestone_on?: string | null
           official_url?: string | null
+          output_tokens?: number | null
+          parent_or_related_text?: string | null
+          primary_topic?: string | null
+          reference_currency?: string | null
+          regime_scope?: string | null
+          regulated_activity?: string[]
+          relevance?: string | null
+          review_reason?: string | null
+          scope_tags?: string[]
           search?: never
           short_title?: string | null
           slug?: string
+          source_tier?: string | null
           status?: Database["public"]["Enums"]["policy_status"]
+          suggested_effective_date?: string | null
+          suggested_status?: string | null
           summary?: string | null
+          summary_ai?: string | null
           superseded_by_id?: number | null
+          superseded_reason?: string | null
+          supersedes_text?: string | null
           tags?: string[]
+          text_truncated?: boolean | null
           title?: string
+          tracker_record_type?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1391,7 +1502,7 @@ export type Database = {
           jurisdiction_id?: number | null
           language?: string
           policy_id?: number | null
-          publication_date_precision?: string
+          publication_date_precision: string
           published_on?: string | null
           publisher?: string | null
           storage_path?: string | null
@@ -2023,22 +2134,54 @@ export type Database = {
       }
       policy_overview: {
         Row: {
+          ai_summary_source: string | null
           announced_on: string | null
+          application_date: string | null
+          attribution_caveat: boolean | null
+          citation_title: string | null
+          citation_url: string | null
+          co_authorities_text: string | null
+          consultation_closes_on: string | null
           effective_on: string | null
+          external_doc_id: string | null
+          has_dangling_ref: boolean | null
           id: number | null
+          instrument_subtype: string | null
           instrument_type: Database["public"]["Enums"]["instrument_type"] | null
+          is_deregulatory_or_withdrawal: boolean | null
+          issuer_incorporation_req: string | null
           jurisdiction_code: string | null
           jurisdiction_name: string | null
+          key_points: string[] | null
+          key_provisions: string | null
+          known_id_or_source_id: string | null
           last_development_on: string | null
           lead_authority: string | null
+          nature: string | null
           next_milestone: string | null
           next_milestone_on: string | null
+          parent_or_related_text: string | null
+          primary_topic: string | null
+          public_developments: Json | null
+          publication_date_precision: string | null
+          publication_period: string | null
+          reference_currency: string | null
+          regime_scope: string | null
           region: string | null
+          regulated_activity: string[] | null
+          relevance: string | null
+          scope_tags: string[] | null
           short_title: string | null
           slug: string | null
+          source_tier: string | null
           status: Database["public"]["Enums"]["policy_status"] | null
+          summary: string | null
+          summary_ai: string | null
+          superseded_reason: string | null
+          supersedes_text: string | null
           title: string | null
           topics: string[] | null
+          tracker_record_type: string | null
           updated_at: string | null
         }
         ComputedFields: never
@@ -2067,6 +2210,7 @@ export type Database = {
           metric_slug: string | null
           month: string | null
           segment: string | null
+          source_granularity: string | null
           stablecoin_slug: string | null
           unit: string | null
           value: number | null
@@ -2077,9 +2221,12 @@ export type Database = {
     }
     Functions: {
       editor_desk: { Args: { op: string; payload: Json }; Returns: Json }
-      framework_map: { Args: never; Returns: Json }
+      framework_map: { Args: Record<PropertyKey, never>; Returns: Json }
       framework_review: { Args: { op: string; payload: Json }; Returns: Json }
-      framework_suggest: { Args: { secret: string; base_id: number | null; candidate: Json }; Returns: boolean }
+      framework_suggest: {
+        Args: { base_id: number; candidate: Json; secret: string }
+        Returns: boolean
+      }
       policy_detail: { Args: { policy_slug: string }; Returns: Json }
       verified_release: { Args: { op: string; payload: Json }; Returns: Json }
     }

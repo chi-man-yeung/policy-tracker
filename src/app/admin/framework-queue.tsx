@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { access, type Desk } from "./auth";
 import { definitions, fields, type Proposal } from "@/lib/frameworks";
 type Entry = {
@@ -41,7 +41,10 @@ async function decide(form: FormData) {
     });
   });
   revalidatePath("/admin");
-  if (op === "publish") revalidatePath("/map");
+  if (op === "publish") {
+    revalidatePath("/jurisdictions");
+    updateTag("public-policies");
+  }
 }
 function Evidence({ item }: { item: Proposal }) {
   return (

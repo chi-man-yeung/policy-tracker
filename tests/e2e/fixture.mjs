@@ -1,6 +1,14 @@
 import { policies, sampleDetail, regimeDetails } from "./catalog.mjs";
 import { createServer } from "node:http";
 import { sign, api } from "./jwt.mjs";
+function mockDetail(slug) {
+  if (regimeDetails.has(slug)) return regimeDetails.get(slug);
+  if (!policies.some(p => p.slug === slug)) return null;
+  if (slug === "sample-0") return sampleDetail;
+  const sources = slug === "sample-2" || slug === "sample-3" ? [sampleDetail.sources[0]]
+    : slug === "sample-5" ? [{ title:"[SAMPLE] Reporting appendix",url:"https://example.invalid/appendix", published_on:null, publication_date_precision:"month",publication_period:"2025-01" }] : [];
+  return {summary:null,key_provisions:null,developments:[],sources};
+}
 let reads = 0;
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -102,34 +110,8 @@ createServer(async (req, res) => {
     for await (const chunk of req) body += chunk;
     const slug = JSON.parse(body).policy_slug;
     res.setHeader("Content-Type", "application/json");
-    if (regimeDetails.has(slug))
-      return res.end(JSON.stringify(regimeDetails.get(slug)));
-    if (policies.some((p) => p.slug === slug))
-      return res.end(
-        JSON.stringify(
-          slug === "sample-0"
-            ? sampleDetail
-            : {
-                summary: null,
-                key_provisions: null,
-                developments: [],
-                sources:
-                  slug === "sample-2" || slug === "sample-3"
-                    ? [sampleDetail.sources[0]]
-                    : slug === "sample-5"
-                      ? [
-                          {
-                            title: "[SAMPLE] Reporting appendix",
-                            url: "https://example.invalid/appendix",
-                            published_on: null,
-                            publication_date_precision: "month",
-                            publication_period: "2025-01",
-                          },
-                        ]
-                      : [],
-              },
-        ),
-      );
+    const detail = mockDetail(slug);
+    if (detail) return res.end(JSON.stringify(detail));
     if (process.env.PT_LOCAL === "1") {
       const response = await fetch(api + "/rpc/policy_detail", {
         method: "POST",
@@ -193,9 +175,11 @@ createServer(async (req, res) => {
       ).length;
     return res.end(JSON.stringify(rows));
   }
-  const directory =
-    params.get("select") ===
-    "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on";
+  const directory = params
+    .get("select")
+    ?.startsWith(
+      "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on,",
+    );
   if (
     url.pathname !== "/rest/v1/policy_overview" ||
     (!directory &&
@@ -213,13 +197,34 @@ createServer(async (req, res) => {
     res.writeHead(403);
     return res.end(JSON.stringify({ message: "fixture-private-detail" }));
   }
+  const mockRows = policies.map((p) => {
+    const d = mockDetail(p.slug);
+    const citations = d.sources.filter((s) =>
+      /^https?:\/\/[^@/\s]+(?:\/|$)/.test(s.url),
+    );
+    const first = citations
+      .filter((s) => s.publication_period ?? s.published_on)
+      .sort((a, b) => (a.publication_period ?? a.published_on).localeCompare(b.publication_period ?? b.published_on))[0];
+    const original =
+      citations.find((s) => /\.pdf\b/i.test(s.url)) ?? citations[0];
+    return {
+      ...p,
+      summary: d.summary,
+      key_provisions: d.key_provisions,
+      public_developments: d.developments,
+      publication_period:
+        first?.publication_period ?? first?.published_on ?? null,
+      citation_url: original?.url,
+      citation_title: original?.title,
+    };
+  });
   if (process.env.PT_LOCAL === "1") {
     if (directory) reads++;
     const result = await fetch(api + "/policy_overview" + url.search);
     if (directory && result.ok) {
       const after = (params.get("slug") ?? "").replace(/^gt\./, "");
       const records = [
-        ...policies.filter((p) => p.slug > after),
+        ...mockRows.filter((p) => p.slug > after),
         ...(await result.json()),
       ];
       records.sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
@@ -228,5 +233,5 @@ createServer(async (req, res) => {
     res.statusCode = result.status;
     return res.end(await result.text());
   }
-  res.end(JSON.stringify(directory ? policies : []));
+  res.end(JSON.stringify(directory ? mockRows : []));
 }).listen(Number(process.argv[2]), "127.0.0.1");

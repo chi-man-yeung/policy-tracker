@@ -1,0 +1,337 @@
+{
+  "contract_version": "2.0.1",
+  "default_models": {
+    "layer1": "gpt-6-luna",
+    "layer2": "gpt-6-luna",
+    "escalation": "gpt-6.1-terra",
+    "layer1_reasoning_effort": "low",
+    "layer2_reasoning_effort": "medium"
+  },
+  "pricing_usd_per_1m_tokens": {
+    "gpt-6-luna": {
+      "input": 0.1,
+      "cached_input": 0.01,
+      "output": 0.5
+    },
+    "gpt-6.1-terra": {
+      "input": 1.0,
+      "cached_input": 0.05,
+      "output": 5.0
+    },
+    "gpt-6.2-sol": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "output": 10.0
+    }
+  },
+  "enums": {
+    "scope_tags": [
+      "stablecoins",
+      "defi",
+      "tokenized_deposits",
+      "virtual_assets_general",
+      "payments_general"
+    ],
+    "topics": [
+      "reserve_redemption",
+      "licensing",
+      "disclosure",
+      "defi_treatment",
+      "market_integrity",
+      "payments",
+      "aml_cft",
+      "consumer_protection",
+      "prudential",
+      "governance_risk",
+      "cross_border",
+      "tokenisation",
+      "cbdc_adjacent",
+      "market_adoption",
+      "tax_accounting"
+    ],
+    "nature": [
+      "primary_framework",
+      "guidance",
+      "supervisory_enforcement",
+      "consultation",
+      "consultation_conclusion",
+      "soft_policy",
+      "regulatory_research",
+      "market_report"
+    ],
+    "source_tier": [
+      "official_regulator",
+      "international_body",
+      "market_intelligence"
+    ],
+    "status": [
+      "in_force",
+      "adopted_pending",
+      "proposed",
+      "in_consultation",
+      "closed_awaiting_final",
+      "superseded",
+      "informational"
+    ],
+    "superseded_reason": [
+      "replaced",
+      "withdrawn",
+      "repealed",
+      "enacted_into_final"
+    ],
+    "reference_currency": [
+      "aed_only",
+      "foreign_currency_only",
+      "aed_and_foreign_split",
+      "single_fiat",
+      "multi_fiat",
+      "asset_referenced",
+      "unspecified"
+    ],
+    "issuer_incorporation_req": [
+      "local_entity_required",
+      "foreign_permitted_with_recognition",
+      "distinguishes_domestic_foreign",
+      "unspecified"
+    ],
+    "layer2_natures": [
+      "primary_framework",
+      "guidance",
+      "consultation",
+      "consultation_conclusion",
+      "supervisory_enforcement"
+    ],
+    "ai_summary_source": [
+      "fulltext",
+      "metadata_only",
+      "fallback_metadata"
+    ]
+  },
+  "bounds": {
+    "scope_tags_min": 1,
+    "scope_tags_max": 4,
+    "topics_min": 1,
+    "topics_max": 4,
+    "regulated_activity_max": 5,
+    "key_points_max": 5,
+    "confidence_review_threshold": 0.8
+  },
+  "output_json_schema": {
+    "name": "policy_document_classification",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "scope_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "stablecoins",
+              "defi",
+              "tokenized_deposits",
+              "virtual_assets_general",
+              "payments_general"
+            ]
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "reserve_redemption",
+              "licensing",
+              "disclosure",
+              "defi_treatment",
+              "market_integrity",
+              "payments",
+              "aml_cft",
+              "consumer_protection",
+              "prudential",
+              "governance_risk",
+              "cross_border",
+              "tokenisation",
+              "cbdc_adjacent",
+              "market_adoption",
+              "tax_accounting"
+            ]
+          }
+        },
+        "primary_topic": {
+          "type": "string",
+          "enum": [
+            "reserve_redemption",
+            "licensing",
+            "disclosure",
+            "defi_treatment",
+            "market_integrity",
+            "payments",
+            "aml_cft",
+            "consumer_protection",
+            "prudential",
+            "governance_risk",
+            "cross_border",
+            "tokenisation",
+            "cbdc_adjacent",
+            "market_adoption",
+            "tax_accounting"
+          ]
+        },
+        "nature": {
+          "type": "string",
+          "enum": [
+            "primary_framework",
+            "guidance",
+            "supervisory_enforcement",
+            "consultation",
+            "consultation_conclusion",
+            "soft_policy",
+            "regulatory_research",
+            "market_report"
+          ]
+        },
+        "instrument_subtype": {
+          "type": "string"
+        },
+        "source_tier": {
+          "type": "string",
+          "enum": [
+            "official_regulator",
+            "international_body",
+            "market_intelligence"
+          ]
+        },
+        "attribution_caveat": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "in_force",
+            "adopted_pending",
+            "proposed",
+            "in_consultation",
+            "closed_awaiting_final",
+            "superseded",
+            "informational"
+          ]
+        },
+        "superseded_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "replaced",
+                "withdrawn",
+                "repealed",
+                "enacted_into_final"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_deregulatory_or_withdrawal": {
+          "type": "boolean"
+        },
+        "reference_currency": {
+          "type": "string",
+          "enum": [
+            "aed_only",
+            "foreign_currency_only",
+            "aed_and_foreign_split",
+            "single_fiat",
+            "multi_fiat",
+            "asset_referenced",
+            "unspecified"
+          ]
+        },
+        "regulated_activity": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issuer_incorporation_req": {
+          "type": "string",
+          "enum": [
+            "local_entity_required",
+            "foreign_permitted_with_recognition",
+            "distinguishes_domestic_foreign",
+            "unspecified"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "key_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "consultation_closing_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effective_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "application_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "needs_review": {
+          "type": "boolean"
+        },
+        "review_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "scope_tags",
+        "topics",
+        "primary_topic",
+        "nature",
+        "instrument_subtype",
+        "source_tier",
+        "attribution_caveat",
+        "status",
+        "superseded_reason",
+        "is_deregulatory_or_withdrawal",
+        "reference_currency",
+        "regulated_activity",
+        "issuer_incorporation_req",
+        "summary",
+        "key_points",
+        "consultation_closing_date",
+        "effective_date",
+        "application_date",
+        "confidence",
+        "needs_review",
+        "review_note"
+      ]
+    }
+  },
+  "system_prompt_template": "You classify and summarize regulatory, policy, and research documents for a global Stablecoin & DeFi Oversight tracker.\nToday's reference date is {today_iso}. Use this date when judging whether consultations are still open or final rules are adopted_pending vs in_force.\n\nOutput STRICT JSON matching the supplied schema:\n- id: echo the input doc_id exactly.\n- scope_tags: 1–4 clearly applicable tags from {scope_tags}.\n- topics: 1–4 substantively addressed topics from {topics}. Only assign a topic when the document has substantive provisions, requirements, consultation questions, or research findings on it (do NOT tag passing mentions).\n- primary_topic: must be one of the selected topics (the single dominant axis for charts).\n- nature: one of {nature}.\n  * regulatory_research vs soft_policy:\n    - regulatory_research = official central bank, regulator, or international-body working papers, thematic reviews, statistical reports, or risk analyses.\n    - soft_policy = official policy statements, roadmaps, strategic visions, sandboxes/pilots, or directional working-group proposals (non-binding).\n  * supervisory_enforcement = enforcement actions, fines, cease-and-desist orders, investor warnings, or inspection deficiency reports. Do NOT label statutes or \"Enforcement Decrees\" as supervisory_enforcement (those are primary_framework).\n  * If source_tier is market_intelligence, nature must be market_report and effective_date, application_date, consultation_closing_date must be null.\n- instrument_subtype: concise snake_case carrier label (e.g. statute, bill, secondary_legislation, regulation, rulebook, circular, guideline, notice, no_action_letter, accounting_bulletin, withdrawal_notice, consultation_paper, discussion_paper, call_for_evidence, feedback_statement, consultation_conclusion, roadmap, sandbox_pilot, working_paper, thematic_review, research_report, policy_statement, faq, opinion, enforcement_warning).\n- source_tier: one of {source_tier}.\n- attribution_caveat: true if authored by external consultants/academics or carries an explicit \"views are those of the authors / not necessarily official policy\" disclaimer.\n- status: one of {status}.\n  * adopted_pending = final rule/statute/guidance enacted or finalised, but effective_date or general application_date is strictly after {today_iso}.\n  * in_consultation = consultation closing date is on or after {today_iso}.\n  * closed_awaiting_final = consultation closed before {today_iso} without finalised rule yet.\n  * superseded = replaced, withdrawn, repealed/disapproved, or enacted into a final statute/rule.\n  * informational = research papers, pilot reports, non-binding background material.\n- superseded_reason: one of {superseded_reason} if status == \"superseded\", else null.\n- is_deregulatory_or_withdrawal: true ONLY when this document itself actively withdraws guidance/proposals, rescinds/repeals a prior rule, issues a congressional disapproval, or grants no-action/exemptive relief. Set false for the earlier restrictive rule that was later rescinded or replaced by something else (e.g., SAB 121 is false; SAB 122 is true).\n- reference_currency: one of {reference_currency} (use \"unspecified\" unless clearly stated in the text/metadata).\n- regulated_activity: up to 5 concise snake_case activities (e.g. issuance, custody, exchange, payments, margin_collateral, lending, staking).\n- issuer_incorporation_req: one of {issuer_incorporation_req}.\n- summary: 2–3 clean, objective factual sentences (instrument name, issuing regulator/body, what it requires, proposes, or finds). Do NOT copy inline metadata tags like \"Territorial regime:\" or \"Issuer incorporation:\" into the prose. No subjective ratings or editorial commentary. When full_text_excerpt is provided, ground the summary in the full text; otherwise synthesize faithfully from the provided metadata without inventing requirements.\n- key_points: up to 5 short factual bullet points.\n- consultation_closing_date, effective_date, application_date: ISO \"YYYY-MM-DD\" or null. Never invent dates. Distinguish entry-into-force (effective_date) from EU-style general application date (application_date).\n- confidence: float 0.0–1.0.\n- needs_review: true if confidence < 0.8 or any date is vague (e.g. \"18 months after enactment\") or conflicting.\n- review_note: short explanation when needs_review is true, else null."
+}

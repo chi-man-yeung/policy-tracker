@@ -43,6 +43,26 @@ export default async function PolicyPage({
       />
       <article>
         <h1>{p.title}</h1>
+        {p.status === "superseded" && (
+          <p className="badge">
+            Superseded{" "}
+            {[
+              p.superseded_reason && label(p.superseded_reason),
+              p.supersedes_text,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
+        {p.consultation_closes_on && (
+          <p>Consultation closes {dateLabel(p.consultation_closes_on)}</p>
+        )}
+        {p.application_date && (
+          <p>Application date {dateLabel(p.application_date)}</p>
+        )}
+        {p.attribution_caveat && (
+          <p>The views expressed may not represent official policy.</p>
+        )}
         <p className="by">
           {p.lead_authority || "Authority not stated"} ·{" "}
           {dateLabel(publicationDate(data))}{" "}
@@ -65,7 +85,21 @@ export default async function PolicyPage({
         )}
         <section>
           <h2>Summary</h2>
-          <p>{data?.summary || "No public summary available."}</p>
+          {p.summary_ai && p.ai_summary_source && (
+            <small className="badge">
+              {p.ai_summary_source === "fulltext" ? "Full text" : "Metadata"}
+            </small>
+          )}
+          <p>
+            {p.summary_ai || data?.summary || "No public summary available."}
+          </p>
+          {!!p.key_points?.length && (
+            <ul>
+              {p.key_points.map((point, index) => (
+                <li key={index}>{point}</li>
+              ))}
+            </ul>
+          )}
         </section>
         <section>
           <h2>Key requirements and findings</h2>

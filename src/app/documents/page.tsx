@@ -11,6 +11,7 @@ import {
 import { Crumbs, Warning } from "../brief";
 import Library from "./library";
 import Link from "next/link";
+export const dynamic = "force-dynamic";
 export const metadata = siteMetadata("Documentation library");
 export default async function Documents({
   searchParams,

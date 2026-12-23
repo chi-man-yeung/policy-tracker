@@ -22,32 +22,37 @@ export function publicationDate(data?: PublicDetail) {
   );
 }
 
-// Use only slugs returned by the anonymous overview. Retain the existing
-// per-document cache and avoid a request burst against the detail RPC.
+// The anonymous overview includes the citation and timeline fields used by lists.
 export async function documents(
   include: (row: Policy) => boolean = () => true,
 ) {
   const rows = await catalog();
   if (!rows) return null;
-  const selected = rows.filter(include);
-  const records: DocumentRecord[] = [];
-  let incomplete = false;
-  for (let i = 0; i < selected.length; i += 8) {
-    const batch = selected.slice(i, i + 8);
-    const results = await Promise.all(batch.map((p) => detail(p.slug!)));
-    batch.forEach((p, index) => {
-      const data = results[index];
-      if (data === null) return; // Withdrawn since the overview read.
-      if (!data) incomplete = true;
-      records.push({ ...p, data, published: publicationDate(data) });
-    });
-  }
+  const records: DocumentRecord[] = rows.filter(include).map((row) => ({
+    ...row,
+    published: row.publication_period ?? null,
+    data: {
+      summary: row.summary_ai ?? row.summary ?? null,
+      key_provisions: row.key_provisions ?? null,
+      developments: (row.public_developments ??
+        []) as PublicDetail["developments"],
+      sources: row.citation_url
+        ? [
+            {
+              title: row.citation_title ?? null,
+              url: row.citation_url,
+              published_on: row.publication_period ?? null,
+            },
+          ]
+        : [],
+    },
+  }));
   records.sort(
     (a, b) =>
       (b.published ?? "").localeCompare(a.published ?? "") ||
       a.title!.localeCompare(b.title!, "en"),
   );
-  return { records, incomplete };
+  return { records, incomplete: false };
 }
 
 export function libraryRow(row: DocumentRecord) {

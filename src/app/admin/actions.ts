@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { updateTag, revalidatePath } from "next/cache";
 import { env } from "node:process";
 import { auth, access, identity } from "./auth";
-import { inspect, read } from "./importer";
+import { inspect, read, mergeClassifier } from "./importer";
 import {
   fields,
   tables,
@@ -192,7 +192,12 @@ export async function upload(f: FormData): Promise<{
 }> {
   try {
     return await access(async (desk) => {
-      const file = await read(f.get("file") as File);
+      const workbook = await read(f.get("file") as File);
+      const overlay = f.get("classifier");
+      const file =
+        overlay instanceof File && overlay.size
+          ? await mergeClassifier(workbook, overlay)
+          : workbook;
       if (!f.has("map")) return { headers: file.headers };
       const result = await inspect(
         desk,
@@ -200,8 +205,12 @@ export async function upload(f: FormData): Promise<{
         JSON.parse(String(f.get("map"))),
         JSON.parse(String(f.get("aliases"))),
         String(f.get("proof") || ""),
+        f.get("mode") === "enrich" ? "enrich" : "draft",
       );
-      if (result.count) revalidatePath("/admin");
+      if (result.count) {
+        updateTag("public-policies");
+        revalidatePath("/admin");
+      }
       return { headers: file.headers, ...result };
     });
   } catch {

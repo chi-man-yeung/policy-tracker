@@ -8,7 +8,12 @@ import { Glass } from "./navigation";
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const result = await documents();
-  const rows = result?.records ?? [];
+  const rows =
+    result?.records.filter(
+      (row) =>
+        row.status !== "superseded" &&
+        row.source_tier !== "market_intelligence",
+    ) ?? [];
 
   const today = new Date().toISOString().slice(0, 10);
   return (

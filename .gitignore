@@ -9,3 +9,7 @@ playwright-report/
 test-results/
 .vercel/
 next-env.d.ts
+
+data/imports/
+*-checkpoint.jsonl
+*-failed.json

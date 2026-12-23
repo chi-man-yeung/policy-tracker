@@ -1,3 +1,5 @@
+import { displayCode, displayName, regimes } from "./places";
+export { jurisdictionGroup, regimes } from "./places";
 import { exactDay, partialPeriod } from "./format";
 import type { Policy } from "./catalog";
 import type { DocumentRecord } from "./public-records";
@@ -31,7 +33,7 @@ export function policyEvents(records: DocumentRecord[]) {
             p.jurisdiction_code === "EA"
               ? "European Union"
               : p.jurisdiction_name!,
-          code: p.jurisdiction_code === "EA" ? "EU" : p.jurisdiction_code!,
+          code: displayCode(p.jurisdiction_code!),
         });
     }
     add(p.published, "Publication");
@@ -44,11 +46,6 @@ export function policyEvents(records: DocumentRecord[]) {
     (a, b) =>
       b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "en"),
   );
-}
-
-export const regimes = ["AE", "AE-ADGM", "AE-DIFC", "AE-DUB"];
-export function jurisdictionGroup(code: string) {
-  return regimes.includes(code) ? "AE" : code === "EA" ? "EU" : code;
 }
 
 export const filterKeys = [
@@ -83,13 +80,15 @@ export function indexDocument(p: DocumentRecord) {
   return {
     title: title!,
     slug: slug!,
-    jurisdiction: jurisdiction_code === "EA" ? "EU" : jurisdiction_code!,
-    place: jurisdiction_code === "EA" ? "European Union" : jurisdiction_name!,
+    jurisdiction: displayCode(jurisdiction_code!),
+    place: displayName(jurisdiction_code!, jurisdiction_name!),
     authority: lead_authority,
     status,
     topics: topics ?? [],
     published,
     effective: p.effective_on,
+    closes: p.consultation_closes_on,
+    sourceTier: p.source_tier,
     year: published?.slice(0, 4),
     type: instrument_type,
     text: normalized(
@@ -144,28 +143,50 @@ export function attentionRows(
 ) {
   if (group === "effective") return comingIntoEffect(rows, today);
   return rows
+    .filter(currentDocument)
     .filter((r) =>
       group === "consultation"
-        ? r.status === "in_consultation"
+        ? r.status === "in_consultation" &&
+          (!r.consultation_closes_on || r.consultation_closes_on >= today)
         : (exactDay(r.published) || partialPeriod(r.published)) &&
           r.published <= today,
     )
     .sort(
       (a, b) =>
+        (group === "consultation"
+          ? (a.consultation_closes_on ?? "9999").localeCompare(
+              b.consultation_closes_on ?? "9999",
+            )
+          : 0) ||
         (b.published ?? "").localeCompare(a.published ?? "") ||
         a.title!.localeCompare(b.title!, "en"),
     );
 }
 export function comingIntoEffect(rows: DocumentRecord[], today: string) {
   return rows
-    .filter((r) => exactDay(r.effective_on) && r.effective_on > today)
+    .filter(
+      (r) =>
+        currentDocument(r) &&
+        exactDay(r.effective_on) &&
+        r.effective_on > today,
+    )
     .sort(
       (a, b) =>
         a.effective_on!.localeCompare(b.effective_on!) ||
         a.title!.localeCompare(b.title!, "en"),
     );
 }
-export function summarize(rows: DocumentRecord[], today: string) {
+export function currentDocument(row: {
+  status: string | null;
+  source_tier?: string | null;
+}) {
+  return (
+    row.status !== "superseded" && row.source_tier !== "market_intelligence"
+  );
+}
+
+export function summarize(records: DocumentRecord[], today: string) {
+  const rows = records.filter(currentDocument);
   const statuses = new Map<string, number>();
   for (const r of rows) {
     const status = r.status ?? "not_stated";
