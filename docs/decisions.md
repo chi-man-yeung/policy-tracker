@@ -99,3 +99,8 @@ The workbook status mapping preserves the classifications in the existing databa
 Migration 0016 keeps the 0012 release RPC intact. Confirm whether batch 1259 is published before enriching it. The old release proof refuses to publish if its selected rows were edited after audit event 1259.
 
 The local proposal retains MFA in the editorial desk. Automatic approval review blocked removing that gate.
+
+
+### Hosted application of 0016
+
+Supabase project `aepuljaucjizxtsqkuyn` recorded `0016_master_v4` as version `20261223164906`. Both the reviewed file and recorded SQL have SHA-256 `0dc75a3fdeb365b0b356a4ed78d4b885facefc9c23c0640d8eedcccef48992ee`. The anonymous view and private-column checks passed, and batch 1259 remained at 329 published records and 11 drafts. The public types were regenerated from the applied schema. See the [handoff](master-v4-handoff.md) for verification details.

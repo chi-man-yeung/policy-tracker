@@ -1,55 +1,13 @@
 # Master classification v4 handoff
 
-Migration 0016 is a local proposal. The installed public app requires the current hosted schema. Apply the migration and deploy the matching app only after separate approval.
+## Hosted migration record
 
-## Approved migration procedure
+The approved `0016_master_v4.sql` was applied atomically to Supabase project `aepuljaucjizxtsqkuyn` as hosted version `20261223164906`. The recorded SQL SHA-256 is `0dc75a3fdeb365b0b356a4ed78d4b885facefc9c23c0640d8eedcccef48992ee`. The reviewed file and hosted entry match. Do not replay it.
 
-Use an authenticated Supabase CLI session configured for the project owner. Obtain the approved migration checksum from the review. Verify the reviewed file with `sha256sum supabase/migrations/0016_master_v4.sql`.
-
-Stage the migration in a temporary CLI project. Hosted history uses timestamps, while the repository's reviewed migration files are numbered. Fetch and reconcile the actual hosted history before adding the reviewed file.
-
-```bash
-migration_file="$(pwd)/supabase/migrations/0016_master_v4.sql"
-migration_stage="$(mktemp -d)"
-(
-  cd "$migration_stage" || exit
-  npx supabase init
-  npx supabase link --project-ref aepuljaucjizxtsqkuyn
-  npx supabase migration list --linked
-  npx supabase migration fetch --linked
-)
-```
-
-Compare the fetched migration names, versions and SQL to the approved history and repository migrations 0001–0015. Stop on any mismatch, unexpected entry, missing statement or already applied 0016. Check existing chart configs and source URLs against the new constraints before applying them. Confirm the constraints accept existing data. After reconciliation, stage the one approved file and check the CLI plan.
-
-```bash
-(
-  cd "$migration_stage" || exit
-  npx supabase migration new master_v4
-  migration_target="$(find supabase/migrations -maxdepth 1 -name '*_master_v4.sql' -print)"
-  test -f "$migration_file" && test -f "$migration_target" || exit 1
-  cp "$migration_file" "$migration_target" || exit
-  sha256sum "$migration_target"
-  npx supabase db push --linked --dry-run
-)
-```
-
-Continue only when the dry run lists exactly the reviewed new migration. Run these commands after approval.
-
-```bash
-(
-  cd "$migration_stage" || exit
-  npx supabase db push --linked
-  npx supabase migration list --linked
-)
-types_file="$(mktemp)"
-npx supabase gen types typescript --project-id aepuljaucjizxtsqkuyn --schema public > "$types_file" &&
-  cp "$types_file" src/types/database.ts
-git diff -- src/types/database.ts
-npm run typecheck
-```
-
-Record the hosted version and check anonymous public reads and QA-field denial before deploying. Review the generated types and rerun the verification suite on the reviewed branch.
+- Preflight reconciled migrations 0001–0015, including the documented verification statements appended to 0006 and 0007. Public signup was disabled. The three new URL and chart constraints each had zero existing violations.
+- Anonymous REST reads of `policy_overview` and `stablecoin_monthly.source_granularity` returned HTTP 200. The monthly view returned zero rows. Anonymous reads of all 13 private policy QA and cost fields returned HTTP 401 with PostgreSQL code `42501`.
+- Before and after migration, both the full policy table and batch 1259 contained 340 records, with 329 published and 11 drafts.
+- Regenerated `src/types/database.ts` from the hosted `public` schema. Merge, deployment and enrichment remain separate operations.
 
 ## Before confirming enrichment
 
