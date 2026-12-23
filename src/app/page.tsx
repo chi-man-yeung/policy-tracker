@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { subtitle } from "@/lib/site";
 import { documents } from "@/lib/public-records";
-import { DailyNews } from "./daily-news";
 import { AttentionLists } from "./status-summary";
-import { Suspense } from "react";
 
 import { Warning } from "./brief";
 import { Glass } from "./navigation";
@@ -41,13 +39,11 @@ export default async function Home() {
           {!rows.length && <p>No policies have been published yet.</p>}
           <AttentionLists rows={rows} today={today} />
           <p>
-            <Link href="/map">
+            <Link href="/jurisdictions">
               Framework status and jurisdiction overview →
             </Link>
           </p>
-          <Suspense fallback={null}>
-            <DailyNews />
-          </Suspense>
+
           <div className="counts">
             <span>
               <b>{rows.length}</b> published documents

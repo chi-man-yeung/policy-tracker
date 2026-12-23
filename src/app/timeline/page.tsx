@@ -16,7 +16,12 @@ export default async function Timeline({
   const result = await documents();
   const rows = result?.records ?? [];
   const events = policyEvents(
-    rows.filter((r) => !code || r.jurisdiction_code === code),
+    rows.filter(
+      (r) =>
+        !code ||
+        r.jurisdiction_code === code ||
+        (code === "EU" && r.jurisdiction_code === "EA"),
+    ),
   );
   const page = Math.min(
     Math.ceil(events.length / 30) || 1,

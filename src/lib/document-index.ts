@@ -27,8 +27,11 @@ export function policyEvents(records: DocumentRecord[]) {
           kind,
           title,
           slug: p.slug!,
-          jurisdiction: p.jurisdiction_name!,
-          code: p.jurisdiction_code!,
+          jurisdiction:
+            p.jurisdiction_code === "EA"
+              ? "European Union"
+              : p.jurisdiction_name!,
+          code: p.jurisdiction_code === "EA" ? "EU" : p.jurisdiction_code!,
         });
     }
     add(p.published, "Publication");
@@ -45,7 +48,7 @@ export function policyEvents(records: DocumentRecord[]) {
 
 export const regimes = ["AE", "AE-ADGM", "AE-DIFC", "AE-DUB"];
 export function jurisdictionGroup(code: string) {
-  return regimes.includes(code) ? "AE" : code;
+  return regimes.includes(code) ? "AE" : code === "EA" ? "EU" : code;
 }
 
 export const filterKeys = [
@@ -80,8 +83,8 @@ export function indexDocument(p: DocumentRecord) {
   return {
     title: title!,
     slug: slug!,
-    jurisdiction: jurisdiction_code!,
-    place: jurisdiction_name!,
+    jurisdiction: jurisdiction_code === "EA" ? "EU" : jurisdiction_code!,
+    place: jurisdiction_code === "EA" ? "European Union" : jurisdiction_name!,
     authority: lead_authority,
     status,
     topics: topics ?? [],

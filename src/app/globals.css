@@ -19,7 +19,7 @@ body {
   overflow-wrap: anywhere;
 }
 .wrap {
-  width: min(86%, 69rem);
+  width: min(96%, 160rem);
   margin-inline: auto;
 }
 header {

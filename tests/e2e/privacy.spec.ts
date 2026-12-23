@@ -27,7 +27,7 @@ test("consistent site and Open Graph titles across the site and desk", async ({
     ["/policies", "Policy index"],
     ["/policies/sample-0", "Policy details"],
     ["/compare", "Compare policies"],
-    ["/map", "World map"],
+    ["/news", "Daily news"],
     ["/documents", "Documentation library"],
     ["/market-data", "Market data oversight"],
     ["/timeline", "Timeline"],

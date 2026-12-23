@@ -8,6 +8,7 @@ export const regimeNames: Record<string, string> = {
 };
 export function placeUrl(code: string) {
   const group = jurisdictionGroup(code);
+  if (code === "EA") return "/jurisdictions/EU";
   return (
     "/jurisdictions/" +
     encodeURIComponent(group) +
@@ -32,8 +33,10 @@ export function choices(rows: Policy[]) {
   return [
     ...new Map(
       rows.map((r) => [
-        r.jurisdiction_code!,
-        regimeNames[r.jurisdiction_code!] ?? r.jurisdiction_name!,
+        r.jurisdiction_code === "EA" ? "EU" : r.jurisdiction_code!,
+        r.jurisdiction_code === "EA"
+          ? "European Union"
+          : (regimeNames[r.jurisdiction_code!] ?? r.jurisdiction_name!),
       ]),
     ),
   ].sort((a, b) => a[1].localeCompare(b[1], "en"));

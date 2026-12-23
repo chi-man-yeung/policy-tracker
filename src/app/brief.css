@@ -688,3 +688,16 @@ article li h3 {
     border-left: 0;
   }
 }
+@media (max-width: 700px) {
+  .mast nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    column-gap: 1rem;
+  }
+  .mast nav a {
+    padding-block: 0.4rem;
+  }
+  html {
+    scroll-padding-top: 10rem;
+  }
+}

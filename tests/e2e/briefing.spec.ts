@@ -50,7 +50,8 @@ test("briefing links, limited coverage and jurisdiction search", async ({
 }, info) => {
   test.setTimeout(60000);
   await page.goto("/");
-  await expect(page.getByText("Daily news")).toHaveCount(0);
+  await expect(page.locator("main .news")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Daily news" })).toBeVisible();
   await expect(page.locator(".attention>div")).toHaveCount(3);
   await expect(page.locator(".attention ul")).toHaveCount(3);
   await expect(page.locator(".attention>div").last().locator("li")).toHaveCount(

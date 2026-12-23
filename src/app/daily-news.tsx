@@ -3,8 +3,7 @@ export async function DailyNews() {
   const items = await news();
   if (!items.length) return null;
   return (
-    <section className="news" aria-labelledby="news">
-      <h2 id="news">Daily news</h2>
+    <section className="news" aria-label="Curated external news">
       <p>
         Curated external news. Articles are separate from verified policy
         documents.

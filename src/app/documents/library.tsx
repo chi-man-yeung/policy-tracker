@@ -77,8 +77,7 @@ export default function Library({
           onChange={(e) => update({ ...filters, q: e.target.value })}
         />
       </div>
-      <details className="filters">
-        <summary>Filters</summary>
+      <div className="filters" aria-label="Document filters">
         <div className="controls">
           {options.map(({ key, values }) => (
             <label key={key}>
@@ -104,7 +103,7 @@ export default function Library({
             </label>
           ))}
         </div>
-      </details>
+      </div>
       <div className="tags">
         {options.map(
           ({ key, values }) =>

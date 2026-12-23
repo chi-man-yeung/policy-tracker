@@ -18,11 +18,7 @@ test("quiet navigation, published excerpts, filters and chronology", async ({
   }
   await page.goto("/");
   await shot("home");
-  await page.goto("/map");
-  await page
-    .locator(".coverage")
-    .getByRole("link", { name: /United Arab Emirates/ })
-    .click();
+  await page.goto("/jurisdictions/AE");
   await expect(page.locator(".regime")).toHaveCount(4);
   await expect(page.locator("#AE dl:not(.facts) dd")).toHaveText([
     "[SAMPLE] Example A addresses licensed AED tokens",
@@ -45,9 +41,8 @@ test("quiet navigation, published excerpts, filters and chronology", async ({
   await page.getByRole("link", { name: "Documents", exact: true }).click();
   await expect(page).toHaveURL(/\/documents$/);
   await expect(page.locator("main .filters")).toHaveCount(1);
-  await expect(page.getByLabel("Year")).toBeHidden();
+  await expect(page.getByLabel("Year")).toBeVisible();
   await shot("documents-closed");
-  await page.locator("summary").click();
   await expect(page.getByRole("combobox")).toHaveCount(5);
   await page
     .getByRole("combobox", { name: "Topic" })
