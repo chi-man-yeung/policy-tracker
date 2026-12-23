@@ -27,6 +27,7 @@ const ids: Record<string, string> = {
   NG: "566",
   EU: "040 056 100 191 196 203 208 233 246 250 276 300 348 372 380 428 440 442 470 528 616 620 642 703 705 724 752",
 };
+const pendingIds: Record<string, string> = { TH: "764", ID: "360", BR: "076" };
 const points: Record<string, [number, number]> = {
   HK: [882.51, 203.04],
   SG: [851.46, 265.95],
@@ -40,10 +41,24 @@ export function Interactive({
   names: Record<string, string>;
 }) {
   const [selected, setSelected] = useState<Assessment | null>(null);
+  const [held, setHeld] = useState<string | null>(null);
+  const show = (row: Assessment) => {
+    setHeld(null);
+    setSelected(row);
+  };
+  const showHeld = (code: string) => {
+    setSelected(null);
+    setHeld(code);
+  };
   const lookup = new Map(
     rows.flatMap((r) =>
       (ids[r.code]?.split(" ") ?? []).map((id) => [id, r] as const),
     ),
+  );
+  const pending = new Map(
+    Object.entries(pendingIds)
+      .filter(([code]) => !rows.some((r) => r.code === code))
+      .map(([code, id]) => [id, code]),
   );
   return (
     <>
@@ -61,16 +76,35 @@ export function Interactive({
                   key={id}
                   href={placeUrl(row.code)}
                   aria-label={names[row.code] ?? row.code}
-                  onMouseEnter={() => setSelected(row)}
-                  onFocus={() => setSelected(row)}
+                  onMouseEnter={() => show(row)}
+                  onFocus={() => show(row)}
                   onClick={(e) => {
                     if (window.matchMedia("(pointer: coarse)").matches) {
                       e.preventDefault();
-                      setSelected(row);
+                      show(row);
                     }
                   }}
                 >
                   <path className={"status-" + row.status} d={path} />
+                </a>
+              ) : pending.has(id) ? (
+                <a
+                  key={id}
+                  href={placeUrl(pending.get(id)!)}
+                  aria-label={
+                    (names[pending.get(id)!] ?? pending.get(id)!) +
+                    " — assessment pending verification"
+                  }
+                  onMouseEnter={() => showHeld(pending.get(id)!)}
+                  onFocus={() => showHeld(pending.get(id)!)}
+                  onClick={(event) => {
+                    if (window.matchMedia("(pointer: coarse)").matches) {
+                      event.preventDefault();
+                      showHeld(pending.get(id)!);
+                    }
+                  }}
+                >
+                  <path className="status-pending" d={path} />
                 </a>
               ) : (
                 <path key={id} className="status-uncovered" d={path} />
@@ -83,12 +117,12 @@ export function Interactive({
                   href={placeUrl(r.code)}
                   key={r.code}
                   aria-label={names[r.code] ?? r.code}
-                  onMouseEnter={() => setSelected(r)}
-                  onFocus={() => setSelected(r)}
+                  onMouseEnter={() => show(r)}
+                  onFocus={() => show(r)}
                   onClick={(e) => {
                     if (window.matchMedia("(pointer: coarse)").matches) {
                       e.preventDefault();
-                      setSelected(r);
+                      show(r);
                     }
                   }}
                 >
@@ -115,6 +149,16 @@ export function Interactive({
               <p>{selected.development}</p>
               <a href={placeUrl(selected.code)}>View jurisdiction →</a>
             </>
+          ) : held ? (
+            <>
+              <h2>{names[held] ?? held}</h2>
+              <strong>Assessment pending verification</strong>
+              <p>
+                Research is awaiting verification. No framework status has been
+                confirmed.
+              </p>
+              <a href={placeUrl(held)}>View jurisdiction →</a>
+            </>
           ) : (
             <p>
               Hover or focus a covered jurisdiction to see its framework
@@ -125,6 +169,14 @@ export function Interactive({
       </div>
       <h2>Map legend</h2>
       <div className="framework-legend">
+        <div>
+          <span className="swatch status-pending" />
+          <strong>Assessment pending verification</strong>
+          <p>
+            Research is awaiting verification. No framework status has been
+            confirmed.
+          </p>
+        </div>
         {Object.entries(definitions).map(([key, [name, meaning]]) => (
           <div key={key}>
             <span className={"swatch status-" + key} />

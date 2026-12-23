@@ -40,10 +40,20 @@ test("published profiles, search and draft exclusion", async ({ page }) => {
 test("map summary, legend and keyboard table", async ({ page }, info) => {
   await page.goto("/map");
   await expect(page.getByRole("heading", { name: "Map legend" })).toBeVisible();
-  await expect(page.locator(".framework-legend strong")).toHaveCount(6);
+  await expect(page.locator(".framework-legend strong")).toHaveCount(7);
   await expect(page.locator("#framework-table")).toContainText("Euro area");
+  await expect(
+    page.locator("#framework-table tr").filter({ hasText: "Brazil" }),
+  ).toContainText("Assessment pending verification");
   await expect(page.locator("#framework-table")).toContainText(
     "Abu Dhabi Global Market",
+  );
+  const held = page
+    .locator('.atlas a[aria-label*="assessment pending verification"]')
+    .first();
+  await held.focus();
+  await expect(page.locator("aside")).toContainText(
+    "Assessment pending verification",
   );
   const hk = page.locator('.atlas a[href$="/HK"]').last();
   await hk.focus();
