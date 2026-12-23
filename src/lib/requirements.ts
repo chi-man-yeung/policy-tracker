@@ -84,7 +84,12 @@ export function parseRequirements(value: string): Requirements {
     clauses.length > 1 &&
     clauses.every((clause) => /[\p{L}\p{N}]/u.test(clause))
   )
-    return { kind: "bullets", items: clauses };
+    return {
+      kind: "bullets",
+      items: clauses.map((clause) =>
+        clause.replace(/\p{L}/u, (letter) => letter.toUpperCase()),
+      ),
+    };
   if (text.length > 220) {
     const sentences = splitTopLevel(text, true);
     if (sentences.length > 1) return { kind: "bullets", items: sentences };

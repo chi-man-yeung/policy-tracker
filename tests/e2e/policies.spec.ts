@@ -65,11 +65,9 @@ test("UAE reader separates provenance, bullets, requirements and primary sources
   page,
 }) => {
   await page.goto("/policies/uae-3");
-  const summary = page
-    .locator("section")
-    .filter({
-      has: page.getByRole("heading", { name: "Summary", exact: true }),
-    });
+  const summary = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Summary", exact: true }),
+  });
   const badge = summary.getByText("Metadata fallback", { exact: true });
   const prose = summary.getByText(
     "[SAMPLE] Summary of the token disclosure review.",
@@ -78,7 +76,20 @@ test("UAE reader separates provenance, bullets, requirements and primary sources
   const badgeBox = (await badge.boundingBox())!;
   const proseBox = (await prose.boundingBox())!;
   expect(proseBox.y).toBeGreaterThan(badgeBox.y + badgeBox.height);
-  await expect(prose).toHaveCSS("max-width", /^\d+(\.\d+)?px$/);
+  await expect(prose).toHaveCSS("max-width", "none");
+  await expect(summary.locator("ul")).toHaveCSS("max-width", "none");
+  const byline = page.locator("h1 + .reader-byline");
+  await expect(byline).toContainText("DFSA · 10 Jun 2025");
+  await expect(byline.locator(".badge")).toHaveText("In force");
+  await expect(page.locator(".reader-byline + .reader-context")).toHaveText(
+    "Report · Disclosure",
+  );
+  const details = page.locator("details.reader-classification");
+  await expect(details.locator("summary")).toHaveText(
+    "Classification & document details",
+  );
+  await expect(details).toHaveJSProperty("open", false);
+  await expect(details.locator("dl")).toBeHidden();
   await expect(summary.locator("ul")).toHaveCSS("list-style-type", "disc");
   for (const item of await summary.getByRole("listitem").all()) {
     await expect(item).toHaveCSS("display", "list-item");
@@ -104,5 +115,21 @@ test("UAE reader separates provenance, bullets, requirements and primary sources
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
   await expect(page.locator('a[href^="/compare"]')).toHaveCount(0);
+  for (const heading of await page.locator("article section h2").all()) {
+    const gap = await heading.evaluate((node) => {
+      const headingRow = node.closest(".reader-section-heading") ?? node;
+      const next = headingRow.nextElementSibling!;
+      return (
+        next.getBoundingClientRect().top -
+        headingRow.getBoundingClientRect().bottom
+      );
+    });
+    expect(gap).toBeGreaterThanOrEqual(16);
+  }
   await capture(page, "uae-policy");
+  await details.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toHaveJSProperty("open", true);
+  await expect(details.locator("dl")).toContainText("Secondary topics");
+  await expect(details.locator("dl")).toContainText("Single fiat");
 });

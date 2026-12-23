@@ -31,12 +31,29 @@ test("splits clauses outside parentheses and leaves short single sentences intac
     kind: "bullets",
     items: [
       "Issuers report monthly (reserves; liabilities)",
-      "custodians retain records.",
+      "Custodians retain records.",
     ],
   });
   expect(parseRequirements("Custodians retain records.")).toEqual({
     kind: "paragraph",
     text: "Custodians retain records.",
+  });
+});
+
+test("capitalizes split clauses while preserving acronyms and leading numbers", () => {
+  expect(
+    parseRequirements(
+      "MAS clarifies the DTSP regime; providers serving overseas customers need a licence; 30 days to apply; “local services remain covered”; AED and DFSA stay uppercase.",
+    ),
+  ).toEqual({
+    kind: "bullets",
+    items: [
+      "MAS clarifies the DTSP regime",
+      "Providers serving overseas customers need a licence",
+      "30 Days to apply",
+      "“Local services remain covered”",
+      "AED and DFSA stay uppercase.",
+    ],
   });
 });
 
