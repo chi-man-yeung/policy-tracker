@@ -48,6 +48,13 @@ test("map summary, legend and keyboard table", async ({ page }, info) => {
   await expect(page.locator("#framework-table")).toContainText(
     "Abu Dhabi Global Market",
   );
+  const held = page
+    .locator('.atlas a[aria-label*="assessment pending verification"]')
+    .first();
+  await held.focus();
+  await expect(page.locator("aside")).toContainText(
+    "Assessment pending verification",
+  );
   const hk = page.locator('.atlas a[href$="/HK"]').last();
   await hk.focus();
   await expect(page.locator("aside")).toContainText(

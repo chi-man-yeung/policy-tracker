@@ -41,6 +41,15 @@ export function Interactive({
   names: Record<string, string>;
 }) {
   const [selected, setSelected] = useState<Assessment | null>(null);
+  const [held, setHeld] = useState<string | null>(null);
+  const show = (row: Assessment) => {
+    setHeld(null);
+    setSelected(row);
+  };
+  const showHeld = (code: string) => {
+    setSelected(null);
+    setHeld(code);
+  };
   const lookup = new Map(
     rows.flatMap((r) =>
       (ids[r.code]?.split(" ") ?? []).map((id) => [id, r] as const),
@@ -67,12 +76,12 @@ export function Interactive({
                   key={id}
                   href={placeUrl(row.code)}
                   aria-label={names[row.code] ?? row.code}
-                  onMouseEnter={() => setSelected(row)}
-                  onFocus={() => setSelected(row)}
+                  onMouseEnter={() => show(row)}
+                  onFocus={() => show(row)}
                   onClick={(e) => {
                     if (window.matchMedia("(pointer: coarse)").matches) {
                       e.preventDefault();
-                      setSelected(row);
+                      show(row);
                     }
                   }}
                 >
@@ -86,6 +95,14 @@ export function Interactive({
                     (names[pending.get(id)!] ?? pending.get(id)!) +
                     " — assessment pending verification"
                   }
+                  onMouseEnter={() => showHeld(pending.get(id)!)}
+                  onFocus={() => showHeld(pending.get(id)!)}
+                  onClick={(event) => {
+                    if (window.matchMedia("(pointer: coarse)").matches) {
+                      event.preventDefault();
+                      showHeld(pending.get(id)!);
+                    }
+                  }}
                 >
                   <path className="status-pending" d={path} />
                 </a>
@@ -100,12 +117,12 @@ export function Interactive({
                   href={placeUrl(r.code)}
                   key={r.code}
                   aria-label={names[r.code] ?? r.code}
-                  onMouseEnter={() => setSelected(r)}
-                  onFocus={() => setSelected(r)}
+                  onMouseEnter={() => show(r)}
+                  onFocus={() => show(r)}
                   onClick={(e) => {
                     if (window.matchMedia("(pointer: coarse)").matches) {
                       e.preventDefault();
-                      setSelected(r);
+                      show(r);
                     }
                   }}
                 >
@@ -131,6 +148,16 @@ export function Interactive({
               </p>
               <p>{selected.development}</p>
               <a href={placeUrl(selected.code)}>View jurisdiction →</a>
+            </>
+          ) : held ? (
+            <>
+              <h2>{names[held] ?? held}</h2>
+              <strong>Assessment pending verification</strong>
+              <p>
+                Research is awaiting verification. No framework status has been
+                confirmed.
+              </p>
+              <a href={placeUrl(held)}>View jurisdiction →</a>
             </>
           ) : (
             <p>
