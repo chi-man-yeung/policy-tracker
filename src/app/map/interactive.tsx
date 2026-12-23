@@ -26,6 +26,13 @@ const ids: Record<string, string> = {
   NG: "566",
   EU: "040 056 100 191 196 203 208 233 246 250 276 300 348 372 380 428 440 442 470 528 616 620 642 703 705 724 752",
 };
+// Status-only baseline approved for the visual release. Published assessments take precedence.
+const baseline: Record<string, Assessment["status"]> = {
+  TH: "developing",
+  ID: "developing",
+  BR: "active",
+};
+type Marker = Pick<Assessment, "code" | "status">;
 const points: Record<string, [number, number]> = {
   HK: [882.51, 203.04],
   SG: [851.46, 265.95],
@@ -38,12 +45,18 @@ export function Interactive({
   rows: Assessment[];
   names: Record<string, string>;
 }) {
-  const [selected, setSelected] = useState<Assessment | null>(null);
-  const show = (row: Assessment) => {
+  const [selected, setSelected] = useState<Marker | null>(null);
+  const show = (row: Marker) => {
     setSelected(row);
   };
+  const markers: Marker[] = [
+    ...rows,
+    ...Object.entries(baseline)
+      .filter(([code]) => names[code] && !rows.some((row) => row.code === code))
+      .map(([code, status]) => ({ code, status })),
+  ];
   const lookup = new Map(
-    rows.flatMap((r) =>
+    markers.flatMap((r) =>
       (ids[r.code]?.split(" ") ?? []).map((id) => [id, r] as const),
     ),
   );
@@ -61,7 +74,7 @@ export function Interactive({
               .map(([id, path]) => (
                 <path key={id} className="status-uncovered" d={path} />
               ))}
-            {rows.map((row) => {
+            {markers.map((row) => {
               const path = Object.entries(land)
                 .filter(([id]) => lookup.get(id)?.code === row.code)
                 .map(([, shape]) => shape)
@@ -78,7 +91,7 @@ export function Interactive({
                 </a>
               ) : null;
             })}
-            {rows
+            {markers
               .filter((r) => points[r.code])
               .map((r) => (
                 <a

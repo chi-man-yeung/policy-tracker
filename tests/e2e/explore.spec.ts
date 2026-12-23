@@ -29,6 +29,19 @@ test("jurisdiction map, comparison controls, and draft exclusion", async ({
   await expect(page.getByLabel("First jurisdiction")).toBeVisible();
   await expect(page.getByLabel("Second jurisdiction")).toBeVisible();
   await expect(page.locator(".atlas a[href$='/TW']")).toHaveCount(0);
+  for (const [code, status] of [
+    ["TH", "developing"],
+    ["ID", "developing"],
+    ["BR", "active"],
+  ]) {
+    const area = page.locator(`.atlas a[href$="/${code}"]`);
+    await expect(area.locator(`.status-${status}`)).toHaveCount(1);
+    await area.focus();
+    await expect(page.locator("aside")).toContainText(
+      status === "active" ? "Framework in effect" : "Consultation / developing",
+    );
+    await expect(page.locator("aside")).not.toContainText("pending");
+  }
   const hk = page.locator('.atlas a[href$="/HK"]').last();
   await hk.focus();
   await expect(page.locator("aside")).toContainText("Framework in effect");
