@@ -56,11 +56,19 @@ export function Interactive({
             role="group"
             aria-label="Framework status world map"
           >
-            {Object.entries(land).map(([id, path]) => {
-              const row = lookup.get(id);
-              return row ? (
+            {Object.entries(land)
+              .filter(([id]) => !lookup.has(id))
+              .map(([id, path]) => (
+                <path key={id} className="status-uncovered" d={path} />
+              ))}
+            {rows.map((row) => {
+              const path = Object.entries(land)
+                .filter(([id]) => lookup.get(id)?.code === row.code)
+                .map(([, shape]) => shape)
+                .join(" ");
+              return path ? (
                 <a
-                  key={id}
+                  key={row.code}
                   href={placeUrl(row.code)}
                   aria-label={names[row.code] ?? row.code}
                   onMouseEnter={() => show(row)}
@@ -68,9 +76,7 @@ export function Interactive({
                 >
                   <path className={"status-" + row.status} d={path} />
                 </a>
-              ) : (
-                <path key={id} className="status-uncovered" d={path} />
-              );
+              ) : null;
             })}
             {rows
               .filter((r) => points[r.code])
