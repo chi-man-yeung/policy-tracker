@@ -216,3 +216,70 @@
 .framework-map aside strong {
   margin-right: 0.75rem;
 }
+
+.framework-map {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+.framework-map aside {
+  border-top: 0;
+  border-left: 3px solid var(--accent);
+  padding: 0 0 0 1.25rem;
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+.framework-status {
+  display: inline-block;
+  color: var(--ink);
+  font-weight: 700;
+  margin-top: 0.35rem;
+}
+.framework-summary h3 {
+  font-family: var(--sans), sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0;
+  margin: 1.2rem 0 0.45rem;
+}
+.brief .framework-summary p {
+  color: var(--ink);
+  line-height: 1.65;
+  margin: 0 0 0.8rem;
+  white-space: pre-wrap;
+}
+.framework-facts {
+  border-top: 1px solid var(--line);
+  margin: 1rem 0;
+}
+.framework-facts div {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.framework-facts dt {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.framework-facts dd {
+  margin: 0.15rem 0 0;
+  color: var(--slate);
+}
+.framework-link {
+  display: inline-block;
+  margin-top: 0.25rem;
+}
+@media (max-width: 850px) {
+  .framework-map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .framework-map aside {
+    border-left: 0;
+    border-top: 2px solid var(--accent);
+    padding: 1rem 0 0;
+    margin-top: 0.5rem;
+  }
+}
+.brief .framework-summary p:first-of-type {
+  font-weight: 600;
+}

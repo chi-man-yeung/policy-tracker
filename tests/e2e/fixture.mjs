@@ -18,7 +18,10 @@ createServer(async (req, res) => {
             code,
             id,
             status: id === 1 ? "adopted" : "active",
-            summary: "[SAMPLE] Framework summary for " + code,
+            summary:
+              "[SAMPLE] Framework summary for " +
+              code +
+              ". [SAMPLE] Second sentence. [SAMPLE] Third sentence. [SAMPLE] Fourth sentence.",
             instruments: "[SAMPLE] Rules",
             regulator: "[SAMPLE] Authority",
             effective: "[SAMPLE] 2026",
