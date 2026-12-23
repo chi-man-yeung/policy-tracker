@@ -18,8 +18,11 @@ export default async function WorldMap() {
     jurisdictions(),
     documents(),
   ]);
+  const visibleRefs = [...(refs ?? [])];
+  if (!visibleRefs.some((r) => r.code === "BR"))
+    visibleRefs.push({ code: "BR", name: "Brazil" });
   const names = Object.fromEntries(
-    (refs ?? []).map((r) => [r.code, regimeNames[r.code] ?? r.name]),
+    visibleRefs.map((r) => [r.code, regimeNames[r.code] ?? r.name]),
   );
   return (
     <main id="content" className="wrap brief">
@@ -48,7 +51,7 @@ export default async function WorldMap() {
                 </tr>
               </thead>
               <tbody>
-                {(refs ?? [])
+                {visibleRefs
                   .slice()
                   .sort(placeOrder)
                   .map(({ code, name }) => {
@@ -68,6 +71,8 @@ export default async function WorldMap() {
                               <p>{r.regulator}</p>
                               <p>{r.effective}</p>
                             </>
+                          ) : ["TH", "ID", "BR"].includes(code) ? (
+                            "Assessment pending verification"
                           ) : (
                             "No verified assessment"
                           )}

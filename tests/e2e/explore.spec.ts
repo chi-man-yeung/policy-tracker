@@ -27,7 +27,7 @@ test("published profiles, search and draft exclusion", async ({ page }) => {
   await page.getByRole("button").click();
   await expect(page.locator("li")).toHaveCount(1);
   await page.getByRole("link", { name: "European Union" }).click();
-  await expect(page.locator(".results li")).toHaveCount(6);
+  await expect(page.locator(".results li")).toHaveCount(7);
   await capture(page, "profile");
   await page.getByText("Browse primary documents").click();
   await expect(page).toHaveURL(/jurisdiction=EU/);
@@ -40,8 +40,11 @@ test("published profiles, search and draft exclusion", async ({ page }) => {
 test("map summary, legend and keyboard table", async ({ page }, info) => {
   await page.goto("/map");
   await expect(page.getByRole("heading", { name: "Map legend" })).toBeVisible();
-  await expect(page.locator(".framework-legend strong")).toHaveCount(6);
+  await expect(page.locator(".framework-legend strong")).toHaveCount(7);
   await expect(page.locator("#framework-table")).toContainText("Euro area");
+  await expect(
+    page.locator("#framework-table tr").filter({ hasText: "Brazil" }),
+  ).toContainText("Assessment pending verification");
   await expect(page.locator("#framework-table")).toContainText(
     "Abu Dhabi Global Market",
   );
