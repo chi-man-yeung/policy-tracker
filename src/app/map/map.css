@@ -64,3 +64,89 @@
     r: 10px;
   }
 }
+.framework-map {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+}
+.framework-map aside {
+  border-left: 3px solid var(--accent);
+  padding-left: 1rem;
+}
+.status-active {
+  fill: #358965;
+  background: #358965;
+}
+.status-adopted {
+  fill: #c77919;
+  background: #c77919;
+}
+.status-developing {
+  fill: #ecd550;
+  background: #ecd550;
+}
+.status-none {
+  fill: #808b92;
+  background: #808b92;
+}
+.status-restrictive {
+  fill: #ac3b3b;
+  background: #ac3b3b;
+}
+.status-uncovered {
+  fill: #e1e8eb;
+  background: #e1e8eb;
+}
+.atlas path {
+  stroke: white;
+  stroke-width: 0.7;
+}
+.framework-legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.framework-legend p {
+  padding: 0;
+}
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.5rem;
+}
+.framework-table {
+  width: 100%;
+  text-align: left;
+}
+.framework-table :is(th, td) {
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+  padding: 1rem;
+}
+.framework-table p {
+  padding: 0;
+}
+.brief section {
+  scroll-margin-top: 8rem;
+}
+@media (max-width: 900px) {
+  .framework-map,
+  .framework-legend {
+    grid-template-columns: 1fr;
+  }
+  .framework-table,
+  .framework-table tbody,
+  .framework-table tr,
+  .framework-table th,
+  .framework-table td {
+    display: block;
+  }
+  .framework-table thead {
+    display: none;
+  }
+  .framework-table td {
+    border: 0;
+    padding: 0.25rem 1rem;
+  }
+}
