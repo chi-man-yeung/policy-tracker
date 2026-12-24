@@ -69,3 +69,37 @@ test("keeps a bullet-only summary regular and recognises alternate watchpoint la
   });
   expect(formatFrameworkOverview(" ")).toEqual({ lead: "", items: [] });
 });
+
+test("omits only a trailing standalone fragment that duplicates the regulator", () => {
+  expect(
+    formatFrameworkOverview(
+      "The rules govern issuance. FSA supervises issuers. FSA regulator.",
+      undefined,
+      "FSA",
+    ),
+  ).toEqual({
+    lead: "The rules govern issuance.",
+    items: [{ text: "FSA supervises issuers." }],
+  });
+  expect(
+    formatFrameworkOverview(
+      "The rules govern issuance.",
+      "• FSA supervises issuers.\n• FSA regulator.",
+      "FSA",
+    ).items,
+  ).toEqual([{ text: "FSA supervises issuers." }]);
+  expect(
+    formatFrameworkOverview(
+      "The rules govern issuance. FSA regulator.",
+      undefined,
+      "Other agency",
+    ).items,
+  ).toEqual([{ text: "FSA regulator." }]);
+  expect(
+    formatFrameworkOverview(
+      "The rules govern issuance. FSA regulator. Licences remain valid.",
+      undefined,
+      "FSA",
+    ).items,
+  ).toEqual([{ text: "FSA regulator. Licences remain valid." }]);
+});

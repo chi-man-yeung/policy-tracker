@@ -35,7 +35,7 @@ createServer(async (req, res) => {
             instruments: "[SAMPLE] Rules",
             regulator: "[SAMPLE] Authority",
             effective: "[SAMPLE] Start 2026-06-01; extension 2027-01-01",
-            development: "[SAMPLE] Latest update",
+            development: "[SAMPLE] Latest update 2026-04-10; bill gazetted 2026-11-20",
             sources: ["https://example.invalid/source"],
             verified_on: "2026-01-01",
           }),

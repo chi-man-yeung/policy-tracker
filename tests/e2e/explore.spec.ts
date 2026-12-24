@@ -74,14 +74,17 @@ test("jurisdiction map, comparison controls, and draft exclusion", async ({
   await expect(page.locator(".framework-facts")).toContainText(
     "[SAMPLE] Rules",
   );
-  await expect(page.locator(".framework-facts")).toContainText(
-    "[SAMPLE] Latest update",
-  );
+  await expect(
+    panel.locator("dd").filter({ hasText: "Latest update" }).locator("span"),
+  ).toHaveText([
+    "[SAMPLE] Latest update 10 Apr 2026",
+    "bill gazetted 20 Nov 2026",
+  ]);
   const panelBox = await page.locator(".framework-map aside").boundingBox();
   const legendBox = await page.locator(".framework-key").boundingBox();
   expect(panelBox && legendBox).toBeTruthy();
   if (info.project.name === "desktop")
-    expect(legendBox!.y).toBeLessThan(panelBox!.y + panelBox!.height);
+    expect(legendBox!.x + legendBox!.width).toBeLessThan(panelBox!.x);
   else
     expect(legendBox!.y).toBeGreaterThanOrEqual(panelBox!.y + panelBox!.height);
   await capture(page, "map-selected");

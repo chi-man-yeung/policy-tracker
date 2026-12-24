@@ -74,6 +74,7 @@ function FrameworkPanel({
   const { lead, items } = formatFrameworkOverview(
     headline || row.summary,
     headline && headline !== row.summary?.trim() ? row.summary : undefined,
+    row.regulator,
   );
   const scope = frameworkScope(row.status, row.instruments);
   const verified = profile?.reviewedOn ?? row.verified_on ?? null;
@@ -84,7 +85,7 @@ function FrameworkPanel({
       label: "Effective date or stage",
       lines: formatStageLines(row.effective),
     },
-    { label: "Latest development", lines: [row.development?.trim()] },
+    { label: "Latest development", lines: formatStageLines(row.development) },
   ].filter(({ lines }) => lines.some(Boolean));
 
   return (
