@@ -1,7 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "codex/policy-readability": false
+      "codex/policy-readability": false,
+      "codex/jurisdictions-phase-1": false
     }
   }
 }

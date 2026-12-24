@@ -114,3 +114,9 @@ Supabase project `aepuljaucjizxtsqkuyn` recorded `0017_fast_master_enrich` as ve
 - Format the workbook's seven inline UAE requirements fields as a definition list. Display the separately labelled onshore PTSR context below the list. For other requirements, use top-level semicolons or sentence boundaries in longer prose. Preserve source links and editorial text.
 - Standardize primary-source URLs for display deduplication. Preserve the original navigable URL and distinct webpage and download citations.
 - Redirect the legacy individual-policy comparison route to Jurisdictions. The jurisdiction matrix uses anonymous published assessments, document metadata and policy feature values. Document counts use exact jurisdiction codes and exclude superseded records by default. The matrix keeps published feature values tied to their source policies and dates.
+
+## Jurisdictions map standardization
+
+- Keep published framework assessments as the shared map and comparison source. Use a published profile headline and review date when available through the existing public view. Keep nested map controls conditional on published assessments.
+- Limit the comparison entry point, selectors and URL selections to HK, SG, EU, UK, US, JP, CN, AE, AE-ADGM, AE-DIFC and AE-DUB. Other published assessments remain available on the map.
+- Keep editorial rewrites in the [read-only audit](jurisdictions-framework-audit.md) for review. The hosted profile inventory was empty and the audit covers all 25 live framework assessments separately.

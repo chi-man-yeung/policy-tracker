@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { siteMetadata } from "@/lib/site";
+import { isMajorFrameworkTrack } from "@/lib/frameworks";
+import { profiles } from "@/lib/profiles";
 import { assessments } from "@/lib/framework-read";
 import { catalog, jurisdictions, param, type Params } from "@/lib/catalog";
 import { policyFeatures } from "@/lib/policy-features";
@@ -17,10 +19,12 @@ export default async function Jurisdictions({
 }: {
   searchParams: Promise<Params>;
 }) {
-  const [params, rows, refs] = await Promise.all([
+  const [params, rows, refs, publishedProfiles, documents] = await Promise.all([
     searchParams,
     assessments(),
     jurisdictions(),
+    profiles(),
+    catalog(),
   ]);
   const names = Object.fromEntries(
     (refs ?? []).map((r) => [r.code, regimeNames[r.code] ?? r.name]),
@@ -35,7 +39,7 @@ export default async function Jurisdictions({
   const selected = [
     ...new Set(requested.map((code) => code.trim().toUpperCase())),
   ]
-    .filter((code) => Object.hasOwn(names, code))
+    .filter((code) => isMajorFrameworkTrack(code) && Object.hasOwn(names, code))
     .slice(0, 3);
   if (submitted && refs) {
     const query = new URLSearchParams();
@@ -48,7 +52,24 @@ export default async function Jurisdictions({
         "#comparison",
     );
   }
-  const documents = selected.length >= 2 ? await catalog() : [];
+  const mapProfiles = Object.fromEntries(
+    (publishedProfiles ?? []).map((profile) => [
+      profile.code!,
+      { headline: profile.headline, reviewedOn: profile.last_reviewed_on },
+    ]),
+  );
+  const documentPlaces = [
+    ...new Set([
+      ...(documents ?? []).flatMap((row) =>
+        row.jurisdiction_code ? [row.jurisdiction_code] : [],
+      ),
+      ...(publishedProfiles ?? []).flatMap((profile) =>
+        profile.code && (profile.policy_count || profile.policy_slug)
+          ? [profile.code]
+          : [],
+      ),
+    ]),
+  ];
   const features =
     documents && selected.length >= 2
       ? await policyFeatures(
@@ -70,13 +91,17 @@ export default async function Jurisdictions({
         <Interactive
           rows={rows.filter((row) => Object.hasOwn(names, row.code))}
           names={names}
+          profiles={mapProfiles}
+          documentPlaces={documentPlaces}
         />
       ) : (
         <p role="alert">Framework assessments are temporarily unavailable.</p>
       )}
       {refs ? (
         <Comparison
-          places={Object.entries(names).map(([code, name]) => ({ code, name }))}
+          places={Object.entries(names)
+            .filter(([code]) => isMajorFrameworkTrack(code))
+            .map(([code, name]) => ({ code, name }))}
           selected={selected}
           history={history}
           assessments={rows}

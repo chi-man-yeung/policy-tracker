@@ -48,7 +48,26 @@ test("jurisdiction map, comparison controls, and draft exclusion", async ({
   await expect(page.locator("aside")).toContainText(
     "[SAMPLE] Framework summary for HK",
   );
-  await expect(page.locator(".framework-summary p")).toHaveCount(2);
+  const panel = page.getByRole("complementary", {
+    name: "Jurisdiction framework",
+  });
+  const pins = page.getByRole("group", { name: "Quick-select map pins" });
+  await expect(pins.getByRole("button", { name: "Singapore" })).toHaveCount(0);
+  await expect(panel.locator(".framework-lead")).toHaveText(
+    "[SAMPLE] Framework summary for HK.",
+  );
+  await expect(panel.locator(".framework-overview li")).toHaveCount(2);
+  await expect(panel.locator(".framework-overview li").first()).toHaveCSS(
+    "font-weight",
+    "400",
+  );
+  await expect(panel.locator(".framework-status .swatch")).toHaveCSS(
+    "background-color",
+    "rgb(53, 137, 101)",
+  );
+  await expect(
+    panel.getByRole("link", { name: "Compare major regimes →" }),
+  ).toHaveAttribute("href", "/jurisdictions?compare=HK#comparison");
   await expect(page.locator(".framework-facts")).toContainText(
     "[SAMPLE] Authority",
   );
@@ -66,15 +85,34 @@ test("jurisdiction map, comparison controls, and draft exclusion", async ({
   else
     expect(legendBox!.y).toBeGreaterThanOrEqual(panelBox!.y + panelBox!.height);
   await capture(page, "map-selected");
+  const adgm = pins.getByRole("button", { name: "ADGM", exact: true });
+  await adgm.focus();
+  await page.keyboard.press("Enter");
+  await expect(adgm).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.atlas a[href$="#AE-ADGM"]')).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+  await expect(panel.locator(".framework-overview li strong")).toHaveText([
+    "Stablecoins:",
+    "Other VAs / VASPs:",
+    "Watchpoint:",
+  ]);
+  await expect(
+    panel.locator("dd").filter({ hasText: "Start" }).locator("span"),
+  ).toHaveText(["[SAMPLE] Start 1 Jun 2026", "extension 1 Jan 2027"]);
+  await expect(panel.locator("time")).toHaveText("1 Jan 2026");
+  await expect(
+    panel.getByRole("link", { name: "Browse documents →" }),
+  ).toHaveAttribute("href", "/documents?jurisdiction=AE-ADGM&exact=1");
   if (info.project.name === "mobile") {
     await page.locator('.atlas a[href$="/US"]').first().tap();
     await expect(page.locator("aside")).toContainText(
       "[SAMPLE] Framework summary for US",
     );
-    await expect(page.locator("aside a")).toHaveAttribute(
-      "href",
-      "/jurisdictions/US",
-    );
+    await expect(
+      panel.getByRole("link", { name: "View jurisdiction →" }),
+    ).toHaveAttribute("href", "/jurisdictions/US");
     await capture(page, "map-tap");
   }
   await page.goto("/map");
@@ -129,10 +167,13 @@ test("legacy comparison redirects and shareable matrix supports three jurisdicti
   await expect(
     matrix.getByRole("row", { name: "Open consultation deadlines" }),
   ).toContainText("Token custody guidance");
-  await page.getByLabel("Third jurisdiction").selectOption("TH");
+  await expect(
+    page.locator('select[name="place3"] option[value="TH"]'),
+  ).toHaveCount(0);
+  await page.getByLabel("Third jurisdiction").selectOption("JP");
   await page.getByLabel("Show historical / superseded").check();
   await page.getByRole("button", { name: "Compare", exact: true }).click();
-  await expect(page).toHaveURL(/compare=AE-DIFC,AE-ADGM,TH&history=1/);
+  await expect(page).toHaveURL(/compare=AE-DIFC,AE-ADGM,JP&history=1/);
   await page.reload();
   await expect(matrix.getByRole("columnheader")).toHaveCount(4);
   await expect(
@@ -165,4 +206,9 @@ test("legacy comparison redirects and shareable matrix supports three jurisdicti
   await expect(
     page.getByText("[SAMPLE] Historical disclosure review"),
   ).toHaveCount(0);
+
+  await page.goto("/jurisdictions?compare=TH,US-NY,AE-DIFC,JP#comparison");
+  await expect(page.getByLabel("First jurisdiction")).toHaveValue("AE-DIFC");
+  await expect(page.getByLabel("Second jurisdiction")).toHaveValue("JP");
+  await expect(matrix.getByRole("columnheader")).toHaveCount(3);
 });

@@ -27,12 +27,14 @@ createServer(async (req, res) => {
             id,
             status: id === 1 ? "adopted" : "active",
             summary:
-              "[SAMPLE] Framework summary for " +
-              code +
-              ". [SAMPLE] Second sentence. [SAMPLE] Third sentence. [SAMPLE] Fourth sentence.",
+              code === "AE-ADGM"
+                ? "[SAMPLE] Framework example. Stablecoins: Sample issuance rules. Other VAs / VASPs: Sample service rules. Watchpoint: Sample milestone."
+                : "[SAMPLE] Framework summary for " +
+                  code +
+                  ". [SAMPLE] Second sentence. [SAMPLE] Third sentence. [SAMPLE] Fourth sentence.",
             instruments: "[SAMPLE] Rules",
             regulator: "[SAMPLE] Authority",
-            effective: "[SAMPLE] 2026",
+            effective: "[SAMPLE] Start 2026-06-01; extension 2027-01-01",
             development: "[SAMPLE] Latest update",
             sources: ["https://example.invalid/source"],
             verified_on: "2026-01-01",
@@ -197,6 +199,7 @@ createServer(async (req, res) => {
     names.set("SG", "Singapore");
     names.set("US", "United States");
     names.set("TH", "Thailand");
+    names.set("JP", "Japan");
     names.set("ID", "Indonesia");
     names.set("BR", "Brazil");
     if (process.env.PT_LOCAL === "1") {
