@@ -43,15 +43,4 @@ export async function detail(slug: string) {
     return undefined;
   }
 }
-export function citation(value: string) {
-  try {
-    const url = new URL(value);
-    if (
-      ["https:", "http:"].includes(url.protocol) &&
-      !url.username &&
-      !url.password
-    )
-      return url.href;
-  } catch {}
-  return null;
-}
+export { citation } from "./primary-sources";

@@ -2,7 +2,11 @@ import { Crumbs } from "../brief";
 import { siteMetadata } from "@/lib/site";
 import Link from "next/link";
 import { catalog, label, param, dateLabel, type Params } from "@/lib/catalog";
-import { currentDocument } from "@/lib/document-index";
+import {
+  documentFacets,
+  facetValues,
+  matchesFacet,
+} from "@/lib/document-facets";
 import "./policies.css";
 export const dynamic = "force-dynamic";
 export const metadata = siteMetadata("Policy index");
@@ -19,8 +23,14 @@ export default async function Index({
   const params = await searchParams;
   const rows = await catalog();
   const history = param(params.history) === "1";
-  const all = (rows ?? []).filter((r) =>
-    history ? r.source_tier !== "market_intelligence" : currentDocument(r),
+  const facets = Object.fromEntries(
+    documentFacets.map((key) => [key, param(params[key])]),
+  );
+  const all = (rows ?? []).filter(
+    (r) =>
+      (history || r.status !== "superseded") &&
+      (facets.source_tier === "market_intelligence" ||
+        r.source_tier !== "market_intelligence"),
   );
   const q = param(params.q),
     jurisdiction = param(params.jurisdiction),
@@ -43,13 +53,23 @@ export default async function Index({
       value: status,
       choices: sorted(all.map((p) => p.status)),
     },
+    ...documentFacets.map((name) => ({
+      name,
+      value: facets[name],
+      choices: sorted(
+        (rows ?? []).flatMap((row) => facetValues(row)[name] ?? []),
+      ),
+    })),
   ];
   const terms = q.toLowerCase().split(/\s+/);
   const matches = all.filter((p) => {
     if (
       (jurisdiction && p.jurisdiction_name !== jurisdiction) ||
       (topic && !p.topics?.includes(topic)) ||
-      (status && p.status !== status)
+      (status && p.status !== status) ||
+      !documentFacets.every(
+        (key) => !facets[key] || matchesFacet(facetValues(p)[key], facets[key]),
+      )
     )
       return false;
     const searchable = [
@@ -100,6 +120,7 @@ export default async function Index({
       jurisdiction,
       topic,
       status,
+      ...facets,
       sort,
       history: history ? "1" : undefined,
       page: n,
@@ -135,9 +156,7 @@ export default async function Index({
               <label key={name}>
                 {label(name)}
                 <select name={name} defaultValue={value}>
-                  <option value="">
-                    All {name === "status" ? "statuses" : name + "s"}
-                  </option>
+                  <option value="">All</option>
                   {value && !choices.includes(value) && (
                     <option value={value}>{value} (unavailable)</option>
                   )}
@@ -170,7 +189,6 @@ export default async function Index({
             <Link href="/policies">Reset</Link>
           </form>
           <div className="result-line">
-            <Link href="/compare">Compare policies</Link>
             <p role="status">
               {total === 1
                 ? "1 policy"

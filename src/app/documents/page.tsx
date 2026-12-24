@@ -20,7 +20,10 @@ export default async function Documents({
 }) {
   const params = await searchParams;
   const initial = Object.fromEntries(
-    ["q", ...filterKeys].map((key) => [key, param(params[key])]),
+    ["q", "history", "exact", "market", ...filterKeys].map((key) => [
+      key,
+      param(params[key]),
+    ]),
   );
   const result = await documents();
   const key = param(params.attention);
@@ -34,10 +37,7 @@ export default async function Documents({
   return (
     <main className="wrap brief" id="content">
       <Crumbs current="Documents" />
-      <div className="line">
-        <h1>Documents</h1>
-        <Link href="/compare">Compare policies →</Link>
-      </div>
+      <h1>Documents</h1>
       {!result ? (
         <p role="alert">Documents temporarily unavailable.</p>
       ) : (

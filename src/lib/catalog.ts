@@ -5,7 +5,7 @@ import { displayName, visiblePlace } from "./places";
 import { publicDatabase } from "./supabase/public";
 
 const projection =
-  "slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on,summary,key_provisions,summary_ai,ai_summary_source,key_points,attribution_caveat,application_date,consultation_closes_on,nature,source_tier,primary_topic,superseded_reason,supersedes_text,citation_title,citation_url,publication_period,publication_date_precision,public_developments";
+  "id,slug,title,short_title,jurisdiction_code,jurisdiction_name,status,instrument_type,lead_authority,topics,announced_on,effective_on,last_development_on,next_milestone,next_milestone_on,summary,key_provisions,summary_ai,ai_summary_source,key_points,attribution_caveat,application_date,consultation_closes_on,nature,source_tier,primary_topic,scope_tags,instrument_subtype,reference_currency,regulated_activity,issuer_incorporation_req,regime_scope,co_authorities_text,superseded_reason,supersedes_text,citation_title,citation_url,publication_period,publication_date_precision,public_developments";
 async function batch(after: string) {
   let query = publicDatabase()
     .from("policy_overview")
@@ -19,6 +19,14 @@ async function batch(after: string) {
 }
 type CatalogRow = Awaited<ReturnType<typeof batch>>[number];
 type Enriched =
+  | "id"
+  | "scope_tags"
+  | "instrument_subtype"
+  | "reference_currency"
+  | "regulated_activity"
+  | "issuer_incorporation_req"
+  | "regime_scope"
+  | "co_authorities_text"
   | "summary"
   | "key_provisions"
   | "summary_ai"
@@ -45,7 +53,7 @@ export async function catalog() {
   try {
     const read = unstable_cache(
       batch,
-      ["policy-directory", publicSettings().url],
+      ["policy-directory", projection, publicSettings().url],
       { revalidate: 60, tags: ["public-policies"] },
     );
     const result: Policy[] = [];

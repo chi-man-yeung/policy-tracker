@@ -96,3 +96,73 @@ test("documentation deduplicates URLs, rejects unsafe links and filters", async 
   await page.locator("select[name=jurisdiction]").selectOption("INTL");
   await expect(page.getByRole("status")).toContainText("No matching");
 });
+
+test("legacy comparison redirects and shareable matrix supports three jurisdictions", async ({
+  page,
+}, info) => {
+  await page.goto("/compare?a=sample-0&b=sample-1");
+  await expect(page).toHaveURL(/\/jurisdictions$/);
+  await expect(
+    page.locator('optgroup[label="United Arab Emirates"] [value="AE-ADGM"]'),
+  ).toHaveCount(3);
+  await expect(
+    page.locator('optgroup[label="United Arab Emirates"] [value="AE-DIFC"]'),
+  ).toHaveCount(3);
+  await expect(
+    page.locator('optgroup[label="United Arab Emirates"] [value="AE-DUB"]'),
+  ).toHaveCount(3);
+  await page.getByLabel("First jurisdiction").selectOption("AE-DIFC");
+  await page.getByLabel("Second jurisdiction").selectOption("AE-ADGM");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page).toHaveURL(/compare=AE-DIFC,AE-ADGM/);
+  const matrix = page.getByRole("region", { name: "Jurisdiction comparison" });
+  await expect(matrix.getByRole("columnheader")).toHaveCount(3);
+  const frameworks = matrix.getByRole("row", { name: /^Primary frameworks/ });
+  await expect(frameworks.getByRole("cell").first()).toHaveText("1");
+
+  await expect(
+    matrix.getByRole("row", { name: "DeFi-tagged documents" }),
+  ).toContainText("1");
+  await expect(
+    matrix.getByRole("row", { name: /^\[SAMPLE\] Local entity required/ }),
+  ).toContainText("No");
+  await expect(
+    matrix.getByRole("row", { name: "Open consultation deadlines" }),
+  ).toContainText("Token custody guidance");
+  await page.getByLabel("Third jurisdiction").selectOption("TH");
+  await page.getByLabel("Show historical / superseded").check();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page).toHaveURL(/compare=AE-DIFC,AE-ADGM,TH&history=1/);
+  await page.reload();
+  await expect(matrix.getByRole("columnheader")).toHaveCount(4);
+  await expect(
+    matrix.getByRole("row", { name: /^Framework summary/ }),
+  ).toContainText("No published assessment");
+  await expect(page.getByLabel("Show historical / superseded")).toBeChecked();
+  await expect(frameworks.getByRole("cell").first()).toHaveText("2");
+
+  await capture(page, "jurisdiction-comparison");
+  await matrix.focus();
+  await expect(matrix).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  if (info.project.name === "mobile")
+    await expect
+      .poll(() => matrix.evaluate((node) => node.scrollLeft))
+      .toBeGreaterThan(0);
+  await matrix
+    .getByRole("row", { name: /DeFi-tagged documents/ })
+    .getByRole("link", { name: "2", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Documents", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("select[name=scope_tags]")).toHaveValue("defi");
+  await expect(page.getByRole("status")).toContainText("2 of");
+  await expect(
+    page.getByText("[SAMPLE] Historical disclosure review"),
+  ).toBeVisible();
+  await page.getByLabel("Show historical / superseded").uncheck();
+  await expect(
+    page.getByText("[SAMPLE] Historical disclosure review"),
+  ).toHaveCount(0);
+});

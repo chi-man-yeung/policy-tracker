@@ -43,9 +43,9 @@ test("quiet navigation, published excerpts, filters and chronology", async ({
   await expect(page.locator("main .filters")).toHaveCount(1);
   await expect(page.getByLabel("Year")).toBeVisible();
   await shot("documents-closed");
-  await expect(page.getByRole("combobox")).toHaveCount(5);
+  await expect(page.getByRole("combobox")).toHaveCount(10);
   await page
-    .getByRole("combobox", { name: "Topic" })
+    .getByRole("combobox", { name: "Topic", exact: true })
     .selectOption("Stablecoins");
   await expect(page.getByRole("status")).toContainText("11 of 17");
   await shot("documents-open");

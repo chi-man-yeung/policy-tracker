@@ -1,7 +1,13 @@
 export function label(value: string | null) {
   if (!value) return "Not stated";
-  if (value.toLowerCase() === "defi") return "DeFi";
-  const text = value.replaceAll("_", " ").replaceAll("-", " ");
+  const text = value
+    .replaceAll("_", " ")
+    .replaceAll("-", " ")
+    .replace(/\bdefi\b/gi, "DeFi")
+    .replace(
+      /\b(ae|adgm|aed|aml|cbdc|cft|difc|eu|hk|id|jp|kr|my|sar|sg|th|uk|us)\b/gi,
+      (word) => word.toUpperCase(),
+    );
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 export function exactDay(value: string | null): value is string {

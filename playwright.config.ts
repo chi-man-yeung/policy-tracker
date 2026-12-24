@@ -7,16 +7,22 @@ process.env.PT_FIXTURE_PORT ??= String(
 );
 const fixturePort = Number(process.env.PT_FIXTURE_PORT);
 export default defineConfig({
-  testDir: "tests/e2e",
+  testDir: "tests",
   workers: 1,
   use: {
     baseURL: base + 3120,
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   projects: [
-    { name: "desktop", use: { viewport: { width: 1440, height: 960 } } },
+    { name: "unit", testMatch: "unit/**/*.spec.ts" },
+    {
+      name: "desktop",
+      testMatch: "e2e/**/*.spec.ts",
+      use: { viewport: { width: 1440, height: 960 } },
+    },
     {
       name: "mobile",
+      testMatch: "e2e/**/*.spec.ts",
       use: {
         viewport: { width: 390, height: 844 },
         isMobile: true,

@@ -13,7 +13,7 @@ The public site is a server-rendered index of published stablecoin and DeFi poli
 
 The homepage uses no browser cookies or authenticated session. It selects four fields from policy_overview, sorted by unique slug, limited to eight. Successful reads use a 60-second revalidation interval. Editorial actions invalidate the public-policies cache tag after commit. Fonts ship locally through next/font.
 
-Browse published policies at /policies and compare them at /compare. The anonymous policy_detail lookup supplies summaries, provisions, developments and primary citations. /documents groups these citations by URL. /jurisdictions and /map show published profiles through the jurisdiction_map invoker view.
+Browse published policies at /policies and compare jurisdictions at /jurisdictions. The anonymous policy_detail lookup supplies summaries, provisions, developments and primary citations. /documents groups these citations by URL. /jurisdictions and /map show published profiles through the jurisdiction_map invoker view.
 
 ## Editorial workspace
 
